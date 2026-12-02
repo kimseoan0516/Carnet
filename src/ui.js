@@ -141,11 +141,14 @@ export function Photo({ src, h, w = '100%', r, style, children, fit = 'cover', m
   const source = useSrc(src);
   const [badSrc, setBad] = useState(null);
   const bad = !!src && badSrc === src;
+  // 칸의 실제 크기를 재서 사진을 정확히 채워요 (% 크기로만 두면 사진이 한쪽으로 쏠리거나 일부만 보일 때가 있어요)
+  const [box, setBox] = useState(null);
+  const onBox = e => { const { width, height } = e.nativeEvent.layout; setBox(b => (b && Math.abs(b.w - width) < 0.5 && Math.abs(b.h - height) < 0.5 ? b : { w: width, h: height })); };
   const radius = r == null ? t.rSm : r;
   const small = (typeof h === 'number' && h < 96) || (typeof w === 'number' && w < 96);
   const body = (
-    <View style={[{ width: w, height: h, borderRadius: radius, overflow: 'hidden', backgroundColor: t.sunk }, style]}>
-      {source && !bad ? <Image source={source} resizeMode={fit} onError={() => setBad(src)} style={[{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }, t.classic && Platform.OS === 'web' ? { filter: 'sepia(0.18) saturate(0.88) contrast(1.03)' } : null, pos && Platform.OS === 'web' ? { objectPosition: pos } : null]} /> : null}
+    <View onLayout={onBox} style={[{ width: w, height: h, borderRadius: radius, overflow: 'hidden', backgroundColor: t.sunk }, style]}>
+      {source && !bad ? <Image source={source} resizeMode={fit} onError={() => setBad(src)} style={[{ position: 'absolute', top: 0, left: 0, width: box && box.w > 0 ? box.w : '100%', height: box && box.h > 0 ? box.h : '100%' }, t.classic && Platform.OS === 'web' ? { filter: 'sepia(0.18) saturate(0.88) contrast(1.03)' } : null, pos && Platform.OS === 'web' ? { objectPosition: pos } : null]} /> : null}
       {src && bad && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Icon name="ImageOff" size={22} color="ink3" /></View> : null}
       {source && !bad && t.classic && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(243,223,174,0.75)' }} /> : null}
       {!source && mono ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>

@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, Animated, Easing, Linking, Platform, Image } from 'react-native';
 import { useT, COVERS, STYLE_PRESETS, CITIES } from '../theme';
+import Svg, { Line, Ellipse, Polygon, Rect } from 'react-native-svg';
 import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, PageHead, Toggle, Scrim, Grid, useApp } from '../ui';
 import { register, nav } from '../nav';
 import { TextSheet, confirmAsk } from './shared';
@@ -76,6 +77,24 @@ function DialogPage() {
 }
 
 // ── 여행 사운드트랙 ───────────────────────────────────
+// 앨범 표지 가운데를 채우는 악보 — 오선 위에 여덟분음표 한 쌍과 사분음표
+function StaffArt({ color = '#fff' }) {
+  const head = (cx, cy) => <Ellipse cx={cx} cy={cy} rx={5.6} ry={4} fill={color} transform={`rotate(-22 ${cx} ${cy})`} />;
+  return (
+    <Svg width={154} height={72} viewBox="0 0 154 72">
+      {[12, 22, 32, 42, 52].map(y => <Line key={y} x1={0} y1={y} x2={154} y2={y} stroke={color} strokeOpacity={0.45} strokeWidth={1} />)}
+      <Rect x={0} y={12} width={1.4} height={40} fill={color} fillOpacity={0.6} />
+      <Rect x={147} y={12} width={1} height={40} fill={color} fillOpacity={0.6} />
+      <Rect x={150.5} y={12} width={3} height={40} fill={color} fillOpacity={0.75} />
+      {head(46, 47)}{head(78, 37)}{head(110, 27)}
+      <Line x1={51} y1={46} x2={51} y2={13} stroke={color} strokeWidth={1.4} />
+      <Line x1={83} y1={36} x2={83} y2={5} stroke={color} strokeWidth={1.4} />
+      <Polygon points="51,13 83,5 83,10 51,18" fill={color} />
+      <Line x1={104.6} y1={28} x2={104.6} y2={60} stroke={color} strokeWidth={1.4} />
+    </Svg>
+  );
+}
+
 function SoundtrackPage() {
   const { trip } = useApp();
   const t = useT();
@@ -96,6 +115,7 @@ function SoundtrackPage() {
           </Animated.View>
           <View style={{ position: 'absolute', left: 0, top: 0, width: 190, height: 210, backgroundColor: t.cover, borderRadius: 4, padding: 18, justifyContent: 'space-between', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14 }}>
             <T size={11} color="rgba(255,255,255,0.75)" style={{ letterSpacing: 2 }}>CARNET · SIDE A</T>
+            <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 46, alignItems: 'center', opacity: 0.85 }}><StaffArt /></View>
             <View><T head size={22} color="#fff" style={{ lineHeight: 28 }}>{trip.title}</T><T size={12} color="rgba(255,255,255,0.75)" style={{ marginTop: 6 }}>하루 한 곡 · {tracks.length}곡</T></View>
           </View>
         </View>
