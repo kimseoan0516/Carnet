@@ -6,14 +6,14 @@ import Svg, { Path } from 'react-native-svg';
 import { useT } from '../theme';
 import { useSrc } from '../lib/src';
 
-// 말풍선 모양: 지름 44의 원 + 아래로 오목하게 모이는 꼬리 (웹 지도와 같은 모양)
-const BUBBLE_PATH = 'M24 56 C23.2 49.5 15 43.5 6.6 37.5 A22 22 0 1 1 41.4 37.5 C33 43.5 24.8 49.5 24 56 Z';
+// 말풍선 모양: 지름 44의 원 + 짧고 넓은 꼬리 (웹 지도와 같은 모양)
+const BUBBLE_PATH = 'M24 53 Q21 47.5 12.3 42.7 A22 22 0 1 1 35.7 42.7 Q27 47.5 24 53 Z';
 function Pin({ m, t }) {
   const s = useSrc(m.kind === 'face' ? m.src : null);
   if (m.kind === 'me') return <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#2F7BF6', borderWidth: 3, borderColor: '#fff' }} />;
   if (m.kind === 'face') return (
-    <View style={{ width: 52, height: 60, transform: [{ translateY: m.active ? -6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
-      <Svg width={52} height={60} viewBox="-2 -2 52 60" style={{ position: 'absolute', left: 0, top: 0 }}>
+    <View style={{ width: 52, height: 56, transform: [{ translateY: m.active ? -5.6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
+      <Svg width={52} height={56} viewBox="-2 -2 52 56" style={{ position: 'absolute', left: 0, top: 0 }}>
         <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
       </Svg>
       <View style={{ position: 'absolute', left: 7.5, top: 7.5, width: 37, height: 37, borderRadius: 18.5, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>

@@ -13,9 +13,9 @@ function injectCss() {
   s.textContent = `
   .carnet-map .leaflet-container{font-family:inherit;background:var(--sunk)}
   .carnet-map .cm-pin{background:none;border:0}
-  .carnet-map .pin-bubble{position:absolute;width:52px;height:60px;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .25s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+  .carnet-map .pin-bubble{position:absolute;width:52px;height:56px;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .25s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
   .carnet-map .pin-bubble.on{transform:translate(-50%,-100%) scale(1.22)}
-  .carnet-map .pin-shape{position:absolute;z-index:0;left:0;top:0;width:52px;height:60px;overflow:visible}
+  .carnet-map .pin-shape{position:absolute;z-index:0;left:0;top:0;width:52px;height:56px;overflow:visible}
   .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;transition:fill .25s}
   .carnet-map .pin-bubble.on .pin-shape path{fill:var(--accent)}
   .carnet-map .pin-face{position:absolute;z-index:1;left:7.5px;top:7.5px;width:37px;height:37px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
@@ -36,14 +36,14 @@ function injectCss() {
   document.head.appendChild(s);
 }
 
-// 말풍선 모양: 지름 44의 원 + 아래로 오목하게 모이는 꼬리 (끝이 (24,56))
-const BUBBLE_PATH = 'M24 56 C23.2 49.5 15 43.5 6.6 37.5 A22 22 0 1 1 41.4 37.5 C33 43.5 24.8 49.5 24 56 Z';
+// 말풍선 모양: 지름 44의 원 + 짧고 넓은 꼬리 (끝이 (24,53))
+const BUBBLE_PATH = 'M24 53 Q21 47.5 12.3 42.7 A22 22 0 1 1 35.7 42.7 Q27 47.5 24 53 Z';
 function pinHtml(m) {
   if (m.kind === 'me') return '<div class="pin-me"><div class="pin-me-pulse"></div><div class="pin-me-dot"></div></div>';
   if (m.kind === 'face') {
     const u = srcUriSync(m.src);
     const inner = u ? `<img src="${u}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"/>` : `<span>${m.mono || ''}</span>`;
-    return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 60"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div></div>`;
+    return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div></div>`;
   }
   if (m.kind === 'city') return `<div class="pin-city">${m.label} ${m.sub ? `<b>${m.sub}</b>` : ''}</div>`;
   return `<div class="pin-num ${m.active ? 'on' : ''} ${m.dim ? 'dim' : ''}">${m.n}</div>`;
