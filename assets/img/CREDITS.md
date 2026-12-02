@@ -146,3 +146,73 @@ Derivative | CC BY-SA 2.5 |
 | a-wat-arun.jpg | 왓 아룬 — https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg | Mastertongapollo | CC BY-SA 4.0 |
 | a-wat-pho.jpg | 왓 포 — https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B9%84%E0%B8%AA%E0%B8%A2%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%8A%E0%B8%95%E0%B8%B8%E0%B8%9E%E0%B8%99.jpg | Mastertongapollo | CC BY-SA 4.0 |
 | a-yonggungsa.jpg | 해동용궁사 — https://commons.wikimedia.org/wiki/File:%ED%95%B4%EB%8F%99%EC%9A%A9%EA%B6%81%EC%82%AC_%EC%82%AC%EC%B0%B0_%EC%A0%84%EA%B2%BD.jpg | 박혜민 | CC BY-SA 3.0 |
+
+
+## 영화 · 발자취 · 교차점 · 이야기 추가 사진 (Wikimedia Commons)
+
+| 파일 | 원본 파일명 | 라이선스 | 작가 |
+|---|---|---|---|
+| film-amelie.jpg | Montmarte_2_(pixinn.net).jpg | CC BY-SA 3.0 | Christophe Meneboeuf |
+| film-bsunset.jpg | Shakespeare_and_Company_bookstore,_Paris_13_August_2013.jpg | CC BY 2.0 | Shadowgate from Novara, ITALY |
+| film-nh.jpg | Portobello_Road,_Notting_Hill.jpg | CC BY-SA 3.0 | Papertree at English Wikipedia |
+| film-hp.jpg | Kings_Cross_Station_Platforms,_London_-_Sept_2007.jpg | CC BY 3.0 | Diliff |
+| film-wings.jpg | Berlin_Panorama_von_der_Siegessäule_2021.jpg | CC BY-SA 4.0 | Lear 21 |
+| film-gl.jpg | Berlin_Panorama_von_der_Siegessäule_2021.jpg | CC BY-SA 4.0 | Lear 21 |
+| film-sophie.jpg | Munchen_collage.jpg | CC BY-SA 3.0 | Alphasinus |
+| film-boot.jpg | Munchen_collage.jpg | CC BY-SA 3.0 | Alphasinus |
+| film-s5.jpg | Dresden_Skyline_01.JPG | CC BY-SA 4.0 | Ad Meskens |
+| film-rh.jpg | Età_imperiale,_chiusino_a_forma_di_mascherone_di_divinità_fluviale,_detta_bocca_della_verità,_collocata_qui_nel_1632.jpg | CC BY 3.0 | Sailko |
+| film-ld.jpg | Trevi_Fountain_-_Roma.jpg | CC BY-SA 4.0 | NikonZ7II |
+| film-inf.jpg | Petersdom_von_Engelsburg_gesehen.jpg | Public domain | Giacomo della Porta |
+| film-rwv.jpg | FirenzeDec092023_01.jpg | CC BY-SA 4.0 | Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר |
+| film-dv.jpg | 20050525-033-lido.jpg | CC0 | Gary Houston |
+| film-tour.jpg | Collage_Venezia.jpg | CC BY-SA 3.0 | collection by DanieleDF1995 (talk) |
+| film-vcb.jpg | Park_Güell_02.jpg | CC BY-SA 3.0 | Bernard Gagnon |
+| film-ls.jpg | Lisbon_alfalma.jpg | CC BY-SA 3.0 de | Arne Müseler |
+| film-ntl.jpg | Castelo_Sao_Jorge_Lisboa_1.JPG | CC BY-SA 2.0 |  |
+| film-tfios.jpg | Amsterdam_(NL),_Anne-Frank-Huis_--_2015_--_7185.jpg | CC BY-SA 4.0 | Dietmar Rabich |
+| film-bi.jpg | ZurichMontage.jpg | CC BY-SA 3.0 | Users of Wikipedia and Wikimedia Commons (please specify) |
+| film-host.jpg | Seoul_satellite_map.jpg | CC BY 2.5 | http://www.terraprints.com |
+| film-para.jpg | 경복궁_광화문_(cropped).jpg | CC BY-SA 4.0 | Eunmi Park |
+| film-tte.jpg | Busan_City_Haeundae_District_(01).jpg | KOGL Type 1 | 부산광역시 |
+| film-hae.jpg | Haeundae_Beach_in_Busan.jpg | CC BY 2.0 | StephNurnberg |
+| film-ch.jpg | Jagalchi_Market_20200523_019.jpg | CC BY-SA 4.0 | Mobius6 |
+| film-allin.jpg | Jeju_Island.jpg | Public domain | Robert Simmon, using Landsat data provided by the United Sta |
+| film-lit.jpg | 2019_Shibuya_Crossing_-_Shibuya_Scramble_Square_-_SHIBUYA_SKY_1.jpg | CC BY-SA 4.0 | Kakidai |
+| film-yn.jpg | JRE_Shinjuku-STA_South.jpg | CC BY-SA 4.0 | MaedaAkihiko |
+| film-br.jpg | Dotombori_neon_signs.JPG | CC0 | Tokumeigakarinoaoshima |
+| film-mog.jpg | Hushimi_Inari_Roumon.jpg | CC BY-SA 4.0 | Zeter114514 |
+| film-edmw.jpg | Taipei_Skyline_2022.06.29.jpg | CC BY-SA 2.0 | 毛貓大少爺 |
+| film-secret.jpg | Taipei_Skyline_2022.06.29.jpg | CC BY-SA 2.0 | 毛貓大少爺 |
+| film-hang2.jpg | Bangkok_montage_3.jpg | CC BY-SA 3.0 | File:Si Lom panorama 2.jpg: Paul_012
+File:พระบรมมหาราชวัง1.j |
+| film-cra.jpg | Marina_Bay_Sands_in_the_evening_-_20101120.jpg | CC BY-SA 3.0 | Someformofhuman |
+| film-bat.jpg | Tiffany_&_Co._flagship_store_(53872772975).jpg | CC BY 2.0 | ajay_suresh |
+| film-whms.jpg | NYC_Montage_2011.jpg | CC BY-SA 3.0 | Bleff (compilation), for proper author attribution see sourc |
+| film-kon.jpg | The_building_of_the_Hungarian_Parliament_(10890208584).jpg | CC BY 2.0 | Serge Bystro from Moscow, Russia |
+| face-mozart.jpg | Wolfgang-amadeus-mozart_1.jpg | Public domain | Barbara Krafft |
+| face-beethoven.jpg | Beethoven.jpg | Public domain | Joseph Karl Stieler |
+| face-freud.jpg | Sigmund_Freud,_by_Max_Halberstadt_(cropped).jpg | Public domain | Max Halberstadt |
+| face-vangogh.jpg | Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project_(454045).jpg | Public domain | Vincent van Gogh |
+| face-picasso.jpg | Pablo_picasso_1.jpg | Public domain | Argentina. Revista Vea y Lea |
+| face-gaudi.jpg | Antoni_gaudi.jpg | Public domain | Pau Audouard Deglaire |
+| face-kafka.jpg | Kafka1906_cropped.jpg | Public domain | Atelier Jacobi: Sigismund Jacobi (1860–1935) |
+| face-mucha.jpg | Alfons_Mucha_1901.jpg | Public domain | Alphonse Mucha |
+| face-michelangelo.jpg | Michelangelo Daniele da Volterra (dettaglio).jpg | Public domain | Attributed to Daniele da Volterra |
+| face-monet.jpg | Claude_Monet_1899_Nadar_crop.jpg | Public domain | Nadar |
+| face-rembrandt.jpg | Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg | Public domain | Rembrandt |
+| face-brecht.jpg | Bertolt-Brecht.jpg | CC BY-SA 3.0 de | 
+Kolbe, Jörg |
+| face-pessoa.jpg | Pessoa_chapeu.jpg | Public domain | Template:Cavalão |
+| face-shakespeare.jpg | Shakespeare.jpg | Public domain | Attributed to John Taylor |
+| face-yoon.jpg | Yoon_Dong-ju.jpg | Public domain | Unknown authorUnknown author |
+| cross-1.jpg | Bateau-Lavoir_face_avant.jpg | CC BY-SA 4.0 | Kalashni |
+| cross-2.jpg | Café_de_Flore.jpg | Public domain | Arnaud 25 |
+| cross-3.jpg | Wien - Sigmund Freud Museum (a).JPG | CC BY-SA 4.0 | C.Stadler/Bwag |
+| cross-4.jpg | British_Museum_Reading_Room,_reading_desk_F1.jpg | CC BY-SA 4.0 | Bobulous |
+| cross-5.jpg | Berlin_Berliner_Ensemble.jpg | CC BY-SA 3.0 |  |
+| cross-6.jpg | 1916_Marcel_Słodki_Cabaret-Voltaire.jpg | Public domain | Marcel Słodki (1892-1944) |
+| cross-7.jpg | 15-10-27-Els_Quatre_Gats-RalfR-WMA_2729.jpg | GFDL 1.2 | Ralf Roletschek |
+| a-salzwelten.jpg | Hallstatt_-_Zentrum_.JPG | CC BY-SA 4.0 | C.Stadler/Bwag |
+| a-beinhaus.jpg | Hallstatt_-_Zentrum_.JPG | CC BY-SA 4.0 | C.Stadler/Bwag |
+| a-asian-art.jpg | 博多リバレインモール_by_TAKASHIMAYA.JPG | CC BY-SA 4.0 | Jojimuke |

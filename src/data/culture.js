@@ -1,5 +1,6 @@
 // 정적 문화 데이터 — 영화 · 예술가 발자취 · 교차점
 import { MORE_FILMS, MORE_FOOTSTEPS, MORE_CROSSINGS } from './culture2';
+import { FILM_IMG, FACE_IMG, CROSS_IMG } from './culture-img';
 const BASE_FILMS = {
   '빈': [
     { id: 'bs', t: '비포 선라이즈', o: 'Before Sunrise', y: 1995, by: '리처드 링클레이터', kind: '영화', hue: 25, rel: '도시가 두 번째 주인공', why: '하룻밤 동안 두 사람이 걸어 다니는 동선이 그대로 빈의 산책 코스예요. 대화가 멈출 때마다 도시가 말을 겁니다.', plot: '부다페스트발 기차에서 만난 제시와 셀린은 충동적으로 빈에서 내려, 해가 뜰 때까지 도시를 함께 걷기로 합니다.', spots: [{ n: '프라터 대관람차', s: '첫 키스 장면', ll: [48.2166, 16.3958] }, { n: '카페 슈페를', s: '전화 놀이 장면', ll: [48.1975, 16.3604] }, { n: '클라이네스 카페', s: '둘이 앉아 이야기하던 카페', ll: [48.2079, 16.3751] }] },
@@ -19,7 +20,7 @@ const BASE_FILMS = {
   '부다페스트': [{ id: 'gs', t: '글루미 선데이', o: 'Gloomy Sunday', y: 1999, by: '롤프 슈벨', kind: '영화', hue: 200, rel: '한 곡의 노래', why: '1930년대 부다페스트의 작은 식당을 배경으로, 한 곡의 노래가 사람들의 운명을 바꿉니다.', plot: '식당 주인 라슬로, 피아니스트 안드라시, 그리고 두 사람이 모두 사랑한 일로나. 안드라시가 만든 곡 「글루미 선데이」가 퍼지며 세 사람의 이야기가 흔들립니다.', spots: [] }],
   '인스부르크': [],
 };
-export const FILMS = (() => { const o = { ...BASE_FILMS }; Object.keys(MORE_FILMS).forEach(c => { o[c] = [...(o[c] || []), ...MORE_FILMS[c]]; }); return o; })();
+export const FILMS = (() => { const o = { ...BASE_FILMS }; Object.keys(MORE_FILMS).forEach(c => { o[c] = [...(o[c] || []), ...MORE_FILMS[c].map(f => ({ ...f, img: f.img || FILM_IMG[f.id] }))]; }); return o; })();
 
 const BASE_FOOTSTEPS = {
   klimt: { n: '구스타프 클림트', life: '1862 – 1918', face: 'img/klimt-portrait.jpg', places: [
@@ -42,7 +43,7 @@ const BASE_FOOTSTEPS = {
   ] },
 };
 
-export const FOOTSTEPS = { ...BASE_FOOTSTEPS, ...MORE_FOOTSTEPS };
+export const FOOTSTEPS = (() => { const o = { ...BASE_FOOTSTEPS }; Object.keys(MORE_FOOTSTEPS).forEach(k => { o[k] = { ...MORE_FOOTSTEPS[k], face: MORE_FOOTSTEPS[k].face || FACE_IMG[k] }; }); return o; })();
 
 export const REL = {
   meet: { l: '실제 만남', style: 'solid' },
@@ -65,4 +66,4 @@ const BASE_CROSSINGS = {
   ] },
 };
 
-export const CROSSINGS = { ...BASE_CROSSINGS, ...MORE_CROSSINGS };
+export const CROSSINGS = (() => { const o = { ...BASE_CROSSINGS }; Object.keys(MORE_CROSSINGS).forEach(k => { o[k] = { ...MORE_CROSSINGS[k], img: MORE_CROSSINGS[k].img || CROSS_IMG[k] }; }); return o; })();
