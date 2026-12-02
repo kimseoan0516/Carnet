@@ -257,7 +257,7 @@ function SheetView({ open, onClose, children: ch, title: ttl, height: hgt, half:
   const a = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (open) { setMounted(true); Animated.timing(a, { toValue: 1, duration: 340, easing: Easing.out(Easing.cubic), useNativeDriver: nd }).start(); }
-    else Animated.timing(a, { toValue: 0, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: nd }).start(() => setMounted(false));
+    else Animated.timing(a, { toValue: 0, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: nd }).start(r => { if (!r || r.finished) setMounted(false); });   // 도중에 다시 열렸다면(끊긴 애니메이션) 닫지 않아요
   }, [open]);
   if (!mounted) return null;
   return (
