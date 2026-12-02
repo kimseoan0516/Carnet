@@ -88,7 +88,7 @@
 | a-gardens-by-the-bay.jpg | 가든스 바이 더 베이 — https://commons.wikimedia.org/wiki/File:Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg | Shiny Things. | CC BY 2.0 |
 | a-grand-palace.jpg | 왕궁 — https://commons.wikimedia.org/wiki/File:0005574_-_Wat_Phra_Kaew_006.jpg | Preecha.MJ | CC BY-SA 4.0 |
 | a-guggenheim-ny.jpg | 구겐하임 미술관 — https://commons.wikimedia.org/wiki/File:Solomon_R._Guggenheim_Museum_(48059131351).jpg | Ajay Suresh from New York, NY, USA | CC BY 2.0 |
-| a-gulbenkian.jpg | 칼루스트 굴벤키안 박물관 — https://commons.wikimedia.org/wiki/File:FCG_Calouste_Gulbenkian_Logo.jpg | Fundação Calouste Gulbenkian | CC BY-SA 4.0 |
+| a-gulbenkian.jpg | 칼루스트 굴벤키안 박물관 — https://commons.wikimedia.org/wiki/File:Museu_Calouste_Gulbenkian_(Main_Entrance).jpg | Fundação Calouste Gulbenkian | CC BY-SA 4.0 |
 | a-gyeongbokgung.jpg | 경복궁 — https://commons.wikimedia.org/wiki/File:%EA%B4%91%ED%99%94%EB%AC%B8_%EC%9B%94%EB%8C%80.jpg | 서울관광 아카이브 | KOGL Type 1 |
 | a-hallasan.jpg | 한라산 — https://commons.wikimedia.org/wiki/File:Hallasan_Above.jpg | LG전자 | CC BY 2.0 |
 | a-hallstatt.jpg | 할슈타트 마을 — https://commons.wikimedia.org/wiki/File:Hallstatt_-_Zentrum_.JPG | C.Stadler/Bwag | CC BY-SA 4.0 |
@@ -98,19 +98,9 @@
 | a-kiyomizu.jpg | 기요미즈데라 — https://commons.wikimedia.org/wiki/File:Kiyomizu.jpg | Jordy Meow | CC BY-SA 3.0 |
 | a-kunsthaus.jpg | 취리히 미술관 — https://commons.wikimedia.org/wiki/File:Kunsthaus_Z%C3%BCrich_2011-08-06_17-33-46.jpg | Roland zh | CC BY-SA 3.0 |
 | a-kushida.jpg | 구시다 신사 — https://commons.wikimedia.org/wiki/File:Kushidajinjafukuoka01.jpg | Pontafon | CC BY-SA 3.0 |
-| a-longshan.jpg | 룽산쓰 — https://commons.wikimedia.org/wiki/File:Bangka_Lungshan_Temple_07.23.jpg | 
-
-
- This Photo was taken by Supanut Arunoprayote.
-
-Feel free | CC BY 4.0 |
+| a-longshan.jpg | 룽산쓰 — https://commons.wikimedia.org/wiki/File:Bangka_Lungshan_Temple_07.23.jpg | Supanut Arunoprayote | CC BY 4.0 |
 | a-manjanggul.jpg | 만장굴 — https://commons.wikimedia.org/wiki/File:Manjanggul_lava_column%2C_largest_in_the_world.jpg | AhmadElq | CC BY-SA 4.0 |
-| a-marina-bay-sands.jpg | 마리나 베이 샌즈 — https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg | 
-
-
- This Photo was taken by Supanut Arunoprayote.
-
-Feel free | CC BY 4.0 |
+| a-marina-bay-sands.jpg | 마리나 베이 샌즈 — https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_(I).jpg | Supanut Arunoprayote | CC BY 4.0 |
 | a-meiji.jpg | 메이지 신궁 — https://commons.wikimedia.org/wiki/File:Meiji_Jingu_2023-3.jpg | Akonnchiroll | CC BY-SA 4.0 |
 | a-met.jpg | 메트로폴리탄 미술관 — https://commons.wikimedia.org/wiki/File:Metropolitan_Museum_of_Art_(The_Met)_-_Central_Park%2C_NYC.jpg | Hugo Schneider | CC BY-SA 2.0 |
 | a-moma.jpg | 뉴욕 현대미술관(MoMA) — https://commons.wikimedia.org/wiki/File:MoMa_NY_USA_1.jpg | hibino | CC BY 2.0 |
@@ -118,8 +108,7 @@ Feel free | CC BY 4.0 |
 | a-neues-rathaus.jpg | 마리엔 광장 신시청사 — https://commons.wikimedia.org/wiki/File:Neues_Rathaus_M%C3%BCnchen_2018.jpg | Steffen Flor | CC BY-SA 4.0 |
 | a-notre-dame.jpg | 노트르담 대성당 — https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris%2C_4_October_2017.jpg | Ali Sabbagh | CC0 |
 | a-npm-taipei.jpg | 국립고궁박물원 — https://commons.wikimedia.org/wiki/File:NationalPalace_MuseumFrontView.jpg | Peellden | CC BY 3.0 |
-| a-nymphenburg.jpg | 님펜부르크 궁전 — https://commons.wikimedia.org/wiki/File:Image-Schloss_Nymphenburg_Munich_CC_edit3.jpg | Original:  Richard Bartz, Munich aka Makro Freak 
-Derivative | CC BY-SA 2.5 |
+| a-nymphenburg.jpg | 님펜부르크 궁전 — https://commons.wikimedia.org/wiki/File:Image-Schloss_Nymphenburg_Munich_CC_edit3.jpg | Richard Bartz (Makro Freak) | CC BY-SA 2.5 |
 | a-ohori.jpg | 오호리 공원 — https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92_(3360365578).jpg | Tzuhsun Hsu from Taipei, Taiwan | CC BY-SA 2.0 |
 | a-orangerie.jpg | 오랑주리 미술관 — https://commons.wikimedia.org/wiki/File:Mus%C3%A9e_de_l%E2%80%99Orangerie_exterior.JPG | Homonihilis | CC BY-SA 3.0 |
 | a-orloj.jpg | 구시청사 천문시계 — https://commons.wikimedia.org/wiki/File:Astronomical_Clock_(8341899828).jpg | Steve Collis from Melbourne, Australia | CC BY 2.0 |
@@ -138,11 +127,11 @@ Derivative | CC BY-SA 2.5 |
 | a-sistine.jpg | 시스티나 성당 — https://commons.wikimedia.org/wiki/File:Sistina-interno.jpg | The original uploader was Snowdog at Italian Wikipedia. | CC BY-SA 3.0 |
 | a-stvitus.jpg | 성 비투스 대성당 — https://commons.wikimedia.org/wiki/File:PragueCathedral03.jpg | MathKnight   and Zachi Evenor | CC BY 2.5 |
 | a-sumiyoshi.jpg | 스미요시 타이샤 — https://commons.wikimedia.org/wiki/File:Sumiyoshi-taisha%2C_keidai-2.jpg | Saigen Jiro | CC0 |
-| a-taipei101.jpg | 타이베이 101 — https://commons.wikimedia.org/wiki/File:Taipei_101_logo.svg | Taipei Financial Center Corporation | Public domain |
+| a-taipei101.jpg | 타이베이 101 — https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg | CEphoto, Uwe Aranas | CC BY-SA 3.0 |
 | a-tokyo-national.jpg | 도쿄 국립박물관 — https://commons.wikimedia.org/wiki/File:Tokyo_National_Museum%2C_Honkan_2010.jpg | Wiiii | CC BY-SA 3.0 |
 | a-trevi.jpg | 트레비 분수 — https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma.jpg | NikonZ7II | CC BY-SA 4.0 |
 | a-uffizi.jpg | 우피치 미술관 — https://commons.wikimedia.org/wiki/File:Florence%2C_Italy_-_panoramio_(125).jpg | Arek N. | CC BY-SA 3.0 |
-| a-vangogh-museum.jpg | 반 고흐 미술관 — https://commons.wikimedia.org/wiki/File:Logo_-_Van_Gogh_Museum.png | Koeweiden Postma[1] | Public domain |
+| a-vangogh-museum.jpg | 반 고흐 미술관 — https://commons.wikimedia.org/wiki/File:Van_Gogh_Museum_7206_rt_HDR.jpg | C messier | CC BY-SA 4.0 |
 | a-wat-arun.jpg | 왓 아룬 — https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg | Mastertongapollo | CC BY-SA 4.0 |
 | a-wat-pho.jpg | 왓 포 — https://commons.wikimedia.org/wiki/File:%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9E%E0%B8%B8%E0%B8%97%E0%B8%98%E0%B9%84%E0%B8%AA%E0%B8%A2%E0%B8%B2%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%8A%E0%B8%95%E0%B8%B8%E0%B8%9E%E0%B8%99.jpg | Mastertongapollo | CC BY-SA 4.0 |
 | a-yonggungsa.jpg | 해동용궁사 — https://commons.wikimedia.org/wiki/File:%ED%95%B4%EB%8F%99%EC%9A%A9%EA%B6%81%EC%82%AC_%EC%82%AC%EC%B0%B0_%EC%A0%84%EA%B2%BD.jpg | 박혜민 | CC BY-SA 3.0 |
@@ -166,29 +155,28 @@ Derivative | CC BY-SA 2.5 |
 | film-inf.jpg | Petersdom_von_Engelsburg_gesehen.jpg | Public domain | Giacomo della Porta |
 | film-rwv.jpg | FirenzeDec092023_01.jpg | CC BY-SA 4.0 | Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר |
 | film-dv.jpg | 20050525-033-lido.jpg | CC0 | Gary Houston |
-| film-tour.jpg | Collage_Venezia.jpg | CC BY-SA 3.0 | collection by DanieleDF1995 (talk) |
+| film-tour.jpg | Collage_Venezia.jpg | CC BY-SA 3.0 | DanieleDF1995 (콜라주) |
 | film-vcb.jpg | Park_Güell_02.jpg | CC BY-SA 3.0 | Bernard Gagnon |
 | film-ls.jpg | Lisbon_alfalma.jpg | CC BY-SA 3.0 de | Arne Müseler |
-| film-ntl.jpg | Castelo_Sao_Jorge_Lisboa_1.JPG | CC BY-SA 2.0 |  |
+| film-ntl.jpg | Castelo_Sao_Jorge_Lisboa_1.JPG | CC BY-SA 2.0 | 원본 파일 페이지 참고 |
 | film-tfios.jpg | Amsterdam_(NL),_Anne-Frank-Huis_--_2015_--_7185.jpg | CC BY-SA 4.0 | Dietmar Rabich |
-| film-bi.jpg | ZurichMontage.jpg | CC BY-SA 3.0 | Users of Wikipedia and Wikimedia Commons (please specify) |
+| film-bi.jpg | ZurichMontage.jpg | CC BY-SA 3.0 | Wikipedia·Wikimedia Commons 사용자들 (합성 이미지) |
 | film-host.jpg | Seoul_satellite_map.jpg | CC BY 2.5 | http://www.terraprints.com |
 | film-para.jpg | 경복궁_광화문_(cropped).jpg | CC BY-SA 4.0 | Eunmi Park |
 | film-tte.jpg | Busan_City_Haeundae_District_(01).jpg | KOGL Type 1 | 부산광역시 |
 | film-hae.jpg | Haeundae_Beach_in_Busan.jpg | CC BY 2.0 | StephNurnberg |
 | film-ch.jpg | Jagalchi_Market_20200523_019.jpg | CC BY-SA 4.0 | Mobius6 |
-| film-allin.jpg | Jeju_Island.jpg | Public domain | Robert Simmon, using Landsat data provided by the United Sta |
+| film-allin.jpg | Jeju_Island.jpg | Public domain | Robert Simmon (NASA, Landsat 자료) |
 | film-lit.jpg | 2019_Shibuya_Crossing_-_Shibuya_Scramble_Square_-_SHIBUYA_SKY_1.jpg | CC BY-SA 4.0 | Kakidai |
 | film-yn.jpg | JRE_Shinjuku-STA_South.jpg | CC BY-SA 4.0 | MaedaAkihiko |
 | film-br.jpg | Dotombori_neon_signs.JPG | CC0 | Tokumeigakarinoaoshima |
 | film-mog.jpg | Hushimi_Inari_Roumon.jpg | CC BY-SA 4.0 | Zeter114514 |
 | film-edmw.jpg | Taipei_Skyline_2022.06.29.jpg | CC BY-SA 2.0 | 毛貓大少爺 |
 | film-secret.jpg | Taipei_Skyline_2022.06.29.jpg | CC BY-SA 2.0 | 毛貓大少爺 |
-| film-hang2.jpg | Bangkok_montage_3.jpg | CC BY-SA 3.0 | File:Si Lom panorama 2.jpg: Paul_012
-File:พระบรมมหาราชวัง1.j |
+| film-hang2.jpg | Bangkok_montage_3.jpg | CC BY-SA 3.0 | Paul_012 외 (합성 이미지 · 개별 저작자는 원본 파일 페이지 참고) |
 | film-cra.jpg | Marina_Bay_Sands_in_the_evening_-_20101120.jpg | CC BY-SA 3.0 | Someformofhuman |
 | film-bat.jpg | Tiffany_&_Co._flagship_store_(53872772975).jpg | CC BY 2.0 | ajay_suresh |
-| film-whms.jpg | NYC_Montage_2011.jpg | CC BY-SA 3.0 | Bleff (compilation), for proper author attribution see sourc |
+| film-whms.jpg | NYC_Montage_2011.jpg | CC BY-SA 3.0 | Bleff (합성 이미지 · 개별 저작자는 원본 파일 페이지 참고) |
 | film-kon.jpg | The_building_of_the_Hungarian_Parliament_(10890208584).jpg | CC BY 2.0 | Serge Bystro from Moscow, Russia |
 | face-mozart.jpg | Wolfgang-amadeus-mozart_1.jpg | Public domain | Barbara Krafft |
 | face-beethoven.jpg | Beethoven.jpg | Public domain | Joseph Karl Stieler |
@@ -201,16 +189,15 @@ File:พระบรมมหาราชวัง1.j |
 | face-michelangelo.jpg | Michelangelo Daniele da Volterra (dettaglio).jpg | Public domain | Attributed to Daniele da Volterra |
 | face-monet.jpg | Claude_Monet_1899_Nadar_crop.jpg | Public domain | Nadar |
 | face-rembrandt.jpg | Rembrandt_van_Rijn_-_Self-Portrait_-_Google_Art_Project.jpg | Public domain | Rembrandt |
-| face-brecht.jpg | Bertolt-Brecht.jpg | CC BY-SA 3.0 de | 
-Kolbe, Jörg |
-| face-pessoa.jpg | Pessoa_chapeu.jpg | Public domain | Template:Cavalão |
+| face-brecht.jpg | Bertolt-Brecht.jpg | CC BY-SA 3.0 de | Kolbe, Jörg |
+| face-pessoa.jpg | Pessoa_chapeu.jpg | Public domain | Cavalão |
 | face-shakespeare.jpg | Shakespeare.jpg | Public domain | Attributed to John Taylor |
-| face-yoon.jpg | Yoon_Dong-ju.jpg | Public domain | Unknown authorUnknown author |
+| face-yoon.jpg | Yoon_Dong-ju.jpg | Public domain | 작자 미상 |
 | cross-1.jpg | Bateau-Lavoir_face_avant.jpg | CC BY-SA 4.0 | Kalashni |
 | cross-2.jpg | Café_de_Flore.jpg | Public domain | Arnaud 25 |
 | cross-3.jpg | Wien - Sigmund Freud Museum (a).JPG | CC BY-SA 4.0 | C.Stadler/Bwag |
 | cross-4.jpg | British_Museum_Reading_Room,_reading_desk_F1.jpg | CC BY-SA 4.0 | Bobulous |
-| cross-5.jpg | Berlin_Berliner_Ensemble.jpg | CC BY-SA 3.0 |  |
+| cross-5.jpg | Berlin_Berliner_Ensemble.jpg | CC BY-SA 3.0 | 원본 파일 페이지 참고 |
 | cross-6.jpg | 1916_Marcel_Słodki_Cabaret-Voltaire.jpg | Public domain | Marcel Słodki (1892-1944) |
 | cross-7.jpg | 15-10-27-Els_Quatre_Gats-RalfR-WMA_2729.jpg | GFDL 1.2 | Ralf Roletschek |
 | a-salzwelten.jpg | Hallstatt_-_Zentrum_.JPG | CC BY-SA 4.0 | C.Stadler/Bwag |
@@ -223,8 +210,8 @@ Kolbe, Jörg |
 | 파일 | 원본 파일명 | 라이선스 | 작가 |
 |---|---|---|---|
 | film-lm2012.jpg | LuxembourgMontparnasse.JPG | Public domain | Kirua |
-| film-lm2019.jpg | Montfermeil_Hotel_de_Ville.jpg | CC BY 2.5 | No machine-readable author provided. Maryanna assumed (based |
-| film-moulin.jpg | Moulin_rouge.jpg | CC BY-SA 3.0 |  |
+| film-lm2019.jpg | Montfermeil_Hotel_de_Ville.jpg | CC BY 2.5 | Maryanna |
+| film-moulin.jpg | Moulin_rouge.jpg | CC BY-SA 3.0 | 원본 파일 페이지 참고 |
 | film-dvc.jpg | Louvre_Museum_Wikimedia_Commons.jpg | CC BY-SA 3.0 | Benh LIEU SONG (Flickr) |
 | film-breathless.jpg | Avenue_des_Champs-Élysées_July_24,_2009_N1.jpg | CC BY-SA 2.0 | Josh Hallett |
 | film-charade.jpg | Conseil_d'Etat_Paris_WA.jpg | Public domain | Marie-Lan Nguyen |
@@ -236,19 +223,18 @@ Kolbe, Jörg |
 | film-bridget.jpg | London_2018_March_IMG_0663.jpg | CC BY-SA 4.0 | Øyvind Holmstad |
 | film-skyfall.jpg | Galería_Nacional,_Londres,_Inglaterra,_2014-08-07,_DD_036.JPG | CC BY-SA 4.0 | Diego Delso |
 | film-paddington.jpg | Paddington_Station_GWR.jpg | CC BY 2.0 | Jeff Hitchcock |
-| film-actually.jpg | London_-_Heathrow_(LHR_-_EGLL)_AN1572653.jpg | GFDL 1.2 | 
-Konstantin Von Wedelstaedt |
+| film-actually.jpg | London_-_Heathrow_(LHR_-_EGLL)_AN1572653.jpg | GFDL 1.2 | Konstantin Von Wedelstaedt |
 | film-lola.jpg | Berlin_Panorama_von_der_Siegessäule_2021.jpg | CC BY-SA 4.0 | Lear 21 |
 | film-lives.jpg | Main_entrance_to_the_Stasi_Museum_October_2015.jpg | CC BY-SA 4.0 | Nick-D |
 | film-spies.jpg | Glienicker_Brücke.JPG | Public domain | Uwca at German Wikipedia |
 | film-christiane.jpg | Bahnhof_Berlin_Zoo_City_West.jpg | CC BY-SA 3.0 | Pedelecs |
-| film-mi1.jpg | Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg | FAL | A.Savin |
-| film-kafka.jpg | Prague_collage_2018.jpg | CC BY-SA 4.0 | Collage by Concus Cretus based on work of Moyan Brenn from A |
+| film-mi1.jpg | Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg | FAL (Free Art License) | A.Savin |
+| film-kafka.jpg | Prague_collage_2018.jpg | CC BY-SA 4.0 | Concus Cretus (콜라주, Moyan Brenn의 사진 기반) |
 | film-illusionist.jpg | Prague_(6365119737).jpg | CC BY 2.0 | Moyan Brenn from Italy |
 | film-evita.jpg | View_from_Gellért_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg | CC BY 2.0 | Visions of Domino |
 | film-sparrow.jpg | Budapest_Széchenyi_Baths_R02.jpg | CC BY 3.0 | Marc Ryckaert (MJJR) |
 | film-angels.jpg | Pantheon_(Rome)_-_Right_side_and_front.jpg | CC BY-SA 4.0 | NikonZ7II |
-| film-beauty.jpg | RomaMontage1..jpg | CC0 | see above |
+| film-beauty.jpg | RomaMontage1..jpg | CC0 | 합성 이미지 (개별 저작자는 원본 파일 페이지 참고) |
 | film-eatpray.jpg | Colosseo_2020.jpg | CC BY-SA 4.0 | FeaturedPics |
 | film-gladiator.jpg | Colosseo_2020.jpg | CC BY-SA 4.0 | FeaturedPics |
 | film-hannibal.jpg | Piazza_della_signoria,_palazzo_vecchio,_veduta_01.jpg | CC BY-SA 4.0 | Francesco Bini |
@@ -261,8 +247,8 @@ Konstantin Von Wedelstaedt |
 | film-auberge.jpg | Park_Güell_02.jpg | CC BY-SA 3.0 | Bernard Gagnon |
 | film-biutiful.jpg | SF_maig_2_cropped.jpg | CC BY-SA 4.0 | Canaan |
 | film-whitecity.jpg | Lisbon_(36831596786)_(cropped).jpg | CC BY 2.0 | Deensel |
-| film-oceans12.jpg | Canals_of_Amsterdam_-_Jordaan_area.jpg | CC BY-SA 2.0 | No machine-readable author provided. Jonik assumed (based on |
-| film-diamonds.jpg | Canals_of_Amsterdam_-_Jordaan_area.jpg | CC BY-SA 2.0 | No machine-readable author provided. Jonik assumed (based on |
+| film-oceans12.jpg | Canals_of_Amsterdam_-_Jordaan_area.jpg | CC BY-SA 2.0 | Jonik |
+| film-diamonds.jpg | Canals_of_Amsterdam_-_Jordaan_area.jpg | CC BY-SA 2.0 | Jonik |
 | film-annefilm.jpg | Amsterdam_(NL),_Anne-Frank-Huis_--_2015_--_7185.jpg | CC BY-SA 4.0 | Dietmar Rabich |
 | film-oldboy.jpg | 중화전의_낮.jpg | CC BY-SA 4.0 | Eunmi Park |
 | film-shiri.jpg | 경복궁_광화문_(cropped).jpg | CC BY-SA 4.0 | Eunmi Park |
@@ -270,17 +256,12 @@ Konstantin Von Wedelstaedt |
 | film-lawyer.jpg | Busan_City_Haeundae_District_(01).jpg | KOGL Type 1 | 부산광역시 |
 | film-war.jpg | Jagalchi_Market_20200523_019.jpg | CC BY-SA 4.0 | Mobius6 |
 | film-ukjeshijang.jpg | Gukje_Market,_October_2019_03.jpg | CC BY-SA 4.0 | Ahmed |
-| film-architecture.jpg | Jeju_Island.jpg | Public domain | Robert Simmon, using Landsat data provided by the United Sta |
+| film-architecture.jpg | Jeju_Island.jpg | Public domain | Robert Simmon (NASA, Landsat 자료) |
 | film-tokyostory.jpg | Skyscrapers_of_Shinjuku_2009_January.jpg | CC BY-SA 3.0 | Morio |
-| film-godzilla.jpg | Ginza_Wako_20241021.jpg | CC BY 4.0 | 
-
-
- This Photo was taken by Supanut Arunoprayote.
-
-Feel free |
+| film-godzilla.jpg | Ginza_Wako_20241021.jpg | CC BY 4.0 | Supanut Arunoprayote |
 | film-perfect.jpg | Shibuya_skyline_from_Tokyu_Plaza_in_Omotesando,_Harajuku,_Tokyo,_2024_May.jpg | CC BY-SA 4.0 | Ximonic (Simo Räsänen) |
 | film-weathering.jpg | JRE_Shinjuku-STA_South.jpg | CC BY-SA 4.0 | MaedaAkihiko |
-| film-rashomon.jpg | DaigojiPagoda3242.jpg | Public domain |  |
+| film-rashomon.jpg | DaigojiPagoda3242.jpg | Public domain | 원본 파일 페이지 참고 |
 | film-sadness.jpg | A-mei_Tea_House.jpg | CC0 | lumoplank |
 | film-yiyi.jpg | Taipei_Skyline_2022.06.29.jpg | CC BY-SA 2.0 | 毛貓大少爺 |
 | film-ongbak.jpg | 4Y1A1159_Bangkok_(33536795515).jpg | CC BY 2.0 | Ninara from Helsinki, Finland |

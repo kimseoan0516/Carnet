@@ -2,18 +2,23 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Image } from 'react-native';
 import MapView, { Marker, Polyline, Circle } from 'react-native-maps';
+import Svg, { Path } from 'react-native-svg';
 import { useT } from '../theme';
 import { useSrc } from '../lib/src';
 
+// 말풍선 모양: 지름 44의 원 + 아래로 오목하게 모이는 꼬리 (웹 지도와 같은 모양)
+const BUBBLE_PATH = 'M24 56 C23.2 49.5 15 43.5 6.6 37.5 A22 22 0 1 1 41.4 37.5 C33 43.5 24.8 49.5 24 56 Z';
 function Pin({ m, t }) {
   const s = useSrc(m.kind === 'face' ? m.src : null);
   if (m.kind === 'me') return <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#2F7BF6', borderWidth: 3, borderColor: '#fff' }} />;
   if (m.kind === 'face') return (
-    <View style={{ alignItems: 'center', transform: [{ scale: m.active ? 1.2 : 1 }] }}>
-      <View style={{ width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: t.accent, borderWidth: 2.5, borderColor: m.active ? t.accent : t.gilt, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: 52, height: 60, transform: [{ translateY: m.active ? -6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
+      <Svg width={52} height={60} viewBox="-2 -2 52 60" style={{ position: 'absolute', left: 0, top: 0 }}>
+        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
+      </Svg>
+      <View style={{ position: 'absolute', left: 7.5, top: 7.5, width: 37, height: 37, borderRadius: 18.5, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
         {s ? <Image source={s} style={{ width: '100%', height: '100%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
       </View>
-      <View style={{ width: 10, height: 10, backgroundColor: m.active ? t.accent : t.gilt, transform: [{ rotate: '45deg' }], marginTop: -6 }} />
     </View>
   );
   if (m.kind === 'city') return <View style={{ backgroundColor: t.surface, paddingVertical: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: t.gilt }}><Text style={{ color: t.ink, fontWeight: '600', fontSize: 12 }}>{m.label} {m.sub || ''}</Text></View>;
