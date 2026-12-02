@@ -56,7 +56,7 @@ export function NowTab() {
 
   const markers = [
     ...(me && geo.real ? [{ ll: here, kind: 'me', z: 1000 }] : []),
-    ...list.map(a => ({ ll: a.ll, kind: 'face', src: a.face, mono: a.mono || a.artist.slice(0, 1), active: act && a.id === act.id, onPress: () => setActive(a.id), z: act && a.id === act.id ? 500 : 0 })),
+    ...list.map(a => ({ ll: a.ll, kind: 'face', src: a.face || a.img, place: !a.face, mono: a.mono || a.artist.slice(0, 1), active: act && a.id === act.id, onPress: () => setActive(a.id), z: act && a.id === act.id ? 500 : 0 })),
   ];
   const today = todayYmd();
   const inTrip = today >= trip.start && today <= trip.end;

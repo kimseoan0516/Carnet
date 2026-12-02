@@ -18,7 +18,7 @@ function injectCss() {
   .carnet-map .pin-shape{position:absolute;z-index:0;left:0;top:0;width:52px;height:56px;overflow:visible}
   .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;transition:fill .25s}
   .carnet-map .pin-bubble.on .pin-shape path{fill:var(--accent)}
-  .carnet-map .pin-face{position:absolute;z-index:1;left:7.5px;top:7.5px;width:37px;height:37px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .carnet-map .pin-face{position:absolute;z-index:1;left:6px;top:6px;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
   .carnet-map .pin-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 13px 'Cormorant Garamond',serif;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--surface);box-shadow:0 0 0 1.5px var(--gilt),0 2px 6px rgba(0,0,0,.25)}
   .carnet-map .pin-num.dim{background:var(--surface);color:var(--ink2)}
   .carnet-map .pin-num.on{transform:scale(1.25)}
@@ -42,7 +42,7 @@ function pinHtml(m) {
   if (m.kind === 'me') return '<div class="pin-me"><div class="pin-me-pulse"></div><div class="pin-me-dot"></div></div>';
   if (m.kind === 'face') {
     const u = srcUriSync(m.src);
-    const inner = u ? `<img src="${u}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"/>` : `<span>${m.mono || ''}</span>`;
+    const inner = u ? `<img src="${u}" style="display:block;width:100%;height:100%;object-fit:cover;${m.place ? 'object-position:center' : 'object-position:center 22%;transform:scale(1.2);transform-origin:50% 25%'}"/>` : `<span>${m.mono || ''}</span>`;
     return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div></div>`;
   }
   if (m.kind === 'city') return `<div class="pin-city">${m.label} ${m.sub ? `<b>${m.sub}</b>` : ''}</div>`;
@@ -96,7 +96,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
     });
     if (fitTo && fitTo.length > 1) map.current.fitBounds(fitTo, { padding: [36, 36] });
     else if (fitTo && fitTo.length === 1) map.current.setView(fitTo[0], zoom);
-  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.src])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
+  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.src, m.place])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
 
   const vars = { '--accent': t.accent, '--accent-ink': t.accentInk, '--surface': t.surface, '--ink': t.ink, '--ink2': t.ink2, '--sunk': t.sunk, '--gilt': t.gilt };
   return (

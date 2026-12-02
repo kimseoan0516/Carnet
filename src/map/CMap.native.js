@@ -16,8 +16,8 @@ function Pin({ m, t }) {
       <Svg width={52} height={56} viewBox="-2 -2 52 56" style={{ position: 'absolute', left: 0, top: 0 }}>
         <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
       </Svg>
-      <View style={{ position: 'absolute', left: 7.5, top: 7.5, width: 37, height: 37, borderRadius: 18.5, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-        {s ? <Image source={s} style={{ width: '100%', height: '100%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
+      <View style={{ position: 'absolute', left: 6, top: 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+        {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
       </View>
     </View>
   );
@@ -28,7 +28,7 @@ function Pin({ m, t }) {
 // 핀 그림이 바뀔 때(사진이 늦게 불러와지거나 선택이 바뀔 때)만 잠깐 다시 그리게 해서 성능과 표시를 모두 챙겨요.
 function PinMarker({ m, t }) {
   const [track, setTrack] = React.useState(true);
-  const stamp = `${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${t.accent}`;
+  const stamp = `${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${m.place ? 1 : 0}|${t.accent}`;
   useEffect(() => {
     setTrack(true);
     const id = setTimeout(() => setTrack(false), 1200);
