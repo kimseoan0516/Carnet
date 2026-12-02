@@ -1,12 +1,12 @@
 // 여행 표현 추가 언어 — 일본어 · 이탈리아어 · 스페인어 · 포르투갈어 · 네덜란드어 · 중국어(대만) · 태국어
-// 각 항목: [뜻, 현지어, 한글 발음(대략)]  → phrases.js 에서 같은 모양으로 풀어 줘요
+// 각 항목: [뜻, 현지어, 한글 발음(대략), (선택) 팁]  → phrases.js 에서 같은 모양으로 풀어 줘요
 export const MORE_LANGS = [
   { id: 'ja', name: '일본어', tts: 'ja-JP' },
   { id: 'it', name: '이탈리아어', tts: 'it-IT' },
   { id: 'es', name: '스페인어', tts: 'es-ES' },
   { id: 'pt', name: '포르투갈어', tts: 'pt-PT' },
   { id: 'nl', name: '네덜란드어', tts: 'nl-NL' },
-  { id: 'zh', name: '중국어', tts: 'zh-TW' },
+  { id: 'zh', name: '중국어(대만)', tts: 'zh-TW' },
   { id: 'th', name: '태국어', tts: 'th-TH' },
 ];
 
@@ -75,7 +75,7 @@ export const MORE_RAW = {
       ['걸어서 갈 수 있어요?', 'Si può andare a piedi?', '시 푸오 안다레 아 피에디?'],
       ['지도에서 보여 주세요.', 'Me lo può mostrare sulla mappa?', '메 로 푸오 모스트라레 술라 마파?'],
       ['화장실은 어디예요?', 'Dov’è il bagno?', '도베 일 반뇨?'],
-      ['길을 잃었어요.', 'Mi sono perso.', '미 소노 페르소'],
+      ['길을 잃었어요.', 'Mi sono perso.', '미 소노 페르소', '여성이면 「Mi sono persa(미 소노 페르사)」라고 해요.'],
     ],
     '교통': [
       ['티켓 한 장 주세요.', 'Un biglietto, per favore.', '운 빌리에토, 페르 파보레'],
@@ -126,13 +126,13 @@ export const MORE_RAW = {
       ['걸어서 갈 수 있어요?', '¿Se puede ir andando?', '세 푸에데 이르 안단도?'],
       ['지도에서 보여 주세요.', '¿Me lo puede mostrar en el mapa?', '메 로 푸에데 모스트라르 엔 엘 마파?'],
       ['화장실은 어디예요?', '¿Dónde está el baño?', '돈데 에스타 엘 바뇨?'],
-      ['길을 잃었어요.', 'Estoy perdido.', '에스토이 페르디도'],
+      ['길을 잃었어요.', 'Estoy perdido.', '에스토이 페르디도', '여성이면 「Estoy perdida(에스토이 페르디다)」라고 해요.'],
     ],
     '교통': [
       ['표 한 장 주세요.', 'Un billete, por favor.', '운 비예테, 포르 파보르'],
       ['이 지하철은 ○○에 가나요?', '¿Este metro va a ○○?', '에스테 메트로 바 아 ○○?'],
       ['다음 정류장은 어디예요?', '¿Cuál es la próxima parada?', '쿠알 에스 라 프록시마 파라다?'],
-      ['공항 가는 버스는 어디서 타요?', '¿Dónde sale el bus al aeropuerto?', '돈데 살레 엘 부스 알 아에로푸에르토?'],
+      ['공항 가는 버스는 어디서 타요?', '¿De dónde sale el bus al aeropuerto?', '데 돈데 살레 엘 부스 알 아에로푸에르토?'],
       ['여기서 내릴게요.', 'Me bajo aquí.', '메 바호 아키'],
     ],
     '숙소': [
@@ -151,7 +151,7 @@ export const MORE_RAW = {
     ],
     '가게': [
       ['이거 얼마예요?', '¿Cuánto cuesta?', '쿠안토 쿠에스타?'],
-      ['입어 봐도 될까요?', '¿Puedo probármelo?', '푸에도 프로바르메로?'],
+      ['입어 봐도 될까요?', '¿Puedo probármelo?', '푸에도 프로바르멜로?'],
       ['좀 깎아 주실 수 있나요?', '¿Me hace un descuento?', '메 아세 운 데스쿠엔토?'],
       ['봉투 주세요.', 'Una bolsa, por favor.', '우나 볼사, 포르 파보르'],
       ['이걸로 할게요.', 'Me llevo este.', '메 예보 에스테'],
@@ -177,13 +177,13 @@ export const MORE_RAW = {
       ['걸어서 갈 수 있어요?', 'Dá para ir a pé?', '다 파라 이르 아 페?'],
       ['지도에서 보여 주세요.', 'Pode mostrar-me no mapa?', '포드 모스트라르미 누 마파?'],
       ['화장실은 어디예요?', 'Onde é a casa de banho?', '옹드 에 아 카자 드 바뉴?'],
-      ['길을 잃었어요.', 'Estou perdido.', '이스토우 페르디두'],
+      ['길을 잃었어요.', 'Estou perdido.', '이스토우 페르디두', '여성이면 「Estou perdida(이스토우 페르디다)」라고 해요.'],
     ],
     '교통': [
       ['표 한 장 주세요.', 'Um bilhete, por favor.', '웅 빌리에트, 푸르 파보르'],
       ['이 트램은 ○○에 가나요?', 'Este elétrico vai a ○○?', '에스트 일레트리쿠 바이 아 ○○?'],
       ['다음 정류장은 어디예요?', 'Qual é a próxima paragem?', '쿠알 에 아 프로시마 파라젬?'],
-      ['비바 비아젬 카드를 사고 싶어요.', 'Quero comprar um cartão Viva Viagem.', '케루 콤프라르 웅 카르탕 비바 비아젬'],
+      ['교통카드(나베간트 오카지오날)를 사고 싶어요.', 'Quero comprar um cartão navegante ocasional.', '케루 콤프라르 웅 카르탕 나베간트 오카지오날'],
       ['여기서 내릴게요.', 'Vou sair aqui.', '보우 사이르 아키'],
     ],
     '숙소': [
@@ -220,7 +220,7 @@ export const MORE_RAW = {
       ['커피 한 잔 주세요.', 'Een koffie, alstublieft.', '언 코피, 알스튜블리프트'],
       ['카푸치노 하나요.', 'Een cappuccino, alstublieft.', '언 카푸치노, 알스튜블리프트'],
       ['계산할게요.', 'Mag ik de rekening?', '막 익 더 레케닝?'],
-      ['물 주세요.', 'Een glas water, alstublieft.', '언 흘라스 바터, 알스튜블리프트'],
+      ['물 주세요.', 'Een glas water, alstublieft.', '언 흘라스 바터, 알스튜블리프트', '수돗물은 「kraanwater(크란바터)」예요. 공짜로 주는 곳이 많지만 돈을 받는 곳도 있어요.'],
       ['카드 되나요?', 'Kan ik met pin betalen?', '칸 익 멧 핀 베탈런?'],
     ],
     '길 찾기': [
@@ -234,7 +234,7 @@ export const MORE_RAW = {
       ['트램 표 한 장 주세요.', 'Een tramkaartje, alstublieft.', '언 트램카르체, 알스튜블리프트'],
       ['이 트램은 ○○에 가나요?', 'Gaat deze tram naar ○○?', '하트 데저 트램 나르 ○○?'],
       ['다음 정류장은 어디예요?', 'Wat is de volgende halte?', '밧 이스 더 볼헨더 할터?'],
-      ['OV 칩카르트를 사고 싶어요.', 'Ik wil een OV-chipkaart kopen.', '익 빌 언 오페 칩카르트 코펀'],
+      ['OV 칩카르트를 사고 싶어요.', 'Ik wil een OV-chipkaart kopen.', '익 빌 언 오페 칩카르트 코펀', '요즘은 카드 없이 신용카드·폰을 찍으면 돼요. 탈 때와 내릴 때 모두 찍어야 해요.'],
       ['여기서 내릴게요.', 'Ik stap hier uit.', '익 스탑 히어 아윗'],
     ],
     '숙소': [
@@ -379,14 +379,14 @@ export const EMERGENCY = {
   '프랑스': { all: '112', police: '17', amb: '15', fire: '18' },
   '체코': { all: '112', police: '158', amb: '155', fire: '150' },
   '헝가리': { all: '112', police: '107', amb: '104', fire: '105' },
-  '이탈리아': { all: '112', police: '112', amb: '118', fire: '115' },
+  '이탈리아': { all: '112', police: '112 / 113', amb: '118', fire: '115' },
   '스페인': { all: '112', police: '091', amb: '061', fire: '080' },
   '포르투갈': { all: '112', police: '112', amb: '112', fire: '112' },
   '네덜란드': { all: '112', police: '112', amb: '112', fire: '112' },
   '대한민국': { all: '112 경찰 · 119 구급·소방', police: '112', amb: '119', fire: '119' },
   '일본': { all: '110 경찰 · 119 구급·소방', police: '110', amb: '119', fire: '119' },
   '대만': { all: '110 경찰 · 119 구급·소방', police: '110', amb: '119', fire: '119' },
-  '태국': { all: '191 경찰 · 1669 구급', police: '191', amb: '1669', fire: '199' },
+  '태국': { all: '191 경찰 · 1669 구급', police: '191 (관광경찰 1155)', amb: '1669', fire: '199' },
   '싱가포르': { all: '999 경찰 · 995 구급·소방', police: '999', amb: '995', fire: '995' },
   '미국': { all: '911', police: '911', amb: '911', fire: '911' },
 };

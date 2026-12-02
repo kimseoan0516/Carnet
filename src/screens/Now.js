@@ -11,7 +11,7 @@ import { register, nav } from '../nav';
 import { TopBar, SubText } from './common';
 import CMap from '../map/CMap';
 import { ART, CITY_INFO, PAINTINGS, PAINTING_CITIES, paintingsIn, bearing, compassName } from '../data/art';
-import { PHRASE_LANGS, PHRASE_SITS, PHRASES, EMERGENCY, EMERGENCY_BY_LANG } from '../data';
+import { PHRASE_LANGS, PHRASE_SITS, PHRASES, EMERGENCY, EMERGENCY_BY_LANG, TIPS_COMMON, TIPS_LANG } from '../data';
 import { useGeo, getLast, startWalk, stopWalk, useWalking } from '../lib/geo';
 import { useWiki } from '../lib/wiki';
 import { sourceSync } from '../lib/src';
@@ -454,6 +454,7 @@ function PaintingSpotPage({ painting }) {
 }
 
 // ── 여행 표현 ──────────────────────────────────────────
+const TIP_TAB = '꿀팁';
 function PhrasesPage({ lang: lang0 }) {
   const { trip, toast } = useApp();
   const t = useT();
@@ -483,7 +484,8 @@ function PhrasesPage({ lang: lang0 }) {
   useEffect(() => { if (!shownIds.includes(lang)) { setLang(shownIds[0]); } }, [shownIds.join()]);
   const [dict, setDict] = useKV('dictx:' + trip.id, []);
   const L = PHRASE_LANGS.find(l => l.id === lang);
-  let list = (PHRASES[lang] && PHRASES[lang][sit]) || [];
+  const tipMode = sit === TIP_TAB && !favOnly;
+  let list = tipMode ? [] : (PHRASES[lang] && PHRASES[lang][sit]) || [];
   if (favOnly) list = Object.values(PHRASES[lang] || {}).flat().filter(p => fav.includes(p.ko));
   const speak = (txt, slow) => { try { Speech.stop(); Speech.speak(txt, { language: L.tts, rate: slow ? 0.6 : 0.95 }); } catch (e) {} };
   const entry = p => dict.find(d => d.o === p.o);
@@ -522,7 +524,7 @@ function PhrasesPage({ lang: lang0 }) {
           {PHRASE_LANGS.map((l, i) => { const on = shownIds.includes(l.id); return <ListRow key={l.id} icon={on ? 'CheckCircle2' : 'Circle'} title={l.name} sub={l.id === cityLang ? '지금 있는 곳의 언어' : undefined} last={i === PHRASE_LANGS.length - 1} onPress={() => toggleLang(l.id)} right={on ? <T size={12.5} weight={600} color="accent">선택됨</T> : null} />; })}
         </View>
       </Sheet>
-      {!favOnly ? <View style={{ marginTop: 14 }}><HScroll gap={8} pad={16}>{PHRASE_SITS.map(s => <Chip key={s} active={s === sit} onPress={() => setSit(s)}>{s}</Chip>)}</HScroll></View> : null}
+      {!favOnly ? <View style={{ marginTop: 14 }}><HScroll gap={8} pad={16}>{[...PHRASE_SITS, TIP_TAB].map(s => <Chip key={s} active={s === sit} onPress={() => setSit(s)}>{s}</Chip>)}</HScroll></View> : null}
       <View style={{ paddingHorizontal: 16, paddingTop: 18, paddingBottom: 60, gap: 10 }}>
         {sit === '긴급' && !favOnly ? (() => {
           const mine = (CITY_INFO[city] || {}).country;
@@ -539,7 +541,25 @@ function PhrasesPage({ lang: lang0 }) {
             </Card>
           );
         })() : null}
-        {list.length === 0 ? <T size={14} color="ink3" style={{ textAlign: 'center', padding: 40 }}>{favOnly ? '즐겨찾기한 표현이 없어요' : '이 상황의 표현은 아직 준비 중이에요'}</T> : null}
+        {tipMode ? (() => {
+          const lt = TIPS_LANG[lang];
+          const block = (title, rows) => (
+            <Card pad={16} key={title}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}><Icon name="Lightbulb" size={16} color="accent" /><T size={14} weight={700}>{title}</T></View>
+              {rows.map(([tag, txt], i) => (
+                <View key={i} style={{ paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+                  <T size={12} weight={600} color="accent">{tag}</T>
+                  <T size={13.5} color="ink2" style={{ marginTop: 2, lineHeight: 21 }}>{txt}</T>
+                </View>))}
+            </Card>
+          );
+          return <>
+            {lt ? block(`${lt.city} 꿀팁`, lt.tips) : null}
+            {block('중부·서유럽 겨울 공통 꿀팁', TIPS_COMMON)}
+            <T size={12} color="ink3" style={{ textAlign: 'center' }}>2026년 12월 기준이에요. 요금·운영 시간은 바뀔 수 있어요.</T>
+          </>;
+        })() : null}
+        {!tipMode && list.length === 0 ? <T size={14} color="ink3" style={{ textAlign: 'center', padding: 40 }}>{favOnly ? '즐겨찾기한 표현이 없어요' : '이 상황의 표현은 아직 준비 중이에요'}</T> : null}
         {list.map((p, i) => {
           const e = entry(p), isFav = fav.includes(p.ko);
           return (

@@ -1,4 +1,4 @@
-// 여행 표현 — 언어 5개 × 상황 7개, 상황마다 5~6개
+// 여행 표현 — 언어 12개 × 상황 7개, 상황마다 5~7개
 // o: 현지어 · p: 한글 발음(대략) · ko: 뜻 · reply: 예상 대답 · tip: 문화 팁
 import { MORE_LANGS, MORE_RAW } from './phrases2';
 const BASE_LANGS = [
@@ -15,12 +15,12 @@ const BASE_PHRASES = {
   // ── 독일어 (오스트리아 · 빈 기준) ─────────────────────
   de: {
     '카페': [
-      { ko: '멜랑주 한 잔 주세요.', o: 'Einen Melange, bitte.', p: '아이넨 멜랑쥬, 비테', reply: 'Gerne! Sonst noch etwas? — 네! 더 필요한 건요?' },
+      { ko: '멜랑주 한 잔 주세요.', o: 'Eine Melange, bitte.', p: '아이네 멜랑쥬, 비테', reply: 'Gerne! Sonst noch etwas? — 네! 더 필요한 건요?' },
       { ko: '계산할게요.', o: 'Zahlen, bitte.', p: '찰렌, 비테', reply: 'Zusammen oder getrennt? — 같이요, 따로요?', tip: '빈 카페에서는 직원을 부를 때 손을 살짝 들면 돼요. 팁은 5~10%를 반올림해 말로 전합니다.' },
       { ko: '여기 앉아도 될까요?', o: 'Ist hier noch frei?', p: '이스트 히어 노흐 프라이?' },
-      { ko: '물 한 잔 주실 수 있나요?', o: 'Kann ich ein Glas Wasser haben?', p: '칸 이히 아인 글라스 바서 하벤?' },
+      { ko: '물 한 잔 주실 수 있나요?', o: 'Kann ich ein Glas Wasser haben?', p: '칸 이히 아인 글라스 바서 하벤?', tip: '그냥 「Wasser」라고 하면 유료 생수가 나와요. 공짜 수돗물은 「Leitungswasser(라이퉁스바서)」라고 말하세요.' },
       { ko: '메뉴판 좀 주세요.', o: 'Die Speisekarte, bitte.', p: '디 슈파이제카르테, 비테' },
-      { ko: '사과 슈트루델 하나 주세요.', o: 'Einen Apfelstrudel, bitte.', p: '아이넨 아펠슈트루델, 비테' },
+      { ko: '사과 슈트루델 하나 주세요.', o: 'Einen Apfelstrudel, bitte.', p: '아이넨 압펠슈트루델, 비테' },
       { ko: '카드로 계산해도 되나요?', o: 'Kann ich mit Karte zahlen?', p: '칸 이히 밋 카르테 찰렌?' },
     ],
     '길 찾기': [
@@ -32,9 +32,9 @@ const BASE_PHRASES = {
       { ko: '이 근처에 화장실이 있나요?', o: 'Gibt es hier in der Nähe eine Toilette?', p: '깁트 에스 히어 인 데어 네에 아이네 토일레테?' },
     ],
     '교통': [
-      { ko: '이 트램이 오페라에 가나요?', o: 'Fährt diese Straßenbahn zur Oper?', p: '페어트 디제 슈트라센반 추어 오퍼?', tip: '빈 지하철은 개찰구가 없는 곳이 많아요. 종이 표는 타기 전에 꼭 각인기에 찍어야 해요.' },
+      { ko: '이 트램이 오페라에 가나요?', o: 'Fährt diese Straßenbahn zur Oper?', p: '페어트 디제 슈트라센반 추어 오퍼?', tip: '빈 지하철에는 개찰구가 없어요. 종이 표는 각인기에 찍고, Tap+Ride 단말기가 있으면 카드를 찍기만 해도 돼요(2026년 5월부터 시범 운영).' },
       { ko: '중앙역까지 표 한 장 주세요.', o: 'Eine Fahrkarte zum Hauptbahnhof, bitte.', p: '아이네 파르카르테 춤 하우프트반호프, 비테' },
-      { ko: '24시간권 주세요.', o: 'Eine 24-Stunden-Karte, bitte.', p: '아이네 피어운트츠반치히-슈툰덴-카르테, 비테' },
+      { ko: '24시간권 주세요.', o: 'Eine 24-Stunden-Karte, bitte.', p: '아이네 피어운트츠반치히-슈툰덴-카르테, 비테', tip: '공식 이름은 「24 Stunden WIEN」이에요. 앱 9.70유로, 종이 10.20유로(2027년 1월 요금 변경 예정).' },
       { ko: '다음 정류장이 어디예요?', o: 'Welche Haltestelle ist die nächste?', p: '벨헤 할테슈텔레 이스트 디 네히스테?' },
       { ko: '어디서 내려야 해요?', o: 'Wo muss ich aussteigen?', p: '보 무스 이히 아우스슈타이겐?' },
       { ko: '이 자리 비어 있나요?', o: 'Ist dieser Platz frei?', p: '이스트 디저 플라츠 프라이?' },
@@ -79,7 +79,7 @@ const BASE_PHRASES = {
       { ko: '커피 한 잔 주세요.', o: 'Un café, s’il vous plaît.', p: '앙 카페, 실 부 플레', tip: '가게나 카페에 들어가면 먼저 ‘Bonjour(봉주르)’ 하고 인사하는 게 예의예요.' },
       { ko: '계산서 주세요.', o: 'L’addition, s’il vous plaît.', p: '라디시옹, 실 부 플레' },
       { ko: '여기 앉아도 될까요?', o: 'Puis-je m’asseoir ici ?', p: '퓌-즈 마수아르 이시?' },
-      { ko: '물 한 잔 주세요.', o: 'Un verre d’eau, s’il vous plaît.', p: '앙 베르 도, 실 부 플레' },
+      { ko: '물 한 잔 주세요.', o: 'Un verre d’eau, s’il vous plaît.', p: '앙 베르 도, 실 부 플레', tip: '그냥 물을 달라고 하면 유료 생수가 나올 수 있어요. 공짜 수돗물은 「Une carafe d’eau」라고 하세요.' },
       { ko: '크루아상 하나 주세요.', o: 'Un croissant, s’il vous plaît.', p: '앙 크루아상, 실 부 플레' },
       { ko: '카드로 계산할 수 있나요?', o: 'Je peux payer par carte ?', p: '즈 푀 페이에 파르 카르트?' },
     ],
@@ -93,7 +93,7 @@ const BASE_PHRASES = {
     ],
     '교통': [
       { ko: '이 지하철이 오페라에 가나요?', o: 'Ce métro va à l’Opéra ?', p: '스 메트로 바 아 로페라?' },
-      { ko: '표 한 장 주세요.', o: 'Un ticket, s’il vous plaît.', p: '앙 티케, 실 부 플레' },
+      { ko: '표 한 장 주세요.', o: 'Un ticket, s’il vous plaît.', p: '앙 티케, 실 부 플레', tip: '역에서 종이 표를 팔지 않아요(2025년 11월 종료). Navigo Easy 카드나 앱으로 사세요.' },
       { ko: '다음 역이 어디예요?', o: 'Quelle est la prochaine station ?', p: '켈 에 라 프로셴 스타시옹?' },
       { ko: '어디서 내려야 해요?', o: 'Où dois-je descendre ?', p: '우 두아-즈 데상드르?' },
       { ko: '표는 어디서 살 수 있나요?', o: 'Où puis-je acheter un billet ?', p: '우 퓌-즈 아슈테 앙 비예?' },
@@ -115,10 +115,10 @@ const BASE_PHRASES = {
       { ko: '물품 보관소는 어디예요?', o: 'Où est le vestiaire ?', p: '우 에 르 베스티에르?' },
     ],
     '가게': [
-      { ko: '그냥 둘러보는 중이에요.', o: 'Je regarde seulement.', p: '즈 르가르드 쇨르망' },
+      { ko: '그냥 둘러보는 중이에요.', o: 'Je regarde, merci.', p: '즈 르가르드, 메르시' },
       { ko: '얼마예요?', o: 'C’est combien ?', p: '세 콩비앵?' },
       { ko: '입어 봐도 되나요?', o: 'Puis-je l’essayer ?', p: '퓌-즈 레세이예?' },
-      { ko: '카드 받나요?', o: 'Vous acceptez les cartes ?', p: '부 작셉테 레 카르트?' },
+      { ko: '카드 받나요?', o: 'Vous acceptez la carte ?', p: '부 작셉테 라 카르트?' },
       { ko: '봉투 하나 주세요.', o: 'Un sac, s’il vous plaît.', p: '앙 삭, 실 부 플레' },
     ],
     '긴급': [
@@ -136,7 +136,7 @@ const BASE_PHRASES = {
       { ko: '커피 한 잔 주세요.', o: 'Jednu kávu, prosím.', p: '예드누 카부, 프로심', tip: '‘Děkuji(고맙습니다)’와 ‘Prosím(부탁해요 / 여기 있어요)’ 두 마디만 잘 써도 인상이 좋아요.' },
       { ko: '계산할게요.', o: 'Zaplatím, prosím.', p: '자플라팀, 프로심' },
       { ko: '여기 자리 있나요?', o: 'Je tu volno?', p: '예 투 볼노?' },
-      { ko: '물 한 잔 주세요.', o: 'Sklenici vody, prosím.', p: '스클레니치 보디, 프로심' },
+      { ko: '물 한 잔 주세요.', o: 'Sklenici vody, prosím.', p: '스클레니치 보디, 프로심', tip: '수돗물은 「kohoutková voda(코호우트코바 보다)」예요. 수돗물을 안 주거나 돈을 받는 식당도 있어요.' },
       { ko: '카드로 계산해도 되나요?', o: 'Můžu platit kartou?', p: '무주 플라티트 카르토우?' },
       { ko: '맥주 한 잔 주세요.', o: 'Jedno pivo, prosím.', p: '예드노 피보, 프로심' },
     ],
@@ -182,7 +182,7 @@ const BASE_PHRASES = {
       { ko: '도와주세요!', o: 'Pomoc!', p: '포모츠!', tip: '유럽 공통 긴급번호 112 · 체코 경찰 158 · 구급 155' },
       { ko: '경찰을 불러 주세요.', o: 'Zavolejte policii, prosím.', p: '자볼레이테 폴리치이, 프로심' },
       { ko: '구급차가 필요해요.', o: 'Potřebuji sanitku.', p: '포트셰부이 사니트쿠' },
-      { ko: '여권을 잃어버렸어요.', o: 'Ztratil jsem pas.', p: '스트라틸 옘 파스' },
+      { ko: '여권을 잃어버렸어요.', o: 'Ztratil jsem pas.', p: '스트라틸 옘 파스', tip: '여성은 「Ztratila jsem pas(스트라틸라 옘 파스)」라고 해요.' },
       { ko: '가장 가까운 약국은 어디예요?', o: 'Kde je nejbližší lékárna?', p: '그데 예 네이블리시 레카르나?' },
     ],
   },
@@ -192,14 +192,14 @@ const BASE_PHRASES = {
     '카페': [
       { ko: '커피 한 잔 주세요.', o: 'Egy kávét kérek.', p: '에지 카베트 케렉', tip: '‘Köszönöm(쾨쇠뇜, 고맙습니다)’ 한마디가 큰 힘이 돼요.' },
       { ko: '계산서 주세요.', o: 'A számlát, kérem.', p: '어 삼라트, 케렘' },
-      { ko: '여기 앉아도 될까요?', o: 'Szabad itt ülni?', p: '서버드 잇 위르니?' },
-      { ko: '물 한 잔 주세요.', o: 'Egy pohár vizet kérek.', p: '에지 포하르 비제트 케렉' },
+      { ko: '여기 앉아도 될까요?', o: 'Szabad itt ülni?', p: '서버드 잇 윌니?' },
+      { ko: '물 한 잔 주세요.', o: 'Egy pohár vizet kérek.', p: '에지 포하르 비제트 케렉', tip: '수돗물은 「csapvíz(차프비즈)」예요. 공짜로 주는 곳이 많지만 돈을 받는 곳도 있어요.' },
       { ko: '카드로 계산해도 되나요?', o: 'Kártyával fizethetek?', p: '카르티야벌 피제테텍?' },
       { ko: '맥주 한 잔 주세요.', o: 'Egy sört kérek.', p: '에지 쇠르트 케렉' },
     ],
     '길 찾기': [
       { ko: '국회의사당은 어디예요?', o: 'Hol van a Parlament?', p: '홀 번 어 퍼를러멘트?' },
-      { ko: '걸어서 갈 수 있나요?', o: 'Gyalog el lehet jutni oda?', p: '죠러그 엘 레헤트 유트니 오더?' },
+      { ko: '걸어서 갈 수 있나요?', o: 'Gyalog el lehet jutni oda?', p: '져로그 엘 레헤트 유트니 오더?' },
       { ko: '여기서 멀어요?', o: 'Messze van innen?', p: '메세 번 인넨?' },
       { ko: '길을 잃었어요.', o: 'Eltévedtem.', p: '엘테베드템' },
       { ko: '지도에서 보여 주실 수 있나요?', o: 'Meg tudja mutatni a térképen?', p: '메그 투쟈 무터트니 어 테르케펜?' },
@@ -215,7 +215,7 @@ const BASE_PHRASES = {
     ],
     '숙소': [
       { ko: '짐을 맡길 수 있을까요?', o: 'Itt hagyhatom a csomagomat?', p: '잇 허쟈허톰 어 초머고머트?' },
-      { ko: '예약했어요.', o: 'Van foglalásom.', p: '번 포글랄라쇼움' },
+      { ko: '예약했어요.', o: 'Van foglalásom.', p: '번 포글럴라숌' },
       { ko: '몇 시까지 체크아웃해야 하나요?', o: 'Hánykor kell kijelentkezni?', p: '하니코르 켈 키옐렌트케즈니?' },
       { ko: '와이파이 비밀번호가 뭐예요?', o: 'Mi a wifi jelszó?', p: '미 어 위피 옐소?' },
       { ko: '수건을 더 받을 수 있을까요?', o: 'Kaphatnék még törölközőt?', p: '커퍼트네크 메그 퇴뢸쾨죄트?' },
@@ -223,7 +223,7 @@ const BASE_PHRASES = {
     '미술관': [
       { ko: '전시는 어디에서 하나요?', o: 'Hol van a kiállítás?', p: '홀 번 어 키알리타시?' },
       { ko: '표 두 장 주세요.', o: 'Két jegyet kérek.', p: '케트 예계트 케렉' },
-      { ko: '학생 할인이 있나요?', o: 'Van diákkedvezmény?', p: '번 디아크케드베메니?' },
+      { ko: '학생 할인이 있나요?', o: 'Van diákkedvezmény?', p: '번 디아크케드베즈메니?' },
       { ko: '사진 찍어도 되나요?', o: 'Szabad fényképezni?', p: '서버드 페니케페즈니?' },
       { ko: '물품 보관소는 어디예요?', o: 'Hol van a ruhatár?', p: '홀 번 어 루허타르?' },
     ],
@@ -235,7 +235,7 @@ const BASE_PHRASES = {
       { ko: '봉투 하나 주세요.', o: 'Kérek egy zacskót.', p: '케렉 에지 저치코트' },
     ],
     '긴급': [
-      { ko: '도와주세요!', o: 'Segítség!', p: '셰기치그!', tip: '유럽 공통 긴급번호 112 · 헝가리 경찰 107 · 구급 104' },
+      { ko: '도와주세요!', o: 'Segítség!', p: '셰기트셰그!', tip: '유럽 공통 긴급번호 112 · 헝가리 경찰 107 · 구급 104' },
       { ko: '경찰을 불러 주세요.', o: 'Hívja a rendőrséget, kérem!', p: '히브여 어 렌되르셰게트, 케렘!' },
       { ko: '구급차가 필요해요.', o: 'Mentőt kérek!', p: '멘퇴트 케렉!' },
       { ko: '여권을 잃어버렸어요.', o: 'Elvesztettem az útlevelemet.', p: '엘베스테템 어즈 우틀레벨레메트' },
@@ -299,5 +299,5 @@ const BASE_PHRASES = {
 
 // 추가 언어의 [뜻, 현지어, 발음] 배열을 { ko, o, p } 로 풀어서 합칩니다
 const MORE = {};
-Object.keys(MORE_RAW).forEach(l => { MORE[l] = {}; Object.keys(MORE_RAW[l]).forEach(s => { MORE[l][s] = MORE_RAW[l][s].map(([ko, o, pr]) => ({ ko, o, p: pr })); }); });
+Object.keys(MORE_RAW).forEach(l => { MORE[l] = {}; Object.keys(MORE_RAW[l]).forEach(s => { MORE[l][s] = MORE_RAW[l][s].map(([ko, o, pr, tip]) => (tip ? { ko, o, p: pr, tip } : { ko, o, p: pr })); }); });
 export const PHRASES = { ...BASE_PHRASES, ...MORE };
