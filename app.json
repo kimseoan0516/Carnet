@@ -1,0 +1,79 @@
+{
+  "expo": {
+    "name": "Carnet",
+    "slug": "carnet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.carnet.travel",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "근처 예술 이야기와 하루 동선을 만들기 위해 위치를 사용해요.",
+        "NSCameraUsageDescription": "사진과 유물을 기록하기 위해 카메라를 사용해요.",
+        "NSMicrophoneUsageDescription": "사운드 포스트카드를 녹음하기 위해 마이크를 사용해요.",
+        "NSPhotoLibraryUsageDescription": "여행 사진으로 하루를 만들기 위해 사진을 읽어요."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.carnet.travel",
+      "permissions": [
+        "ACCESS_MEDIA_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Carnet — 여행 수첩",
+      "shortName": "Carnet",
+      "themeColor": "#F1E9D8",
+      "backgroundColor": "#F1E9D8",
+      "lang": "ko"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset",
+      "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "사운드 포스트카드를 녹음하기 위해 마이크를 사용해요."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "사진과 유물을 기록하기 위해 카메라를 사용해요.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "여행 사진으로 하루를 만들기 위해 사진을 읽어요.",
+          "cameraPermission": "사진과 유물을 기록하기 위해 카메라를 사용해요."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "근처 예술 이야기와 하루 동선을 만들기 위해 위치를 사용해요."
+        }
+      ]
+    ],
+    "scheme": "carnet",
+    "backgroundColor": "#F1E9D8"
+  }
+}
