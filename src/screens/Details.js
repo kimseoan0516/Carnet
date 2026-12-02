@@ -1,6 +1,6 @@
 // 발견과 수집 — 프롤로그 · 발자취 · 교차점 · 사전 · 질문 · 작은 용기 · 미래 보관함 · 유물함 · 처음 · 사운드 포스트카드
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Image, Platform } from 'react-native';
+import { View, Pressable, Image, Platform, Linking } from 'react-native';
 import * as Speech from 'expo-speech';
 import { useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, createAudioPlayer } from 'expo-audio';
 import { useT } from '../theme';
@@ -13,6 +13,7 @@ import { saveUri } from '../lib/blobs';
 import { storePhotoFromAsset, pickPhotos, takePhoto } from '../lib/media';
 import { saveViewAsImage } from '../lib/exporter';
 import { useSettings } from '../settings';
+import { tmdbKey, findPoster, findDetails } from '../lib/tmdb';
 import { currentCity, autoVisitedFootsteps } from '../lib/trips';
 import { FILMS, FOOTSTEPS, REL, CROSSINGS } from '../data/culture';
 import { PHRASE_LANGS } from '../data';
@@ -24,11 +25,12 @@ function useTmdbPoster(f) {
   const [st] = useSettings();
   const [poster, setPoster] = useKV('tmdb:' + f.id, null);
   useEffect(() => {
-    if (!st.tmdb || poster !== null) return;
-    const tok = st.tmdb.trim();
-    const url = `https://api.themoviedb.org/3/search/movie?query=${encodeURIComponent(f.o)}&year=${f.y}&language=ko-KR${tok.length < 40 ? '&api_key=' + tok : ''}`;
-    fetch(url, tok.length >= 40 ? { headers: { Authorization: 'Bearer ' + tok } } : undefined).then(r => r.json()).then(j => { const p = j.results && j.results[0] && j.results[0].poster_path; setPoster(p ? `https://image.tmdb.org/t/p/w342${p}` : ''); }).catch(() => {});
-  }, [st.tmdb, f.id]);
+    const key = tmdbKey(st.tmdb);
+    if (!key || poster) return;
+    let alive = true;
+    findPoster(key, f).then(u => { if (alive) setPoster(u); }).catch(() => {});
+    return () => { alive = false; };
+  }, [st.tmdb, f.id, poster]);
   return poster || null;
 }
 function LetterPoster({ f, w = 110, h = 160 }) {
@@ -43,6 +45,47 @@ function LetterPoster({ f, w = 110, h = 160 }) {
           <T size={w * 0.07} color="rgba(255,255,255,0.7)" style={{ marginTop: 4 }} numberOfLines={1}>{f.o.toUpperCase()} · {f.y}</T>
         </View>
       </>}
+    </View>
+  );
+}
+
+// 감독·러닝타임·볼 수 있는 곳 (하루 동안 기기에 저장. 'tmdb:' 접두어라 백업에는 들어가지 않는다)
+function useTmdbDetails(f) {
+  const [st] = useSettings();
+  const [info, setInfo] = useKV('tmdb:d:' + f.id, null);
+  const [failed, setFailed] = useState(false);
+  const key = tmdbKey(st.tmdb);
+  const fresh = info && Date.now() - info.at < 86400000;
+  useEffect(() => {
+    if (!key || fresh) return;
+    let alive = true;
+    findDetails(key, f).then(d => { if (alive) setInfo(d); }).catch(() => { if (alive) setFailed(true); });
+    return () => { alive = false; };
+  }, [key, f.id, fresh]);
+  return { info: info && !info.none ? info : null, loading: !!key && !fresh && !failed && !info, enabled: !!key };
+}
+
+function WhereToWatch({ f, d }) {
+  const title = encodeURIComponent(f.t);
+  const link = d.info && d.info.link ? d.info.link : `https://www.justwatch.com/kr/검색?q=${title}`;
+  const list = d.info ? d.info.providers : [];
+  return (
+    <View style={{ marginTop: 26 }}>
+      <Label>볼 수 있는 곳</Label>
+      {d.loading ? <T size={13} color="ink3" style={{ marginTop: 8 }}>찾는 중…</T>
+        : list.length ? (
+          <View style={{ marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+            {list.map(p => (
+              <View key={p.name} style={{ alignItems: 'center', width: 64 }}>
+                {p.logo ? <Image source={{ uri: p.logo }} style={{ width: 44, height: 44, borderRadius: 10 }} /> : <View style={{ width: 44, height: 44, borderRadius: 10, backgroundColor: '#8884', alignItems: 'center', justifyContent: 'center' }}><T size={16}>{p.name[0]}</T></View>}
+                <T size={11.5} style={{ marginTop: 4, textAlign: 'center' }} numberOfLines={1}>{p.name}</T>
+                <T size={10.5} color="ink3" numberOfLines={1}>{p.types.join('·')}</T>
+              </View>
+            ))}
+          </View>
+        ) : <T size={13} color="ink3" style={{ marginTop: 8 }}>지금 한국에서 볼 수 있는 곳 정보가 없어요.</T>}
+      <Pressable onPress={() => Linking.openURL(link)} style={{ marginTop: 10 }}><T size={12.5} color="accent">{d.info && d.info.link ? 'TMDB / JustWatch에서 자세히 보기' : 'JustWatch에서 찾아보기'}</T></Pressable>
+      {list.length ? <T size={11} color="ink3" style={{ marginTop: 4 }}>한국 기준 · 제공처 정보 JustWatch · 바뀔 수 있어요</T> : null}
     </View>
   );
 }
@@ -80,7 +123,7 @@ function ProloguePage() {
           {!more ? <Btn full kind="ghost" onPress={() => setMore(true)}>더 보기 · {rest.length}편</Btn> : <HScroll pad={0} gap={10}>{rest.map(f => <Pressable key={f.id} onPress={() => nav.push('Film', { f })}><LetterPoster f={f} w={100} h={146} /></Pressable>)}</HScroll>}
         </View> : null}
       </>}
-      <T size={12} color="ink3" style={{ padding: 20, paddingBottom: 60 }}>포스터는 설정에서 TMDB 토큰을 넣으면 실제 이미지로 바뀌어요.</T>
+      <T size={12} color="ink3" style={{ padding: 20, paddingBottom: 60 }}>포스터 제공 · TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</T>
     </Page>
   );
 }
@@ -92,6 +135,7 @@ function FilmPage({ f }) {
   const cur = films[f.id] || {};
   const [note, setNote] = useState(cur.note || '');
   const set = p => setFilms({ ...films, [f.id]: { ...cur, ...p } });
+  const d = useTmdbDetails(f);
   return (
     <Page transparent>
       <Photo src={f.img} h={300} r={0} style={{ backgroundColor: `hsl(${f.hue}, 35%, 24%)` }}>
@@ -102,7 +146,7 @@ function FilmPage({ f }) {
           <T head size={23} color="#fff" style={{ marginTop: 2 }}>{f.t}</T>
         </View>
       </Photo>
-      <T size={13} color="ink3" style={{ paddingTop: 14, paddingLeft: 136 }}>{f.by} 감독</T>
+      <T size={13} color="ink3" style={{ paddingTop: 14, paddingLeft: 136 }}>{(d.info && d.info.director) || f.by} 감독{d.info && d.info.runtime ? ` · ${d.info.runtime}분` : ''}</T>
       <View style={{ padding: 20, paddingTop: 30, paddingBottom: 60 }}>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Btn small kind={cur.s === 'want' ? 'primary' : 'secondary'} icon="Bookmark" onPress={() => set({ s: cur.s === 'want' ? undefined : 'want' })} style={{ flex: 1 }}>보고 싶어요</Btn>
@@ -111,6 +155,7 @@ function FilmPage({ f }) {
         {[['관계 유형', f.rel], ['왜 이 작품일까', f.why], ['줄거리', f.plot]].filter(x => x[1]).map(([k, v]) => (
           <View key={k} style={{ marginTop: 24 }}><Label>{k}</Label><T head={k === '관계 유형'} size={k === '관계 유형' ? 18 : 15.5} weight={k === '관계 유형' ? 600 : 400} style={{ marginTop: 6, lineHeight: 27 }}>{v}</T></View>
         ))}
+        {d.enabled ? <WhereToWatch f={f} d={d} /> : null}
         {f.spots.length > 0 ? <>
           <View style={{ marginTop: 26 }}><Label>찾아갈 곳</Label></View>
           <View style={{ marginTop: 10, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
