@@ -2,7 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, Image } from 'react-native';
 import MapView, { Marker, Polyline, Circle } from 'react-native-maps';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path, Circle as SvgCircle } from 'react-native-svg';
 import { useT } from '../theme';
 import { useSrc } from '../lib/src';
 
@@ -19,6 +19,9 @@ function Pin({ m, t }) {
       <View style={{ position: 'absolute', left: 6, top: 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
         {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
       </View>
+      {m.badge ? <View style={{ position: 'absolute', right: -3, top: -3, width: 20, height: 20, borderRadius: 10, backgroundColor: t.ink, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><SvgCircle cx={12} cy={13} r={3} /></Svg>
+      </View> : null}
     </View>
   );
   if (m.kind === 'city') return <View style={{ backgroundColor: t.surface, paddingVertical: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: t.gilt }}><Text style={{ color: t.ink, fontWeight: '600', fontSize: 12 }}>{m.label} {m.sub || ''}</Text></View>;
@@ -28,7 +31,7 @@ function Pin({ m, t }) {
 // 핀 그림이 바뀔 때(사진이 늦게 불러와지거나 선택이 바뀔 때)만 잠깐 다시 그리게 해서 성능과 표시를 모두 챙겨요.
 function PinMarker({ m, t }) {
   const [track, setTrack] = React.useState(true);
-  const stamp = `${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${m.place ? 1 : 0}|${t.accent}`;
+  const stamp = `${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${m.place ? 1 : 0}|${m.badge ? 1 : 0}|${t.accent}`;
   useEffect(() => {
     setTrack(true);
     const id = setTimeout(() => setTrack(false), 1200);

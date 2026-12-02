@@ -19,6 +19,7 @@ function injectCss() {
   .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;transition:fill .25s}
   .carnet-map .pin-bubble.on .pin-shape path{fill:var(--accent)}
   .carnet-map .pin-face{position:absolute;z-index:1;left:6px;top:6px;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .carnet-map .pin-cam{position:absolute;z-index:2;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--ink);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .carnet-map .pin-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 13px 'Cormorant Garamond',serif;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--surface);box-shadow:0 0 0 1.5px var(--gilt),0 2px 6px rgba(0,0,0,.25)}
   .carnet-map .pin-num.dim{background:var(--surface);color:var(--ink2)}
   .carnet-map .pin-num.on{transform:scale(1.25)}
@@ -38,12 +39,13 @@ function injectCss() {
 
 // 말풍선 모양: 지름 44의 원 + 짧고 넓은 꼬리 (끝이 (24,53))
 const BUBBLE_PATH = 'M24 53 Q21 47.5 12.3 42.7 A22 22 0 1 1 35.7 42.7 Q27 47.5 24 53 Z';
+const CAM_BADGE = '<div class="pin-cam"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>';
 function pinHtml(m) {
   if (m.kind === 'me') return '<div class="pin-me"><div class="pin-me-pulse"></div><div class="pin-me-dot"></div></div>';
   if (m.kind === 'face') {
     const u = srcUriSync(m.src);
     const inner = u ? `<img src="${u}" style="display:block;width:100%;height:100%;object-fit:cover;${m.place ? 'object-position:center' : 'object-position:center 22%;transform:scale(1.2);transform-origin:50% 25%'}"/>` : `<span>${m.mono || ''}</span>`;
-    return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div></div>`;
+    return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div>${m.badge ? CAM_BADGE : ''}</div>`;
   }
   if (m.kind === 'city') return `<div class="pin-city">${m.label} ${m.sub ? `<b>${m.sub}</b>` : ''}</div>`;
   return `<div class="pin-num ${m.active ? 'on' : ''} ${m.dim ? 'dim' : ''}">${m.n}</div>`;
@@ -96,7 +98,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
     });
     if (fitTo && fitTo.length > 1) map.current.fitBounds(fitTo, { padding: [36, 36] });
     else if (fitTo && fitTo.length === 1) map.current.setView(fitTo[0], zoom);
-  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.src, m.place])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
+  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.src, m.place, m.badge])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
 
   const vars = { '--accent': t.accent, '--accent-ink': t.accentInk, '--surface': t.surface, '--ink': t.ink, '--ink2': t.ink2, '--sunk': t.sunk, '--gilt': t.gilt };
   return (

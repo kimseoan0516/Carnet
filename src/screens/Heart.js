@@ -1,7 +1,7 @@
 // 마음과 시간 · 공통 — 대화 · 사운드트랙 · 첫 장/마지막 장 · 서랍 · 전시회 · 한 권 · 백업 · 설정 · 오프라인
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, Animated, Easing, Linking, Platform, Image } from 'react-native';
-import { useT, COVERS, STYLE_PRESETS, CITIES } from '../theme';
+import { useT, COVERS, STYLE_PRESETS } from '../theme';
 import Svg, { Line, Ellipse, Polygon, Rect } from 'react-native-svg';
 import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, PageHead, Toggle, Scrim, Grid, useApp } from '../ui';
 import { register, nav } from '../nav';
@@ -12,8 +12,7 @@ import { tripDays, stayList, tripStats, dayStats, deleteTrip } from '../lib/trip
 import { exportBackup, importBackup, exportJson, exportCsv, eraseEverything } from '../lib/backup';
 import { saveViewAsImage, saveText, printHtml } from '../lib/exporter';
 import { useSettings } from '../settings';
-import { fetchWiki } from '../lib/wiki';
-import { ART, CITY_INFO } from '../data/art';
+import { CITY_INFO } from '../data/art';
 import { todayYmd, diffDays, addDays, fmtDot, fmtMD, fmtRange, fmtMDdot, parseYmd, weekOf, uid, toMin } from '../lib/util';
 
 // ── 나와의 대화 ───────────────────────────────────────
@@ -179,11 +178,19 @@ function DrawerPage() {
   const [sel, setSel] = useState([]);
   const [view, setView] = useState(null);
   const [newTag, setNewTag] = useState('');
+  const [q, setQ] = useState('');
+  const [stays] = useKV('stays:' + trip.id, []);
   const TIMES = ['새벽', '아침', '낮', '오후', '저녁', '밤'];
   const TYPES = ['미술관', '카페', '식당', '시장', '공연', '숙소', '교통', '명소'];
   const all = [...new Set(photos.flatMap(p => p.tags || []))];
-  const groups = [['자동 · 도시', all.filter(x => x in CITY_INFO)], ['자동 · 장소', all.filter(x => TYPES.includes(x))], ['자동 · 시간대', all.filter(x => TIMES.includes(x))], ['내 태그', all.filter(x => !(x in CITY_INFO) && !TYPES.includes(x) && !TIMES.includes(x))]].filter(([, a]) => a.length);
-  const res = photos.filter(p => sel.every(s => (p.tags || []).includes(s)));
+  const mine = all.filter(x => !(x in CITY_INFO) && !TYPES.includes(x) && !TIMES.includes(x));
+  const groups = [['내 태그', mine], ['자동 · 도시', all.filter(x => x in CITY_INFO)], ['자동 · 장소', all.filter(x => TYPES.includes(x))], ['자동 · 시간대', all.filter(x => TIMES.includes(x))]].filter(([g, a]) => a.length || g === '내 태그');
+  const countOf = x => photos.filter(p => (p.tags || []).includes(x)).length;
+  const stayName = Object.fromEntries(stays.map(x => [x.id, x.name || '']));
+  const words = q.trim().toLowerCase().split(/s+/).filter(Boolean);
+  // 글자로 찾기: 태그 · 장소 이름 · 날짜(예: 11.21)에서 찾아요. 여러 단어는 모두 맞아야 해요.
+  const hay = p => [...(p.tags || []), stayName[p.stay] || '', p.day || '', (p.day || '').slice(5).replace('-', '.')].join(' ').toLowerCase();
+  const res = photos.filter(p => sel.every(x => (p.tags || []).includes(x)) && words.every(w => hay(p).includes(w)));
   const cur = view && photos.find(p => p.id === view);
   const setTags = (id, fn) => setPhotos(photos.map(p => p.id === id ? { ...p, tags: fn(p.tags || []) } : p));
   return (
@@ -191,20 +198,21 @@ function DrawerPage() {
       <View style={{ paddingHorizontal: 16, paddingTop: 4 }}>
         <View style={{ minHeight: 46, borderRadius: t.btnR === 999 ? 23 : t.rSm, backgroundColor: t.surface, borderWidth: 1, borderColor: t.cardBorder, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, flexWrap: 'wrap', paddingVertical: 6 }}>
           <Icon name="Search" size={17} color="ink3" />
-          {sel.length === 0 ? <T size={14} color="ink3">태그를 골라 겹쳐 찾기</T> : null}
-          {sel.map(x => <Pressable key={x} onPress={() => setSel(s => s.filter(y => y !== x))}><Pill tone="ink">{x} ✕</Pill></Pressable>)}
+          <Input value={q} onChangeText={setQ} placeholder="태그 · 장소 · 날짜로 찾기" autoCapitalize="none" autoCorrect={false} returnKeyType="search" style={{ flex: 1, minWidth: 120, height: 34, paddingVertical: 0, paddingTop: 0, paddingBottom: 0, textAlignVertical: 'center', includeFontPadding: false }} />
+          {q ? <Pressable hitSlop={8} onPress={() => setQ('')}><Icon name="X" size={16} color="ink3" /></Pressable> : null}
         </View>
+        {sel.length ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>{sel.map(x => <Pressable key={x} onPress={() => setSel(a => a.filter(y => y !== x))}><Pill tone="ink">{x} ✕</Pill></Pressable>)}</View> : null}
       </View>
       <View style={{ padding: 16, paddingBottom: 0 }}>
-        {groups.length === 0 ? <T size={13} color="ink3">사진을 넣으면 도시 · 장소 · 시간대 태그가 자동으로 붙어요.</T> : null}
+        {photos.length === 0 ? <T size={13} color="ink3">사진을 넣으면 도시 · 장소 · 시간대 태그가 자동으로 붙어요.</T> : null}
         {groups.map(([g, ts]) => (
           <View key={g} style={{ marginBottom: 12 }}>
             <Label style={{ marginBottom: 7 }}>{g}</Label>
-            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>{ts.map(x => <Chip key={x} active={sel.includes(x)} onPress={() => setSel(s => s.includes(x) ? s.filter(y => y !== x) : [...s, x])} style={{ height: 30 }}>{x}</Chip>)}</View>
+            <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>{ts.length === 0 ? <T size={13} color="ink3">사진을 눌러 나만의 태그를 달면 여기에 떠요.</T> : null}{ts.map(x => <Chip key={x} active={sel.includes(x)} onPress={() => setSel(s => s.includes(x) ? s.filter(y => y !== x) : [...s, x])} style={{ height: 30 }}>{x} {countOf(x)}</Chip>)}</View>
           </View>
         ))}
       </View>
-      <T size={13} color="ink2" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>{sel.length ? `${sel.join(' + ')} · ` : ''}{res.length}장</T>
+      <T size={13} color="ink2" style={{ paddingHorizontal: 20, paddingBottom: 10 }}>{[...sel, ...(q.trim() ? [`‘${q.trim()}’`] : [])].join(' + ')}{sel.length || q.trim() ? ' · ' : ''}{res.length}장</T>
       <Grid cols={3} gap={3} style={{ paddingHorizontal: 16, paddingBottom: res.length ? 60 : 0 }}>
         {res.map(p => <Pressable key={p.id} onPress={() => setView(p.id)}><Photo src={p.src} h={110} r={4} /></Pressable>)}
       </Grid>
@@ -451,7 +459,6 @@ function SettingsPage() {
       </Card></View>
       <SectionHead title="저장" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
-        <ListRow icon="CloudOff" title="오프라인 기억 보관함" sub="도시별 예술 이야기 미리 받기" onPress={() => nav.push('Offline')} />
         <ListRow icon="Archive" title="백업 · 내보내기" onPress={() => nav.push('Backup')} last />
       </View></Card></View>
       <SectionHead title="데이터 정리" />
@@ -464,45 +471,4 @@ function SettingsPage() {
   );
 }
 
-// ── 오프라인 기억 보관함 ──────────────────────────────
-function OfflinePage() {
-  const { toast } = useApp();
-  const t = useT();
-  const [cache] = useKV('offline', {});
-  const [run, setRun] = useState({});
-  const cityList = CITIES;
-  const pool = c => ART.filter(a => a.city === c && a.wiki);
-  const have = c => pool(c).filter(a => getKV('wiki:' + a.wiki, null)).length;
-  const start = async c => {
-    const items = pool(c); let done = 0;
-    setRun(r => ({ ...r, [c]: 1 }));
-    for (const a of items) { try { await fetchWiki(a.wiki); } catch (e) {} done++; setRun(r => ({ ...r, [c]: Math.max(1, Math.round(done / items.length * 100)) })); }
-    setRun(r => ({ ...r, [c]: 0 })); toast(`${c} 이야기를 내려받았어요`);
-  };
-  return (
-    <Page title="오프라인 기억 보관함">
-      <PageHead sub="예술 이야기 본문은 앱에 들어 있어요. 위키백과 설명을 미리 받아 두면 데이터가 없는 곳에서도 읽을 수 있어요." />
-      <View style={{ padding: 16, paddingTop: 18 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
-        {cityList.map((c, i) => {
-          const n = pool(c).length, h = have(c), p = run[c] || 0;
-          return (
-            <View key={c} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: i < cityList.length - 1 ? 1 : 0, borderBottomColor: t.line }}>
-              <View style={{ flex: 1 }}>
-                <T size={15.5} weight={500}>{c}</T>
-                <T size={12.5} color="ink3" style={{ marginTop: 2 }}>{n === 0 ? '받을 설명이 아직 없어요' : p ? `${p}%` : h >= n ? '받아 둠 · 위키백과 설명' : `${h} / ${n}곳 받아 둠`}</T>
-                {p > 0 ? <View style={{ height: 3, backgroundColor: t.sunk, borderRadius: 2, marginTop: 6 }}><View style={{ height: 3, width: `${p}%`, backgroundColor: t.accent, borderRadius: 2 }} /></View> : null}
-              </View>
-              {n === 0 ? null : h >= n ? <Icon name="CircleCheck" size={22} color="accent" /> : <Btn small kind="secondary" icon="Download" disabled={!!p} onPress={() => start(c)} style={{ paddingHorizontal: 12 }}>받기</Btn>}
-            </View>
-          );
-        })}
-      </View></Card></View>
-      <View style={{ padding: 16, paddingTop: 0, paddingBottom: 60 }}><Card style={{ flexDirection: 'row', gap: 12 }}>
-        <Icon name="Map" size={20} color="accent" />
-        <View style={{ flex: 1 }}><T size={15} weight={500}>지도 타일</T><T size={12.5} color="ink3" style={{ marginTop: 2, lineHeight: 18 }}>OpenStreetMap 의 이용 정책상 지도를 한꺼번에 내려받지 않아요. 한 번 본 곳은 브라우저/기기가 잠시 기억해 둡니다.</T></View>
-      </Card></View>
-    </Page>
-  );
-}
-
-register({ Dialog: DialogPage, Soundtrack: SoundtrackPage, FirstLast: FirstLastPage, Drawer: DrawerPage, Exhibition: ExhibitionPage, BookPrint: BookPrintPage, Backup: BackupPage, Settings: SettingsPage, Offline: OfflinePage });
+register({ Dialog: DialogPage, Soundtrack: SoundtrackPage, FirstLast: FirstLastPage, Drawer: DrawerPage, Exhibition: ExhibitionPage, BookPrint: BookPrintPage, Backup: BackupPage, Settings: SettingsPage });

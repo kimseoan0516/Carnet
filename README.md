@@ -261,7 +261,7 @@ iOS 로컬 빌드에는 macOS가 필요하며, EAS 클라우드 빌드를 통해
 - Expo
 - Gowun Batang
 - 영화 정보 및 포스터: [TMDB](https://www.themoviedb.org/) — 이 앱은 TMDB API를 사용하지만 TMDB의 보증이나 인증을 받은 것은 아닙니다.
-- 여행 꿀팁(교통 요금, 크리스마스 마켓 일정 등): 빈 교통공사(Wiener Linien), 빈 관광청, 프라하 교통(PID), 부다페스트 교통(BKK), 파리 교통공사(RATP), 안네 프랑크의 집, Eurostar, EU 집행위원회 등의 공식 안내 (2026년 12월 기준이며, 요금과 운영 시간은 바뀔 수 있습니다)
+- 여행 현지팁(교통 요금, 크리스마스 마켓 일정 등): 빈 교통공사(Wiener Linien), 빈 관광청, 프라하 교통(PID), 부다페스트 교통(BKK), 파리 교통공사(RATP), 안네 프랑크의 집, Eurostar, EU 집행위원회 등의 공식 안내 (2026년 12월 기준이며, 요금과 운영 시간은 바뀔 수 있습니다)
 
 이미지별 출처 및 라이선스 정보는 [CREDITS.md](assets/img/CREDITS.md)를 참고해 주세요.
 

@@ -11,9 +11,9 @@ import { register, nav } from '../nav';
 import { TopBar, SubText } from './common';
 import CMap from '../map/CMap';
 import { ART, CITY_INFO, PAINTINGS, PAINTING_CITIES, paintingsIn, bearing, compassName } from '../data/art';
-import { PHRASE_LANGS, PHRASE_SITS, PHRASES, EMERGENCY, EMERGENCY_BY_LANG, TIPS_COMMON, TIPS_LANG } from '../data';
+import { PHRASE_LANGS, PHRASE_SITS, PHRASES, EMERGENCY, EMERGENCY_BY_LANG, TIPS_COMMON, TIPS_LANG, TIPS_EXTRA, ENTRY_INFO, PLUG_INFO } from '../data';
 import { useGeo, getLast, startWalk, stopWalk, useWalking } from '../lib/geo';
-import { useWiki } from '../lib/wiki';
+import { sourcesOf } from '../data/sources';
 import { sourceSync } from '../lib/src';
 import { useKV, getKV, setKV } from '../lib/store';
 import { oneYearAgo, tripStatus, addMoment, MODE_LABEL, currentCity, lastStayLL } from '../lib/trips';
@@ -65,6 +65,8 @@ export function NowTab() {
     <SubText>{inTrip ? `${diffDays(trip.start, today) + 1}일째 · ${city} · ${fmtClock()}` : `${tripStatus(trip)} · ${city}`}</SubText>
   </>;
   const spots = useMemo(() => paintingsIn(city).map(p => ({ ...p, dist: Math.round(haversine(here, p.ll)) })).sort((a, b) => a.dist - b.dist), [city, here[0].toFixed(3), here[1].toFixed(3)]);
+  // 그림 속 그 자리도 지도에 핀으로 — 작은 카메라 표시가 붙어요
+  const paintMarkers = spots.map(p => ({ ll: p.ll, kind: 'face', src: p.img, place: true, badge: 'camera', mono: p.artist.slice(0, 1), onPress: () => nav.push('PaintingSpot', { painting: p }) }));
   const lang = (CITY_INFO[city] || {}).lang || 'de';
   const langName = PHRASE_LANGS.find(l => l.id === lang).name;
   const phrase = (PHRASES[lang]['카페'] || [])[0];
@@ -81,7 +83,7 @@ export function NowTab() {
       <TopBar art="now" title={trip.title} sub={sub} right={<View style={{ flexDirection: 'row', gap: 8 }}><IconBtn icon="Search" size={36} onPress={() => nav.push('Search')} /><IconBtn icon="SlidersHorizontal" size={36} onPress={openAppearance} /></View>} />
 
       <View style={{ marginTop: 18, marginHorizontal: 16, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
-        <CMap center={[here[0] + 0.0006, here[1] + 0.0008]} zoom={16} markers={markers} height={300} radius={me && geo.real ? { ll: here, r: 500 } : undefined} onReady={a => (mapApi.current = a)} />
+        <CMap center={[here[0] + 0.0006, here[1] + 0.0008]} zoom={16} markers={[...markers, ...paintMarkers]} height={300} radius={me && geo.real ? { ll: here, r: 500 } : undefined} onReady={a => (mapApi.current = a)} />
         <Pressable onPress={() => { setMe(false); mapApi.current && mapApi.current.setView(base, 15); }} style={{ position: 'absolute', left: 12, top: 12, backgroundColor: t.surface, borderRadius: t.btnR, paddingVertical: 7, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Icon name="Sparkles" size={14} color="accent" /><T size={13} weight={600}>{city}</T>{near.length ? <T size={12} color="ink3">· 이야기 {near.length}</T> : null}
         </Pressable>
@@ -271,7 +273,7 @@ function StoryPage({ art }) {
   const { markRead, read, toast } = useApp();
   const t = useT();
   const done = read.includes(art.id);
-  const { data, err } = useWiki(art.wiki);
+  const srcs = sourcesOf(art.id);
   const share = async () => { try { await Share.share({ message: `${art.title} — ${art.place}\n${art.body[0]}` }); } catch (e) {} };
   const top = useTop();
   return (
@@ -290,14 +292,13 @@ function StoryPage({ art }) {
         </View>
         <H size={28} style={{ marginTop: 16, marginBottom: 18 }}>{art.title}</H>
         {art.body.map((p, i) => <T key={i} size={16.5} style={{ lineHeight: 30, marginBottom: 16 }}>{p}</T>)}
-        {data && data.extract ? <View style={{ marginTop: 8 }}>
-          <Label>위키백과</Label>
-          <T size={15} color="ink2" style={{ lineHeight: 26, marginTop: 8 }}>{data.extract}</T>
-          <Pressable onPress={() => { const { Linking } = require('react-native'); Linking.openURL(data.url); }}><T size={13} color="accent" style={{ marginTop: 8 }}>위키백과에서 더 보기</T></Pressable>
+        {srcs.length ? <View style={{ marginTop: 8 }}>
+          <Label>공식 출처</Label>
+          {srcs.map(([n, u]) => <Pressable key={u} onPress={() => Linking.openURL(u).catch(() => {})} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}><Icon name="ExternalLink" size={15} color="accent" /><T size={14} color="accent" style={{ flex: 1 }}>{n}</T></Pressable>)}
         </View> : null}
         <View style={{ marginTop: 24, padding: 14, backgroundColor: t.sunk, borderRadius: t.rSm, flexDirection: 'row', gap: 8 }}>
           <Icon name="Info" size={16} color="ink2" style={{ marginTop: 1 }} />
-          <T size={13} color="ink2" style={{ flex: 1, lineHeight: 20 }}>{art.wiki ? (data ? '위키백과를 바탕으로 한 설명이에요. 현장 확인 전인 장소입니다.' : err ? '위키백과를 불러오지 못했어요 (오프라인일 수 있어요).' : '위키백과 설명을 불러오는 중이에요…') : '현장 확인 전인 장소입니다.'}</T>
+          <T size={13} color="ink2" style={{ flex: 1, lineHeight: 20 }}>소장처·운영처 등 공식 출처로 연결돼요. 개장·요금은 방문 전에 공식 사이트에서 다시 확인하세요.</T>
         </View>
       </View>
     </Page>
@@ -417,6 +418,7 @@ function PaintingSpotPage({ painting }) {
               <View style={{ backgroundColor: painting.exact ? t.accent : 'rgba(255,255,255,0.2)', borderRadius: 999, paddingVertical: 3, paddingHorizontal: 9 }}><T size={11.5} weight={600} color={painting.exact ? 'accentInk' : '#fff'}>{painting.exact ? '거의 그 자리' : '그 일대'}</T></View>
             </View>
             <T size={13.5} color="rgba(255,255,255,0.88)" style={{ marginTop: 8, lineHeight: 21 }}>{painting.how}</T>
+            {painting.own ? <T size={12} color="rgba(255,255,255,0.6)" style={{ marginTop: 6 }}>원작 소장: {painting.own}</T> : null}
           </View>
         ) : null}
         <View onLayout={e => setPanelH(Math.round(e.nativeEvent.layout.height))} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 18, paddingHorizontal: 24, paddingBottom: 36, backgroundColor: 'rgba(0,0,0,0.7)' }}>
@@ -454,7 +456,7 @@ function PaintingSpotPage({ painting }) {
 }
 
 // ── 여행 표현 ──────────────────────────────────────────
-const TIP_TAB = '꿀팁';
+const TIP_TAB = '현지팁';
 function PhrasesPage({ lang: lang0 }) {
   const { trip, toast } = useApp();
   const t = useT();
@@ -554,8 +556,11 @@ function PhrasesPage({ lang: lang0 }) {
             </Card>
           );
           return <>
-            {lt ? block(`${lt.city} 꿀팁`, lt.tips) : null}
-            {block('중부·서유럽 겨울 공통 꿀팁', TIPS_COMMON)}
+            {lt ? block(`${lt.city} 현지팁`, lt.tips) : null}
+            {(TIPS_EXTRA[lang] || []).map(x => block(`${x.city} 현지팁`, x.tips))}
+            {block('입국 전 준비', ENTRY_INFO.map(([a, b]) => [a, b]))}
+            {block('플러그 · 전압', PLUG_INFO.map(([a, b]) => [a, b]))}
+            {block('중부·서유럽 겨울 공통 현지팁', TIPS_COMMON)}
             <T size={12} color="ink3" style={{ textAlign: 'center' }}>2026년 12월 기준이에요. 요금·운영 시간은 바뀔 수 있어요.</T>
           </>;
         })() : null}

@@ -4,6 +4,7 @@ export { COVERS, CITIES } from '../theme';
 export { PHRASE_LANGS, PHRASE_SITS, PHRASES } from './phrases';
 export { EMERGENCY, EMERGENCY_BY_LANG } from './phrases2';
 export { TIPS_COMMON, TIPS_LANG } from './tips';
+export { TIPS_EXTRA, ENTRY_INFO, PLUG_INFO } from './tips2';
 
 export const COLLECT = [
   { id: 'prologue', t: '여행의 프롤로그', s: '도시를 배경으로 한 영화' },

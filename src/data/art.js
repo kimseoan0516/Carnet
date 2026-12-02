@@ -1,6 +1,7 @@
 import { STORIES_1 } from './art-stories-1';
 import { STORIES_2 } from './art-stories-2';
 import { STORIES_3 } from './art-stories-3';
+import { ART_MORE } from './art-more';
 // 도시별 중심 좌표 · 예술 이야기 · 랜드마크
 export const CITY_INFO = {
   // 오스트리아
@@ -59,33 +60,32 @@ export function nearestCity(ll) {
   return bd < 0.6 ? best : null;   // 대략 60km 안쪽일 때만
 }
 
-// wiki: 한국어 위키백과 문서 제목 (설명 더 읽기 · 오프라인 보관용)
 const ART_SHORT = [
   // ── 빈 ──
-  { id: 'beethoven', city: '빈', place: '제체시온', title: '황금 양배추 아래의 베토벤 프리즈', artist: '구스타프 클림트', year: 1902, img: 'img/secession-detail.jpg', face: 'img/klimt-portrait.jpg', ll: [48.2003, 16.3657], wiki: '빈_분리파',
-    body: ['제체시온 건물 꼭대기의 금빛 돔을 빈 사람들은 ‘황금 양배추’라고 불렀습니다. 1902년, 젊은 예술가들은 이곳에서 베토벤에게 바치는 전시를 열었고, 클림트는 지하 전시실 세 벽을 따라 34미터짜리 벽화를 그렸습니다.', '전시가 끝나면 떼어 낼 생각이었던 그림은 결국 살아남아, 지금도 같은 자리에서 교향곡 9번의 마지막 합창을 그려 내고 있습니다.', '입구 위 문장을 찾아보세요. “시대에는 그 시대의 예술을, 예술에는 자유를.”'] },
-  { id: 'wagner', city: '빈', place: '칼스플라츠 역 파빌리온', title: '지하철역이 된 아르누보', artist: '오토 바그너', year: 1899, img: 'img/karlsplatz.jpg', mono: 'OW', ll: [48.2006, 16.3700], wiki: '오토_바그너',
+  { id: 'beethoven', city: '빈', place: '제체시온', title: '황금 양배추 아래의 베토벤 프리즈', artist: '구스타프 클림트', year: 1902, img: 'img/secession-detail.jpg', face: 'img/klimt-portrait.jpg', ll: [48.2003, 16.3657],
+    body: ['제체시온 건물 꼭대기의 금빛 돔을 빈 사람들은 ‘황금 양배추’라고 불렀습니다. 1902년, 젊은 예술가들은 이곳에서 베토벤에게 바치는 전시를 열었고, 클림트는 전시실 벽 윗부분을 따라 34미터짜리 벽화를 그렸습니다.', '전시가 끝나면 떼어 낼 생각이었던 그림은 결국 살아남아, 1986년부터는 같은 건물 지하에서 교향곡 9번의 마지막 합창을 그려 내고 있습니다.', '입구 위 문장을 찾아보세요. “시대에는 그 시대의 예술을, 예술에는 자유를.”'] },
+  { id: 'wagner', city: '빈', place: '칼스플라츠 역 파빌리온', title: '지하철역이 된 아르누보', artist: '오토 바그너', year: 1899, img: 'img/karlsplatz.jpg', mono: 'OW', ll: [48.2006, 16.3700],
     body: ['오토 바그너는 빈 도시철도의 역 서른여 곳을 설계했습니다. 칼스플라츠의 두 파빌리온은 초록 철골에 해바라기 무늬를 얹은, 그중 가장 화려한 역입니다.'] },
-  { id: 'museum', city: '빈', place: '카페 무제움', title: '실레가 앉던 창가 자리', artist: '에곤 실레', year: 1912, img: 'img/cafe-museum.jpg', mono: 'CM', face: 'img/schiele.jpg', ll: [48.2017, 16.3672], wiki: '에곤_실레',
+  { id: 'museum', city: '빈', place: '카페 무제움', title: '실레가 앉던 창가 자리', artist: '에곤 실레', year: 1912, img: 'img/cafe-museum.jpg', mono: 'CM', face: 'img/schiele.jpg', ll: [48.2017, 16.3672],
     body: ['아돌프 로스가 장식을 걷어 내고 설계해 ‘허무주의 카페’라 불린 곳. 스물두 살의 실레는 이곳 창가에서 스케치북을 펼쳤다고 전해집니다.'] },
-  { id: 'opera', city: '빈', place: '빈 국립오페라', title: '말러가 지휘봉을 든 10년', artist: '구스타프 말러', year: 1897, img: 'img/staatsoper.jpg', mono: 'GM', ll: [48.2030, 16.3690], wiki: '빈_국립_오페라_극장',
+  { id: 'opera', city: '빈', place: '빈 국립오페라', title: '말러가 지휘봉을 든 10년', artist: '구스타프 말러', year: 1897, img: 'img/staatsoper.jpg', mono: 'GM', ll: [48.2030, 16.3690],
     body: ['1897년부터 10년 동안 말러는 이 극장의 감독이었습니다. 공연 중 늦게 온 관객을 들여보내지 않는 규칙도 그가 만들었습니다.'] },
-  { id: 'belvedere', city: '빈', place: '벨베데레 상궁', title: '금박 속의 「키스」', artist: '구스타프 클림트', year: 1908, img: 'img/belvedere.jpg', face: 'img/klimt-portrait.jpg', ll: [48.1915, 16.3809], wiki: '벨베데레궁',
+  { id: 'belvedere', city: '빈', place: '벨베데레 상궁', title: '금박 속의 「키스」', artist: '구스타프 클림트', year: 1908, img: 'img/belvedere.jpg', face: 'img/klimt-portrait.jpg', ll: [48.1915, 16.3809],
     body: ['클림트의 ‘황금기’ 대표작 「키스」는 1907~08년에 그려져, 1908년 오스트리아 정부가 사들였습니다. 화면 속 금빛은 실제 금박이에요.', '벨베데레는 원래 사보이의 오이겐 공의 여름 별궁이었고, 지금은 클림트와 실레의 작품을 가장 많이 볼 수 있는 곳 중 하나입니다.'] },
   { id: 'central', city: '빈', place: '카페 첸트랄', title: '시인이 신문을 읽던 카페', artist: '건축', year: 1876, img: 'img/cafe.jpg', mono: 'CC', ll: [48.2104, 16.3655],
-    body: ['1876년 문을 연 페른슈타인 궁전 안의 카페. 높은 아치 천장 아래에서 트로츠키와 프로이트, 페터 알텐베르크 같은 사람들이 드나들었다고 전해집니다.', '입구 옆에는 단골 시인 알텐베르크의 인형이 앉아 있어요. 멜랑주 한 잔과 신문 한 부면 한 나절이 갑니다.'] },
-  { id: 'burg', city: '빈', place: '부르크극장', title: '링슈트라세 위의 국립극장', artist: '건축', year: 1888, img: 'img/ring.jpg', mono: 'BT', ll: [48.2104, 16.3612], wiki: '부르크극장',
+    body: ['1876년 문을 연 페르스텔 궁전 안의 카페. 높은 아치 천장 아래에서 트로츠키와 프로이트, 페터 알텐베르크 같은 사람들이 드나들었다고 전해집니다.', '입구 옆에는 단골 시인 알텐베르크의 인형이 앉아 있어요. 멜랑주 한 잔과 신문 한 부면 한 나절이 갑니다.'] },
+  { id: 'burg', city: '빈', place: '부르크극장', title: '링슈트라세 위의 국립극장', artist: '건축', year: 1888, img: 'img/ring.jpg', mono: 'BT', ll: [48.2104, 16.3612],
     body: ['1888년 지금 자리로 옮겨 온 오스트리아 국립극장. 클림트 형제는 이 극장의 계단 천장화를 그렸습니다.', '앞길로는 링슈트라세 트램이 지나가요. 극장 앞 정거장에서 내리면 바로 시청 공원이 이어집니다.'] },
-  { id: 'stephan', city: '빈', place: '슈테판 대성당', title: '타일 지붕 아래의 고딕', artist: '건축', year: 1359, img: 'img/stephansdom.jpg', mono: 'ST', ll: [48.2085, 16.3731], wiki: '슈테판_대성당',
+  { id: 'stephan', city: '빈', place: '슈테판 대성당', title: '타일 지붕 아래의 고딕', artist: '건축', year: 1359, img: 'img/stephansdom.jpg', mono: 'ST', ll: [48.2085, 16.3731],
     body: ['모자이크처럼 빛나는 지붕 타일과 137미터 남탑이 빈의 중심을 잡고 있습니다. 모차르트가 결혼식을 올린 곳이기도 해요.'] },
   { id: 'naschmarkt', city: '빈', place: '나슈마르크트', title: '오토 바그너가 내려다본 시장', artist: '오토 바그너', year: 1899, img: 'img/naschmarkt.jpg', mono: 'NM', ll: [48.1986, 16.3626],
     body: ['16세기부터 이어진 빈의 가장 큰 시장. 시장 끝에는 바그너가 설계한 꽃무늬 타일 외벽의 마요리카 하우스가 서 있습니다.'] },
   // ── 잘츠부르크 ──
-  { id: 'mozart-birth', city: '잘츠부르크', place: '모차르트 생가', title: '게트라이데가세 9번지', artist: '모차르트', year: 1756, img: 'img/mozart-birthplace.jpg', mono: 'WM', ll: [47.8000, 13.0430], wiki: '모차르트_생가',
+  { id: 'mozart-birth', city: '잘츠부르크', place: '모차르트 생가', title: '게트라이데가세 9번지', artist: '모차르트', year: 1756, img: 'img/mozart-birthplace.jpg', mono: 'WM', ll: [47.8000, 13.0430],
     body: ['노란 외벽의 이 건물 3층에서 1756년 모차르트가 태어났습니다. 가족은 1773년까지 이곳에 살았고, 지금은 어린 시절 쓰던 바이올린이 전시되어 있어요.'] },
-  { id: 'mirabell', city: '잘츠부르크', place: '미라벨 정원', title: '「도레미 송」이 울린 계단', artist: '정원', year: 1690, img: 'img/mirabell.jpg', ll: [47.8057, 13.0426], mono: 'MG', wiki: '미라벨궁',
+  { id: 'mirabell', city: '잘츠부르크', place: '미라벨 정원', title: '「도레미 송」이 울린 계단', artist: '정원', year: 1690, img: 'img/mirabell.jpg', ll: [47.8057, 13.0426], mono: 'MG',
     body: ['1606년 대주교가 연인을 위해 지은 궁전에 바로크 정원이 이어집니다. 영화 「사운드 오브 뮤직」의 도레미 장면이 이곳에서 촬영됐습니다.'] },
-  { id: 'hohensalz', city: '잘츠부르크', place: '호엔잘츠부르크 요새', title: '한 번도 함락되지 않은 성', artist: '건축', year: 1077, img: 'img/hohensalzburg.jpg', ll: [47.7948, 13.0478], mono: 'HS', wiki: '호엔잘츠부르크성',
+  { id: 'hohensalz', city: '잘츠부르크', place: '호엔잘츠부르크 요새', title: '한 번도 함락되지 않은 성', artist: '건축', year: 1077, img: 'img/hohensalzburg.jpg', ll: [47.7948, 13.0478], mono: 'HS',
     body: ['1077년 대주교가 짓기 시작한 성채로, 중부 유럽에서 가장 잘 보존된 중세 성 중 하나입니다.'] },
   // ── 인스부르크 ──
   { id: 'goldenroof', city: '인스부르크', place: '황금 지붕', title: '2,657장의 금도금 구리 타일', artist: '건축', year: 1500, img: 'img/golden-roof.jpg', ll: [47.2685, 11.3933], mono: 'GR',
@@ -93,46 +93,46 @@ const ART_SHORT = [
   // ── 드레스덴 ──
   { id: 'zwinger', city: '드레스덴', place: '츠빙거 궁전', title: '아우구스트 강건왕의 바로크 정원', artist: '건축', year: 1710, img: 'img/zwinger.jpg', ll: [51.0533, 13.7340], mono: 'ZW',
     body: ['작센 선제후 아우구스트 강건왕이 1710년 무렵부터 짓기 시작한 바로크 궁전. 설계는 마테우스 다니엘 푀펠만이 맡았습니다.', '안쪽 건물에는 알테 마이스터 회화관이 있어, 라파엘로의 「시스티나의 성모」를 볼 수 있어요.'] },
-  { id: 'frauenkirche', city: '드레스덴', place: '프라우엔키르헤', title: '폐허에서 다시 세운 둥근 지붕', artist: '건축', year: 1743, img: 'img/frauenkirche.jpg', ll: [51.0517, 13.7416], mono: 'FK', wiki: '드레스덴_성모교회',
+  { id: 'frauenkirche', city: '드레스덴', place: '프라우엔키르헤', title: '폐허에서 다시 세운 둥근 지붕', artist: '건축', year: 1743, img: 'img/frauenkirche.jpg', ll: [51.0517, 13.7416], mono: 'FK',
     body: ['1743년 완공된 루터교 교회. 1945년 2월 드레스덴 폭격으로 무너졌고, 오랜 복원 끝에 2005년에 다시 봉헌되었습니다.', '새 돌 사이사이 검게 그을린 옛 돌이 섞여 있어요. 어두운 돌이 원래 교회에서 온 것입니다.'] },
   { id: 'semper', city: '드레스덴', place: '젬퍼오퍼', title: '바그너와 슈트라우스의 극장', artist: '고트프리트 젬퍼', year: 1878, img: 'img/semperoper.jpg', ll: [51.0541, 13.7347], mono: 'SO',
-    body: ['건축가 고트프리트 젬퍼가 지은 오페라 극장. 지금 건물은 1878년에 문을 연 두 번째 건물입니다.', '바그너의 「탄호이저」는 앞선 첫 번째 극장에서, 리하르트 슈트라우스의 「살로메」와 「장미의 기사」는 이 극장에서 초연되었어요.'] },
-  { id: 'furstenzug', city: '드레스덴', place: '군주의 행렬', title: '마이센 타일로 만든 벽화', artist: '건축', year: 1907, img: 'img/furstenzug.jpg', ll: [51.0529, 13.7388], mono: 'FZ', wiki: '군주의_행렬',
+    body: ['건축가 고트프리트 젬퍼가 지은 오페라 극장. 지금 건물은 1878년에 문을 연 두 번째 건물입니다.', '바그너의 「리엔치」「방황하는 네덜란드인」「탄호이저」는 앞선 첫 번째 극장에서, 리하르트 슈트라우스의 「살로메」와 「장미의 기사」는 이 극장에서 초연되었어요.'] },
+  { id: 'furstenzug', city: '드레스덴', place: '군주의 행렬', title: '마이센 타일로 만든 벽화', artist: '건축', year: 1907, img: 'img/furstenzug.jpg', ll: [51.0529, 13.7388], mono: 'FZ',
     body: ['작센 통치자들의 기마 행렬을 그린 벽화로, 길이가 약 100미터에 이릅니다. 마이센 도자기 타일 2만여 장으로 만들어, 폭격 속에서도 대부분 살아남았어요.'] },
   // ── 런던 ──
-  { id: 'britishmuseum', city: '런던', place: '대영박물관', title: '로제타석이 있는 곳', artist: '여러 작가', year: 1759, img: 'img/british-museum.jpg', ll: [51.5194, -0.1270], mono: 'BM', wiki: '대영_박물관',
+  { id: 'britishmuseum', city: '런던', place: '대영박물관', title: '로제타석이 있는 곳', artist: '여러 작가', year: 1759, img: 'img/british-museum.jpg', ll: [51.5194, -0.1270], mono: 'BM',
     body: ['1759년 문을 연 세계 최초의 국립 공공 박물관 중 하나. 상설 전시는 무료예요.', '이집트 전시실의 로제타석은 상형문자 해독의 열쇠가 된 돌입니다.'] },
-  { id: 'nationalgallery', city: '런던', place: '내셔널 갤러리', title: '트라팔가 광장의 그림 창고', artist: '여러 화가', year: 1824, img: 'img/national-gallery.jpg', ll: [51.5089, -0.1283], mono: 'NG', wiki: '내셔널_갤러리',
+  { id: 'nationalgallery', city: '런던', place: '내셔널 갤러리', title: '트라팔가 광장의 그림 창고', artist: '여러 화가', year: 1824, img: 'img/national-gallery.jpg', ll: [51.5089, -0.1283], mono: 'NG',
     body: ['1824년 설립된 미술관으로 13세기부터 20세기 초까지의 서양 회화를 소장합니다. 상설 전시 입장은 무료예요.', '반 고흐의 「해바라기」, 터너의 「전함 테메레르」가 대표작입니다.'] },
-  { id: 'tatemodern', city: '런던', place: '테이트 모던', title: '발전소가 된 현대미술관', artist: '건축', year: 2000, img: 'img/tate-modern.jpg', ll: [51.5076, -0.0994], mono: 'TM', wiki: '테이트_모던',
+  { id: 'tatemodern', city: '런던', place: '테이트 모던', title: '발전소가 된 현대미술관', artist: '건축', year: 2000, img: 'img/tate-modern.jpg', ll: [51.5076, -0.0994], mono: 'TM',
     body: ['템스강변의 뱅크사이드 발전소를 고쳐 2000년에 문을 연 현대미술관. 터빈 홀의 거대한 공간에 설치 작품이 놓입니다.'] },
-  { id: 'towerbridge', city: '런던', place: '타워 브리지', title: '열리는 다리', artist: '건축', year: 1894, img: 'img/tower-bridge.jpg', ll: [51.5055, -0.0754], mono: 'TB', wiki: '타워_브리지',
+  { id: 'towerbridge', city: '런던', place: '타워 브리지', title: '열리는 다리', artist: '건축', year: 1894, img: 'img/tower-bridge.jpg', ll: [51.5055, -0.0754], mono: 'TB',
     body: ['1894년 완공된 도개교. 큰 배가 지나갈 때 중앙 도로가 위로 열립니다. 위쪽 보행 통로에서 템스강을 내려다볼 수 있어요.'] },
   // ── 파리 ──
-  { id: 'orsay', city: '파리', place: '오르세 미술관', title: '기차역이 된 인상주의', artist: '여러 화가', year: 1900, img: 'img/orsay.jpg', ll: [48.8600, 2.3266], mono: 'MO', wiki: '오르세_미술관',
+  { id: 'orsay', city: '파리', place: '오르세 미술관', title: '기차역이 된 인상주의', artist: '여러 화가', year: 1900, img: 'img/orsay.jpg', ll: [48.8600, 2.3266], mono: 'MO',
     body: ['1900년 만국박람회에 맞춰 지은 기차역을 1986년 미술관으로 바꿨습니다. 모네, 르누아르, 반 고흐의 작품이 큰 시계 뒤편에 걸려 있어요.'] },
-  { id: 'louvre', city: '파리', place: '루브르 박물관', title: '요새에서 궁전으로, 박물관으로', artist: '여러 작가', year: 1793, img: 'img/louvre.jpg', ll: [48.8606, 2.3376], mono: 'LV', wiki: '루브르_박물관',
+  { id: 'louvre', city: '파리', place: '루브르 박물관', title: '요새에서 궁전으로, 박물관으로', artist: '여러 작가', year: 1793, img: 'img/louvre.jpg', ll: [48.8606, 2.3376], mono: 'LV',
     body: ['12세기 말 요새로 시작해 궁전을 거쳐 1793년 박물관이 되었습니다. 유리 피라미드는 1989년에 더해졌어요.'] },
-  { id: 'montmartre', city: '파리', place: '몽마르트르', title: '화가들이 모이던 언덕', artist: '여러 화가', year: 1900, img: 'img/montmartre.jpg', ll: [48.8867, 2.3431], mono: 'MM', wiki: '몽마르트르',
+  { id: 'montmartre', city: '파리', place: '몽마르트르', title: '화가들이 모이던 언덕', artist: '여러 화가', year: 1900, img: 'img/montmartre.jpg', ll: [48.8867, 2.3431], mono: 'MM',
     body: ['19세기 말 르누아르, 반 고흐, 피카소가 거쳐 간 언덕 마을. 지금도 테르트르 광장에서는 화가들이 이젤을 펼칩니다.'] },
   // ── 프라하 ──
-  { id: 'charles', city: '프라하', place: '카를교', title: '서른 개의 성인상', artist: '건축', year: 1357, img: 'img/prague.jpg', ll: [50.0865, 14.4114], mono: 'KB', wiki: '카를교',
+  { id: 'charles', city: '프라하', place: '카를교', title: '서른 개의 성인상', artist: '건축', year: 1357, img: 'img/prague.jpg', ll: [50.0865, 14.4114], mono: 'KB',
     body: ['1357년 카를 4세가 놓기 시작한 돌다리로, 양쪽 난간을 따라 바로크 성인상 서른 점이 늘어서 있습니다.'] },
-  { id: 'mucha', city: '프라하', place: '무하 미술관', title: '아르누보의 얼굴', artist: '알폰스 무하', year: 1900, img: 'img/mucha-museum.jpg', ll: [50.0832, 14.4254], mono: 'AM', wiki: '알폰스_무하',
+  { id: 'mucha', city: '프라하', place: '무하 미술관', title: '아르누보의 얼굴', artist: '알폰스 무하', year: 1900, img: 'img/mucha-museum.jpg', ll: [50.0832, 14.4254], mono: 'AM',
     body: ['체코 출신 알폰스 무하의 포스터와 소묘, 「슬라브 서사시」 관련 자료를 볼 수 있는 작은 미술관입니다.'] },
   { id: 'estates', city: '프라하', place: '에스타테스 극장', title: '모차르트가 「돈 조반니」를 초연한 곳', artist: '모차르트', year: 1787, img: 'img/estates-theatre.jpg', ll: [50.0862, 14.4234], mono: 'ET',
     body: ['1787년 10월 29일 모차르트가 직접 지휘한 「돈 조반니」 초연이 열린 극장. 영화 「아마데우스」의 오페라 장면도 이곳에서 찍었습니다.'] },
   // ── 부다페스트 ──
-  { id: 'parliament', city: '부다페스트', place: '헝가리 국회의사당', title: '도나우 강변의 네오고딕', artist: '건축', year: 1904, img: 'img/parliament-budapest.jpg', ll: [47.5072, 19.0457], mono: 'PA', wiki: '헝가리_국회의사당',
+  { id: 'parliament', city: '부다페스트', place: '헝가리 국회의사당', title: '도나우 강변의 네오고딕', artist: '건축', year: 1904, img: 'img/parliament-budapest.jpg', ll: [47.5072, 19.0457], mono: 'PA',
     body: ['1904년에 완성된 네오고딕 건물로, 내부 장식에 쓰인 금이 40kg에 이른다고 합니다.'] },
-  { id: 'szechenyi', city: '부다페스트', place: '세체니 온천', title: '온천 위의 체스', artist: '건축', year: 1913, img: 'img/szechenyi.jpg', ll: [47.5189, 19.0828], mono: 'SZ', wiki: '세체니_온천',
+  { id: 'szechenyi', city: '부다페스트', place: '세체니 온천', title: '온천 위의 체스', artist: '건축', year: 1913, img: 'img/szechenyi.jpg', ll: [47.5189, 19.0828], mono: 'SZ',
     body: ['1913년 문을 연 유럽 최대급 온천 단지. 노란 신바로크 건물과 야외 풀에서 체스를 두는 사람들이 상징적인 풍경이에요.'] },
   // ── 인스부르크 (추가) ──
   {"id":"bergisel","img":"img/a-bergisel.jpg","city":"인스부르크","place":"베르기젤 점프대","title":"하늘을 향한 곡선","artist":"자하 하디드","year":2002,"mono":"BS","ll":[47.24889,11.39917],"body":["인스부르크 시내를 내려다보는 베르기젤 언덕 위의 스키 점프대. 자하 하디드가 설계해 2002년에 완공했고, 꼭대기 전망 카페에서 알프스와 도시를 한눈에 볼 수 있어요."]},
   {"id":"hofkirche","img":"img/a-hofkirche.jpg","city":"인스부르크","place":"궁정 교회","title":"말없이 서 있는 청동 기사들","artist":"여러 조각가","year":1563,"mono":"HI","ll":[47.26839,11.39525],"body":["합스부르크 황제 막시밀리안 1세를 기리려 지은 교회예요. 가운데 빈 석관 둘레에 실물보다 큰 청동상 28점이 늘어서 있어, 인스부르크 사람들은 ‘검은 사람들’이라고 불러요."]},
   // ── 할슈타트 (추가) ──
   {"id":"hallstatt","img":"img/a-hallstatt.jpg","city":"할슈타트","place":"할슈타트 마을","title":"호수에 비친 소금 마을","artist":"풍경","year":1997,"mono":"H","ll":[47.562,13.649],"body":["가파른 산과 호수 사이에 집이 포개어 선 마을. 1997년 ‘할슈타트–다흐슈타인/잘츠카머구트 문화경관’으로 유네스코 세계유산에 올랐어요."]},
-  {"id":"salzwelten","city":"할슈타트","place":"할슈타트 소금 광산","title":"철기 시대를 이름 붙인 광산","artist":"고고학","year":"기원전 8세기경","mono":"H","ll":[47.5603,13.641],"body":["이곳에서 발굴된 유물로 초기 철기 시대 문화에 ‘할슈타트 문화’라는 이름이 붙었어요. 지금은 광부 미끄럼틀을 타고 내려가는 견학 코스로 열려 있어요."],"img":"img/a-salzwelten.jpg"},
+  {"id":"salzwelten","city":"할슈타트","place":"할슈타트 소금 광산","title":"철기 시대를 이름 붙인 광산","artist":"고고학","year":"청동기 시대부터","mono":"H","ll":[47.5603,13.641],"body":["이곳에서 발굴된 유물로 초기 철기 시대 문화에 ‘할슈타트 문화’라는 이름이 붙었어요. 지금은 광부 미끄럼틀을 타고 내려가는 견학 코스로 열려 있어요."],"img":"img/a-salzwelten.jpg"},
   {"id":"beinhaus","city":"할슈타트","place":"할슈타트 납골당","title":"이름을 새긴 해골들","artist":"민속","year":"17세기경","mono":"HO","ll":[47.5617,13.6482],"body":["묘지가 좁아 오래된 유골을 파내 보관하던 작은 납골당. 해골 이마에 이름과 꽃무늬를 그려 넣는 풍습이 이어졌어요. 성당 옆 작은 건물이라 조용히 둘러봐 주세요."],"img":"img/a-beinhaus.jpg"},
   // ── 베를린 (추가) ──
   {"id":"brandenburg","img":"img/a-brandenburg.jpg","city":"베를린","place":"브란덴부르크 문","title":"장벽 옆에 서 있던 개선문","artist":"카를 고트하르트 랑한스","year":1791,"mono":"BG","ll":[52.5163,13.3777],"body":["1788~1791년에 프로이센 왕이 세운 신고전주의 문. 분단 시기에는 장벽 바로 옆에 있어 가까이 갈 수 없었고, 1989년 장벽이 열린 뒤 통일의 상징이 되었어요."]},
@@ -148,7 +148,7 @@ const ART_SHORT = [
   {"id":"orangerie","img":"img/a-orangerie.jpg","city":"파리","place":"오랑주리 미술관","title":"모네의 수련 방","artist":"클로드 모네","year":1927,"mono":"M","ll":[48.8638,2.3226],"body":["1927년 문을 연 미술관의 타원형 방 두 곳에 모네가 말년에 그린 대형 「수련」 연작이 벽을 따라 이어져요."]},
   {"id":"palais-garnier","img":"img/a-palais-garnier.jpg","city":"파리","place":"오페라 가르니에","title":"샤갈이 천장을 그린 오페라 극장","artist":"샤를 가르니에","year":1875,"mono":"PG","ll":[48.872,2.3316],"body":["1875년에 문을 연 오페라 극장. 객석 천장은 1964년 마르크 샤갈이 그린 그림으로 덮여 있어요."]},
   // ── 프라하 (추가) ──
-  {"id":"orloj","img":"img/a-orloj.jpg","city":"프라하","place":"구시청사 천문시계","title":"해골이 종을 치는 시계","artist":"미쿨라시 · 하누시","year":1410,"mono":"P","ll":[50.08701,14.42092],"body":["1410년에 처음 달린 천문시계로 지금도 작동하는 가장 오래된 천문시계 중 하나예요. 정시마다 인형들이 창문에서 나와 움직여요."]},
+  {"id":"orloj","img":"img/a-orloj.jpg","city":"프라하","place":"구시청사 천문시계","title":"해골이 종을 치는 시계","artist":"카단의 미쿨라시 · 얀 신델","year":1410,"mono":"P","ll":[50.08701,14.42092],"body":["1410년에 처음 달린 천문시계로 지금도 작동하는 가장 오래된 천문시계 중 하나예요. 정시마다 인형들이 창문에서 나와 움직여요."]},
   {"id":"stvitus","img":"img/a-stvitus.jpg","city":"프라하","place":"성 비투스 대성당","title":"무하의 스테인드글라스","artist":"마티아시 · 페트르 파를레르시","year":1344,"mono":"SV","ll":[50.09083,14.40056],"body":["1344년에 짓기 시작해 20세기에 완공된 고딕 대성당이에요. 알폰스 무하가 디자인한 스테인드글라스 창이 있어요."]},
   // ── 부다페스트 (추가) ──
   {"id":"fishermans","img":"img/a-fishermans.jpg","city":"부다페스트","place":"어부의 요새","title":"동화 속 성벽 테라스","artist":"프리제시 시에크","year":1902,"mono":"FB","ll":[47.5027,19.0344],"body":["1902년에 완성된 네오로마네스크 양식의 전망 테라스. 하얀 뾰족탑 사이로 도나우 강과 국회의사당이 내려다보여요."]},
@@ -182,7 +182,7 @@ const ART_SHORT = [
   // ── 취리히 (추가) ──
   {"id":"fraumunster","img":"img/a-fraumunster.jpg","city":"취리히","place":"프라우뮌스터","title":"샤갈의 푸른 창","artist":"마르크 샤갈","year":1970,"mono":"F","ll":[47.36972,8.54111],"body":["성가대석에 1970년 마르크 샤갈이 만든 스테인드글라스 창 다섯 개가 있어요. 오전 햇살이 들 때 푸른빛이 가장 깊어 보여요."]},
   {"id":"kunsthaus","img":"img/a-kunsthaus.jpg","city":"취리히","place":"취리히 미술관","title":"자코메티와 뭉크","artist":"카를 모저","year":1910,"mono":"KZ","ll":[47.3703,8.5481],"body":["1910년에 문을 연 미술관으로 자코메티, 뭉크, 모네의 작품을 소장해요."]},
-  {"id":"cabaret-voltaire","img":"img/a-cabaret-voltaire.jpg","city":"취리히","place":"카바레 볼테르","title":"다다이즘이 태어난 곳","artist":"후고 발","year":1916,"mono":"CV","ll":[47.3746,8.5446],"body":["1916년 후고 발이 문을 연 카바레로, 다다이즘이 이곳에서 시작되었다고 해요. 슈피겔가세 1번지에 있고 지금도 전시와 공연이 열려요."]},
+  {"id":"cabaret-voltaire","img":"img/a-cabaret-voltaire.jpg","city":"취리히","place":"카바레 볼테르","title":"다다이즘이 태어난 곳","artist":"후고 발","year":1916,"mono":"CV","ll":[47.3717,8.5441],"body":["1916년 후고 발이 문을 연 카바레로, 다다이즘이 이곳에서 시작되었다고 해요. 슈피겔가세 1번지에 있고 지금도 전시와 공연이 열려요."]},
   // ── 서울 (추가) ──
   {"id":"gyeongbokgung","img":"img/a-gyeongbokgung.jpg","city":"서울","place":"경복궁","title":"조선의 법궁","artist":"조선 왕실","year":1395,"mono":"G","ll":[37.5796,126.977],"body":["1395년 조선의 법궁으로 지은 궁궐. 임진왜란 때 불탄 뒤 1867년 흥선대원군이 다시 지었어요. 한복을 입으면 입장이 무료예요. 화요일은 쉬어요."]},
   {"id":"changdeokgung","img":"img/a-changdeokgung.jpg","city":"서울","place":"창덕궁","title":"자연에 안긴 궁궐","artist":"조선 왕실","year":1405,"mono":"C","ll":[37.5794,126.991],"body":["1405년에 지은 궁궐로, 지형을 거스르지 않고 앉힌 배치가 돋보여 1997년 유네스코 세계유산에 올랐어요. 후원은 예약한 시간에 안내를 따라 관람해요."]},
@@ -231,14 +231,13 @@ const ART_SHORT = [
 
 // 짧은 본문을 긴 이야기(art-stories-*.js)로 바꿔 끼워요
 const STORIES = { ...STORIES_1, ...STORIES_2, ...STORIES_3 };
-export const ART = ART_SHORT.map(a => (STORIES[a.id] ? { ...a, body: STORIES[a.id] } : a));
+export const ART = [...ART_SHORT, ...ART_MORE].map(a => (STORIES[a.id] ? { ...a, body: STORIES[a.id] } : a));
 
 export { PAINTINGS, paintingsIn, PAINTING_CITIES, bearing, compassName } from './paintings';
 
 // 이름을 찾아 줄 때 쓰는 랜드마크 (예술 이야기 장소 + 자주 가는 곳)
 export const LANDMARKS = [
   ...ART.map(a => ({ n: a.place, ll: a.ll, t: '명소', city: a.city })),
-  { n: '카페 첸트랄', ll: [48.2104, 16.3655], t: '카페', city: '빈' },
   { n: '슈테판 광장', ll: [48.2082, 16.3738], t: '명소', city: '빈' },
   { n: '미술사 박물관', ll: [48.2038, 16.3617], t: '미술관', city: '빈' },
   { n: '쇤브룬 궁전', ll: [48.1845, 16.3122], t: '명소', city: '빈' },
@@ -248,8 +247,6 @@ export const LANDMARKS = [
   { n: '레오폴트 미술관', ll: [48.2030, 16.3593], t: '미술관', city: '빈' },
   { n: '빈 중앙역', ll: [48.1853, 16.3761], t: '교통', city: '빈' },
   { n: '잘츠부르크 중앙역', ll: [47.8130, 13.0456], t: '교통', city: '잘츠부르크' },
-  { n: '에펠탑', ll: [48.8584, 2.2945], t: '명소', city: '파리' },
-  { n: '노트르담 대성당', ll: [48.8530, 2.3499], t: '명소', city: '파리' },
   { n: '프라하 성', ll: [50.0909, 14.4005], t: '명소', city: '프라하' },
   { n: '구시가 광장', ll: [50.0875, 14.4213], t: '명소', city: '프라하' },
   { n: '드레스덴 중앙역', ll: [51.0405, 13.7320], t: '교통', city: '드레스덴' },
@@ -259,7 +256,6 @@ export const LANDMARKS = [
   { n: '런던 아이', ll: [51.5033, -0.1195], t: '명소', city: '런던' },
   { n: '코벤트 가든', ll: [51.5129, -0.1243], t: '명소', city: '런던' },
   { n: '킹스 크로스 역', ll: [51.5308, -0.1238], t: '교통', city: '런던' },
-  { n: '어부의 요새', ll: [47.5020, 19.0347], t: '명소', city: '부다페스트' },
 ];
 
 // ── 스크랩북 스티커용: 도시의 현지 표기 · 나라별 우표 표기 ─────────────

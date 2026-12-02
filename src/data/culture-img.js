@@ -124,5 +124,5 @@ export const CROSS_IMG = {
  "대영박물관 열람실": "img/cross-4.jpg",
  "시프바우어담 극장": "img/cross-5.jpg",
  "카바레 볼테르": "img/cross-6.jpg",
- "에스 콰트레 가츠": "img/cross-7.jpg"
+ "엘스 콰트레 가츠": "img/cross-7.jpg"
 };
