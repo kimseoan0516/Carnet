@@ -1,142 +1,268 @@
-# Carnet — 여행 수첩
+# Carnet
 
-> **여행을 찍는 데서 끝내지 말고, 읽고 · 만나고 · 간직하세요.**
-> 사진을 넣으면 하루가 만들어지고, 걷다 보면 그 길에 얽힌 예술 이야기가 말을 걸어오는 나만의 여행 수첩.
+**Personal Travel Journal & Cultural Discovery**
 
-Carnet(카르네)은 프랑스어로 *작은 수첩*이에요. 화가들이 여행에서 스케치와 메모를 한 권에 모으던 그 수첩처럼,
-**사진 · 장소 · 소리 · 생각**을 한 권의 책으로 모아 줍니다. 서버도, 가입도 없이 **내 기기에만** 저장돼요.
+여행의 순간을 기록하고, 장소에 담긴 예술과 문화를 발견하는 개인 여행 아카이빙 서비스.
 
----
+Carnet은 프랑스어로 '작은 수첩'을 뜻합니다. 사진, 장소, 음악, 감상, 경험을 하나의 여행 기록으로 연결하고, 여행지에 얽힌 예술과 문화 이야기를 탐색할 수 있습니다.
 
-## 왜 만들었나요
-
-여행에서 돌아오면 사진은 수백 장인데, 어디였는지 무슨 기분이었는지는 금방 흐려져요.
-기록 앱은 많지만 대부분 *입력하는 일*이 되어 버리고, 가이드북은 *읽는 일*로 끝나 버립니다.
-
-Carnet은 둘 사이를 잇고 싶었어요.
-
-- **쓰지 않아도 남아요.** 사진 속 시각과 위치만으로 하루의 타임라인이 저절로 만들어져요.
-- **걷는 길이 이야기가 돼요.** 지금 서 있는 자리 근처의 그림, 건축, 음악 이야기를 바로 읽을 수 있어요.
-- **여행이 끝나도 계속돼요.** 회고 카드, 스크랩북, 전시회, 한 권의 책으로 오래 꺼내 볼 수 있어요.
-- **내 기록은 내 것이에요.** 클라우드 계정 없이 기기에만 저장하고, 언제든 파일로 내보낼 수 있어요.
+별도의 회원가입이나 백엔드 서버 없이 동작하는 Local-first 기반 크로스 플랫폼 애플리케이션입니다.
 
 ---
 
-## 이런 걸 할 수 있어요
+## Overview
 
-### 지금 — 걷는 순간을 여행으로
-- **근처 예술 이야기**: 지금 있는 도시(또는 앞으로 갈 도시)의 지도 위에 이야기 핀이 떠요. 핀을 누르면 그 이야기가 맨 앞에 오고, 가까운 순서로 더 많은 이야기를 넘겨 볼 수 있어요.
-- **그림 속 그 자리**: 화가가 그림을 그렸던 바로 그 자리에서, 카메라 위에 그림을 겹쳐 놓고 *같은 구도로* 사진을 찍어요. 22점의 그림이 준비돼 있어요.
-- **이 자리 남기기**: 사진 · 한 줄 메모 · 소리 · 유물 스캔 · 작은 순간 · 걷기 기록을 한 번에.
-- **여행 표현**: 카페 · 길 찾기 · 교통 · 숙소 · 미술관 · 가게 · 긴급 상황별 표현을 **12개 언어**로. 발음 표기와 음성 듣기, 천천히 듣기, 크게 보기를 지원해요. 보여 줄 언어 4개는 직접 고르고, 긴급 탭에는 나라별 **핵심 긴급 전화번호**가 바로 보여요.
+Carnet은 여행 기록과 문화 탐색을 하나의 경험으로 연결합니다.
 
-### 오늘 — 하루가 저절로 정리돼요
-- 사진의 시각 · 위치로 **타임라인 자동 생성**, 이동 구간(걸어서 · 거리)도 계산해요.
-- 장소 이름을 고르고, 합치고, 나누고, 숨길 수 있어요.
-- 오늘의 노래, 오늘의 질문, 감상 기록, 오늘 써 본 말까지 한 페이지에.
+- **Discover** — 여행지에 담긴 예술, 역사, 문화 탐색
+- **Record** — 사진과 위치 정보를 활용한 여행 기록 자동화
+- **Collect** — 취향과 경험을 반영한 개인 컬렉션
+- **Archive** — 여행 기록의 시각화 및 아카이빙
 
-### 여행 — 한 권의 책으로
-- **수첩 표지**: 6가지 색, 4가지 스타일(클래식 · 수첩 · 모던 · 갤러리), 금박 장식이 들어간 표지.
-- **회고 카드** (이미지로 저장), **스크랩북** (스티커 · 사진을 끌어서 하루를 한 장으로), **나만의 전시회**, **여행 한 권** (인쇄 · PDF).
-- **발견과 수집**: 나만의 컬렉션을 모아요. 처음엔 몇 가지만 보이고, 편집 모드에서 숨기고 · 순서를 바꿀 수 있어요.
+## Key Features
 
-  | 컬렉션 | 내용 |
-  |---|---|
-  | 여행의 프롤로그 | 도시를 배경으로 한 영화와 촬영지 |
-  | 예술가의 발자취 | 클림트 · 모차르트 · 반 고흐 · 가우디 등이 살았던 자리 |
-  | 예술가들의 교차점 | 같은 장소, 같은 시대에 만난 사람들 |
-  | 나만의 여행 사전 | 써 본 말 · 담아 둔 말 |
-  | 여행에 남겨 놓은 질문 | 궁금해요 · 알아보는 중 · 답을 찾았어요 |
-  | 작은 용기 · 첫 경험 · 미래 엽서 · 소리 엽서 · 유물 | 마음에 남은 순간들 |
+### 01. Cultural Discovery
 
-### 도시는 계속 늘어나요
-빈 · 잘츠부르크 · 베를린 · 뮌헨 · 런던 · 파리 · 프라하 · 부다페스트 · 로마 · 피렌체 · 베네치아 · 바르셀로나 · 리스본 ·
-암스테르담 · 취리히 · 서울 · 부산 · 제주 · 도쿄 · 오사카 · 교토 · 후쿠오카 · 타이베이 · 방콕 · 싱가포르 · 뉴욕 등
-**29개 도시**마다 예술 이야기 3편 이상(총 100편이 넘어요), 영화 촬영지, 예술가의 발자취가 담겨 있어요.
+현재 위치와 여행 도시를 기반으로 예술과 문화 콘텐츠를 탐색합니다.
 
----
+- 위치 기반 예술·문화 이야기
+- 예술가의 생가, 작업실, 활동 장소 탐색
+- 예술가들의 관계와 역사적 교차점
+- 도시를 배경으로 한 영화 및 실제 촬영지
+- 명화 오버레이를 활용한 동일 구도 사진 촬영
 
-## 안심하고 쓰세요
+29개 도시, 100편 이상의 예술·문화 이야기와 22점의 명화를 지원합니다.
 
-- **서버 없음 · 가입 없음.** 모든 기록은 이 기기에만 저장돼요.
-- 장소 이름 찾기만 OpenStreetMap(Nominatim)에 좌표를 보내며, 설정에서 끌 수 있어요.
-- 언제든 **백업(.carnet) · JSON · CSV** 로 내보낼 수 있어요. 데이터는 내 것이에요.
-- 어두운 모드, 손글씨 포인트, 4가지 스타일로 내 수첩처럼 꾸밀 수 있어요.
+### 02. Automatic Travel Journal
 
----
+사진의 메타데이터를 활용해 여행 기록을 자동으로 구성합니다.
 
-## 시작하기
+- 사진 촬영 시각 및 GPS 기반 타임라인 생성
+- 방문 장소 자동 분류
+- 이동 경로 및 거리 계산
+- 장소 병합, 분리, 이름 수정
+- 사진, 메모, 음성, 걷기 기록 통합
+- 일별 음악, 질문 및 감상 기록
 
-### 웹앱으로 바로 쓰기 (PWA)
-아이폰 Safari(또는 Android Chrome)에서 배포된 주소를 열고 **공유 → 홈 화면에 추가** 하면 앱처럼 설치돼요. Mac이 없어도 돼요.
-HTTPS 주소여야 위치 · 카메라 · 마이크가 동작해요.
+### 03. Personal Collections
 
-### 직접 실행하기 (Windows 기준)
-> **Node 22.13 이상이 필요해요.** (Expo SDK 58) — https://nodejs.org 에서 LTS 설치
+여행에서 발견한 관심사와 경험을 주제별로 수집합니다.
 
-```powershell
-npm install
-npm run web          # 개발 서버 → http://localhost:8081
+| Collection | Description |
+|---|---|
+| Film & Location | 도시를 배경으로 한 영화와 촬영지 |
+| Artists' Footsteps | 예술가의 생애와 활동 장소 |
+| Artistic Connections | 예술가들의 관계와 역사적 교차점 |
+| Travel Dictionary | 여행 중 발견하고 사용한 표현 |
+| Open Questions | 여행에서 생긴 질문과 탐구 과정 |
+| First Experiences | 처음 경험한 순간 |
+| Small Courage | 여행 중 마주한 작은 도전 |
+| Future Postcards | 미래의 나에게 남기는 메시지 |
+| Sound Postcards | 여행지의 소리와 음성 기록 |
+| Artifacts | 여행에서 수집한 기념품과 유물 |
+
+컬렉션의 표시 여부와 순서는 사용자에게 맞게 설정할 수 있습니다.
+
+### 04. Travel Language
+
+여행 중 필요한 실용 표현을 12개 언어로 제공합니다.
+
+- 상황별 여행 회화
+- 현지어 발음 표기
+- 음성 재생 및 느린 재생
+- 상대방에게 보여 주기 위한 전체 화면 모드
+- 사용자 지정 언어 구성
+- 국가별 주요 긴급 전화번호
+
+### 05. Creative Archive
+
+여행 기록을 다양한 형태의 개인 아카이브로 재구성합니다.
+
+| Feature | Description |
+|---|---|
+| Journal Cover | 6가지 색상과 4가지 표지 스타일 |
+| Recap Card | 일별 여행 기록을 이미지로 생성 |
+| Scrapbook | 사진과 스티커를 활용한 자유로운 편집 |
+| Personal Exhibition | 여행 기록을 개인 전시 형태로 구성 |
+| Travel Book | 전체 여행 기록을 책 형태로 구성 및 PDF 출력 |
+
+## Supported Cities
+
+현재 29개 도시의 문화 콘텐츠를 지원합니다.
+
+| Region | Cities |
+|---|---|
+| Europe | Vienna, Salzburg, Berlin, Munich, London, Paris, Prague, Budapest, Rome, Florence, Venice, Barcelona, Lisbon, Amsterdam, Zurich 등 |
+| Asia | Seoul, Busan, Jeju, Tokyo, Osaka, Kyoto, Fukuoka, Taipei, Bangkok, Singapore 등 |
+| North America | New York 등 |
+
+도시별 예술 이야기, 영화 촬영지, 예술가의 활동 장소를 제공합니다.
+
+## Privacy & Data Ownership
+
+Carnet은 사용자 데이터의 소유권과 프라이버시를 중심으로 설계되었습니다.
+
+- 회원가입 및 별도 백엔드 서버 불필요
+- 여행 기록과 미디어 파일의 로컬 저장
+- 위치 기반 장소명 검색 비활성화 지원
+- 백업 및 데이터 내보내기 지원
+
+| Format | Purpose |
+|---|---|
+| `.carnet` | 여행 데이터 백업 |
+| `.json` | 구조화된 데이터 내보내기 |
+| `.csv` | 여행 기록 내보내기 |
+| `.pdf` | 여행 책 출력 |
+
+장소명 검색에는 OpenStreetMap Nominatim API를 사용합니다. 지도 및 외부 문화 콘텐츠 조회에는 네트워크 연결이 필요할 수 있습니다.
+
+## Tech Stack
+
+| Category | Technology |
+|---|---|
+| Framework | Expo SDK 58, React Native 0.88 |
+| Web | React Native Web, PWA |
+| Language | JavaScript |
+| Map | Leaflet, React Native Maps, OpenStreetMap |
+| Storage | AsyncStorage, IndexedDB, Local File System |
+| Location | Expo Location, Nominatim |
+| Media | Expo Image Picker, Expo Audio |
+| Text-to-Speech | Expo Speech |
+| External API | Wikipedia API |
+| Export | Expo Sharing |
+| Deployment | Vercel-compatible Static Hosting |
+
+## Architecture
+
+단일 코드베이스를 기반으로 Web, iOS, Android를 지원하며, 플랫폼별 구현이 필요한 기능은 별도 모듈로 분리했습니다.
+
+| Module | Web | Native |
+|---|---|---|
+| Map | Leaflet | React Native Maps |
+| Media Storage | IndexedDB | Local File System |
+| Data Storage | AsyncStorage | AsyncStorage |
+
+지도 및 미디어 저장 계층은 `.web.js`, `.native.js` 파일로 분리하고, 화면과 비즈니스 로직은 공통으로 사용합니다.
+
+## Project Structure
+
+```text
+carnet/
+├── App.js
+├── src/
+│   ├── Root.js
+│   ├── screens/
+│   ├── lib/
+│   ├── data/
+│   ├── map/
+│   ├── ui.js
+│   └── theme.js
+├── assets/
+│   └── img/
+│       └── CREDITS.md
+├── public/
+├── prototype/
+├── package.json
+└── vercel.json
 ```
 
-폰에서 확인하려면 `npx expo start` 후 **Expo Go** 로 QR 코드를 스캔하세요.
+| Directory | Description |
+|---|---|
+| `screens/` | 주요 화면 및 사용자 인터페이스 |
+| `lib/` | 저장소, 위치, 미디어, 백업 및 내보내기 로직 |
+| `data/` | 예술, 영화, 여행 회화 및 문화 콘텐츠 |
+| `map/` | 플랫폼별 지도 컴포넌트 |
+| `assets/` | 이미지 및 정적 리소스 |
+| `public/` | PWA Manifest, Service Worker, 앱 아이콘 |
+| `prototype/` | 초기 디자인 프로토타입 및 디자인 명세 |
 
-배포용 웹 파일 만들기:
+## Getting Started
 
-```powershell
-npm run build:web    # dist/ 에 생성
-npm run serve:web    # dist/ 를 로컬에서 열어 보기
-```
+### Prerequisites
 
-`dist/` 폴더는 Vercel · Netlify · GitHub Pages · Cloudflare Pages 같은 정적 호스팅에 올리면 돼요.
-(이 저장소에는 Vercel 설정 `vercel.json` 이 들어 있어요.)
+- Node.js 22.13+
+- npm
 
-### iOS · Android 앱으로 (선택)
+### Installation
 
 ```bash
-npx expo run:ios            # 시뮬레이터 / 내 아이폰에 설치 (Mac 필요)
-npx expo run:android        # Android
-npx eas-cli build -p ios    # EAS 클라우드 빌드 (Mac 없이도 가능, Apple 개발자 계정 필요)
+npm install
 ```
 
-코드는 그대로예요. 웹과 앱이 달라지는 부분은 **플랫폼 파일** 로만 나뉘어 있어요.
+### Run on Web
 
-| 기능 | 웹 (`.web.js`) | 앱 (`.native.js`) |
-|---|---|---|
-| 지도 | `src/map/CMap.web.js` — Leaflet + OSM | `src/map/CMap.native.js` — react-native-maps |
-| 사진 · 소리 저장 | `src/lib/blobs.web.js` — IndexedDB | `src/lib/blobs.native.js` — 기기 파일 |
+```bash
+npm run web
+```
 
-그 외(저장소 `AsyncStorage`, 위치 `expo-location`, 사진 `expo-image-picker`, 녹음 `expo-audio`,
-음성 `expo-speech`, 내보내기 `expo-sharing`)는 Expo 모듈이라 웹/앱 공통이에요.
+개발 서버는 `http://localhost:8081`에서 실행됩니다.
+
+### Run on Mobile
+
+```bash
+npx expo start
+```
+
+Expo Go에서 QR 코드를 스캔하여 실행합니다.
+
+### Production Build
+
+```bash
+npm run build:web
+npm run serve:web
+```
+
+빌드 결과는 `dist/` 디렉터리에 생성되며, Vercel, Netlify, GitHub Pages, Cloudflare Pages 등의 정적 호스팅 서비스에 배포할 수 있습니다.
+
+### Native Build
+
+```bash
+# iOS
+npx expo run:ios
+
+# Android
+npx expo run:android
+
+# iOS Cloud Build
+npx eas-cli build -p ios
+```
+
+iOS 로컬 빌드에는 macOS가 필요하며, EAS 클라우드 빌드를 통해 macOS 없이도 빌드할 수 있습니다.
+
+### Install as PWA
+
+배포된 HTTPS 주소에 접속한 뒤 브라우저의 **홈 화면에 추가** 기능을 통해 설치할 수 있습니다.
+
+위치, 카메라, 마이크 기능을 사용하려면 보안 컨텍스트가 필요합니다.
+
+## Design
+
+- Journal-inspired UI
+- Light / Dark Mode
+- Customizable Journal Covers
+- Handwritten Typography
+- Drag-and-drop Scrapbook
+
+클래식, 수첩, 모던, 갤러리의 네 가지 스타일을 지원합니다.
+
+## Limitations
+
+- 지도 타일 및 외부 API를 사용하는 일부 기능은 네트워크 연결이 필요합니다.
+- 일부 문화 콘텐츠의 위치 정보는 근사 좌표를 사용합니다.
+- 브라우저 및 운영체제에 따라 위치, 카메라, 나침반, 녹음 기능의 동작이 달라질 수 있습니다.
+- 네이티브 환경의 일부 기능은 추가적인 기기별 검증이 필요합니다.
+- 긴급 전화번호는 여행 전 공식 정보를 통해 확인하는 것을 권장합니다.
+
+## Credits
+
+- OpenStreetMap
+- Leaflet
+- Wikipedia
+- Expo
+- Gowun Batang
+
+이미지별 출처 및 라이선스 정보는 [CREDITS.md](assets/img/CREDITS.md)를 참고해 주세요.
 
 ---
 
-## 만든 것들
-
-Expo SDK 58 · React Native 0.88 · react-native-web · Leaflet / react-native-maps · Wikipedia 요약 API · AsyncStorage / IndexedDB
-
-## 폴더
-
-```
-App.js                앱 진입 (글꼴 · 저장소 · 웹 설정)
-src/Root.js           앱 셸 · 탭바 · 이 자리 남기기
-src/screens/          Now · Today · Trip · Shelf · Details · Heart · ScrapStudio · Tweaks
-src/ui.js · theme.js  디자인 토큰 · 기본 컴포넌트
-src/lib/              store · blobs · geo · media · trips · backup · exporter · wiki
-src/data/             예술 이야기 · 그림 · 여행 표현 · 영화 · 발자취 · 교차점
-src/map/              웹 / 앱 지도
-public/               manifest · 서비스 워커 · 아이콘 (웹)
-prototype/            처음 받은 HTML 디자인 시안과 디자인 명세(DESIGN-HANDOFF.md)
-assets/img/CREDITS.md 이야기 사진의 출처와 라이선스
-```
-
-## 알아 둘 점
-
-- 웹에서 큰 한글 글꼴(Gowun Batang)을 쓰기 때문에 첫 로딩은 몇 초 걸려요. 이후엔 서비스 워커가 기억해요.
-- 지도 타일은 OSM 이용 정책상 한꺼번에 내려받지 않고, 본 곳만 기억해요.
-- 일부 영화 촬영지 · 발자취의 좌표는 대략적인 위치예요. 긴급 전화번호는 출발 전에 한 번 더 확인해 주세요.
-- 폰(앱) 쪽 동작(카메라 겹쳐 찍기, 위치, 나침반, 녹음)은 웹에서 확인한 뒤 Expo Go로 쓰고 있으며, 기기에 따라 다를 수 있어요.
-
----
-
-*여행은 지나가도, 수첩은 남아요.*
+**Carnet — Beyond sightseeing, into remembering.**
