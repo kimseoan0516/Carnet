@@ -135,20 +135,61 @@ export function Pill({ children, tone = 'soft', style }) {
 }
 
 // ── 사진 ───────────────────────────────────────────────
-export function Photo({ src, h, w = '100%', r, style, children, fit = 'cover', mono, label, pos }) {
+// zoom: 눌러서 크게 보기. true 면 이 사진만, 사진 주소 배열이면 그 목록을 넘겨 가며 봐요.
+export function Photo({ src, h, w = '100%', r, style, children, fit = 'cover', mono, label, pos, zoom, zoomIndex }) {
   const t = useT();
   const source = useSrc(src);
+  const [badSrc, setBad] = useState(null);
+  const bad = !!src && badSrc === src;
   const radius = r == null ? t.rSm : r;
   const small = (typeof h === 'number' && h < 96) || (typeof w === 'number' && w < 96);
-  return (
+  const body = (
     <View style={[{ width: w, height: h, borderRadius: radius, overflow: 'hidden', backgroundColor: t.sunk }, style]}>
-      {source ? <Image source={source} resizeMode={fit} style={[{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }, t.classic && Platform.OS === 'web' ? { filter: 'sepia(0.18) saturate(0.88) contrast(1.03)' } : null, pos && Platform.OS === 'web' ? { objectPosition: pos } : null]} /> : null}
-      {source && t.classic && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(243,223,174,0.75)' }} /> : null}
+      {source && !bad ? <Image source={source} resizeMode={fit} onError={() => setBad(src)} style={[{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }, t.classic && Platform.OS === 'web' ? { filter: 'sepia(0.18) saturate(0.88) contrast(1.03)' } : null, pos && Platform.OS === 'web' ? { objectPosition: pos } : null]} /> : null}
+      {src && bad && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Icon name="ImageOff" size={22} color="ink3" /></View> : null}
+      {source && !bad && t.classic && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(243,223,174,0.75)' }} /> : null}
       {!source && mono ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: small ? 18 : 44, color: t.ink3, opacity: 0.55, letterSpacing: 4, fontFamily: FONTS.latinUp[600] }}>{mono}</Text>
         {label && !small ? <Text style={{ fontSize: 12, color: t.ink3, marginTop: 6 }}>{label}</Text> : null}
       </View> : null}
       {children}
+    </View>
+  );
+  if (!zoom || !src || bad) return body;
+  const list = Array.isArray(zoom) ? zoom : [src];
+  const at = Array.isArray(zoom) ? (zoomIndex != null ? zoomIndex : Math.max(0, zoom.indexOf(src))) : 0;
+  return <Pressable onPress={() => openViewer(list, at)} style={{ width: w }}>{body}</Pressable>;
+}
+
+// ── 사진 크게 보기 (앱 어디서든 openViewer 로 열어요) ──
+let viewerState = null; const viewerSubs = new Set();
+const emitViewer = () => viewerSubs.forEach(f => f(viewerState));
+let viewerSeq = 0;
+export function openViewer(list, index = 0) { viewerState = { list: list.filter(Boolean), index, id: ++viewerSeq }; emitViewer(); }
+export function closeViewer() { if (!viewerState) return false; viewerState = null; emitViewer(); return true; }
+function ViewerPage({ src, w, h }) {
+  const source = useSrc(src);
+  return <View style={{ width: w, height: h, alignItems: 'center', justifyContent: 'center' }}>{source ? <Image source={source} resizeMode="contain" style={{ width: w, height: h }} /> : <Icon name="ImageOff" size={30} color="#999" />}</View>;
+}
+export function PhotoViewerHost() {
+  const [v, setV] = useState(viewerState);
+  useEffect(() => { viewerSubs.add(setV); return () => { viewerSubs.delete(setV); }; }, []);
+  if (!v || !v.list.length) return null;
+  return <ViewerBody key={v.id} v={v} />;
+}
+function ViewerBody({ v }) {
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const top = useTop();
+  const [cur, setCur] = useState(v.index);
+  const many = v.list.length > 1;
+  return (
+    <View onLayout={e => { const { width, height } = e.nativeEvent.layout; if (width !== box.w || height !== box.h) setBox({ w: width, h: height }); }} style={[StyleSheet.absoluteFill, { zIndex: 200, backgroundColor: '#000' }]}>
+      {box.w > 0 ? <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} contentOffset={{ x: v.index * box.w, y: 0 }} scrollEnabled={many}
+        onMomentumScrollEnd={e => setCur(Math.round(e.nativeEvent.contentOffset.x / box.w))}>
+        {v.list.map((x, i) => <Pressable key={x + i} onPress={closeViewer}><ViewerPage src={x} w={box.w} h={box.h} /></Pressable>)}
+      </ScrollView> : null}
+      <Pressable onPress={closeViewer} hitSlop={10} style={{ position: 'absolute', right: 16, top: top + 10, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}><Icon name="X" size={22} color="#fff" /></Pressable>
+      {many ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 28, alignItems: 'center' }}><Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 13 }}>{Math.min(cur, v.list.length - 1) + 1} / {v.list.length}</Text></View> : null}
     </View>
   );
 }
@@ -282,6 +323,7 @@ const sheetSubs = new Set();
 const emitSheets = () => sheetSubs.forEach(f => f());
 // 안드로이드 뒤로가기: 열려 있는 맨 위 시트를 닫아요. 닫았으면 true.
 export function closeTopSheet() {
+  if (closeViewer()) return true;
   const open = [...sheetReg.values()].filter(p => p.open);
   if (!open.length) return false;
   const top = open[open.length - 1];

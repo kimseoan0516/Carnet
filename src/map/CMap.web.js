@@ -28,8 +28,8 @@ function injectCss() {
   @keyframes cmpulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.4);opacity:0}}
   .carnet-map .pin-city{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--surface);color:var(--ink);padding:5px 10px;border-radius:2px;font-size:12px;font-weight:600;border:1px solid var(--gilt);box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .carnet-map .pin-city b{color:var(--accent);margin-left:3px}
-  .carnet-map .tiles-light{filter:grayscale(1) sepia(.55) contrast(.8) brightness(1.08);opacity:.62}
-  .carnet-map .tiles-plain{filter:grayscale(.85) contrast(.9) brightness(1.06);opacity:.85}
+  .carnet-map .tiles-light{filter:grayscale(.5) sepia(.55) saturate(.8) contrast(1.12) brightness(.97)}
+  .carnet-map .tiles-plain{filter:grayscale(.6) contrast(1.05)}
   .carnet-map .tiles-plain-dark{filter:grayscale(1) invert(.92) contrast(.85) brightness(.9)}
   .carnet-map .tiles-dark{filter:grayscale(1) invert(.9) sepia(.45) contrast(.85) brightness(.85)}
   .carnet-map .leaflet-control-attribution{display:none}`;

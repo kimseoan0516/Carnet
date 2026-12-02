@@ -164,9 +164,9 @@ function FilmPage({ f }) {
           {f.spots.map((s, i) => <ListRow key={s.n} icon="MapPin" title={`${i + 1}. ${s.n}`} sub={s.s} last={i === f.spots.length - 1} />)}
         </> : null}
         {cur.s === 'seen' ? <View style={{ marginTop: 22 }}>
-          <Label>한 줄 감상</Label>
-          <View style={{ marginTop: 8, flexDirection: 'row', gap: 8 }}>
-            <Field hand value={note} onChangeText={setNote} placeholder="본 뒤에 남기는 한 줄" style={{ flex: 1 }} />
+          <Label>감상</Label>
+          <View style={{ marginTop: 8, gap: 8 }}>
+            <Field hand multiline value={note} onChangeText={setNote} placeholder="본 뒤의 감상을 길게 적어도 좋아요" style={{ height: 130, paddingTop: 13, textAlignVertical: 'top' }} />
             <Btn small onPress={() => { set({ note }); toast('감상을 남겼어요'); }} style={{ height: 48 }}>남기기</Btn>
           </View>
         </View> : null}
@@ -437,11 +437,11 @@ function FuturePage() {
           const left = diffDays(today, b.open), opened = left <= 0;
           return opened ? (
             <Card key={b.id} pad={0}>
-              {b.img ? <Photo src={b.img} h={130} r={0} /> : null}
+              {b.img ? <Photo src={b.img} zoom={[b.img, ...(b.imgs || []).slice(1)]} h={130} r={0} /> : null}
               <View style={{ padding: 16 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Pill>열렸어요 · {fmtDot(b.open)}</Pill><T size={12} color="ink3">{b.to}</T></View>
                 {b.msg ? <Hand size={17} style={{ marginTop: 10 }}>{b.msg}</Hand> : null}
-                {b.imgs && b.imgs.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 10 }}>{b.imgs.slice(1).map(s => <Photo key={s} src={s} w={64} h={64} />)}</View> : null}
+                {b.imgs && b.imgs.length > 1 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 10 }}>{b.imgs.slice(1).map((s, i) => <Photo key={s} src={s} zoom={[b.img, ...b.imgs.slice(1)]} zoomIndex={i + 1} w={64} h={64} />)}</View> : null}
                 <Pressable onPress={() => confirmAsk('지울까요?', b.to, '지우기', () => setBox(box.filter(x => x.id !== b.id)))} style={{ marginTop: 10 }}><T size={12} color="ink3">지우기</T></Pressable>
               </View>
             </Card>

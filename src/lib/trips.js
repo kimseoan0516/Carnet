@@ -53,7 +53,7 @@ export function deleteTrip(id) {
   });
   srcs.forEach(s => { if (!others.has(s)) Promise.resolve(delSrc(s)).catch(() => {}); });
   setKV('trips', getKV('trips', []).filter(t => t.id !== id));
-  for (const p of ['stays:', 'photos:', 'read:', 'questions:', 'dialog:', 'dialogd:', 'daynote:', 'retro:', 'relics:', 'sounds:', 'songs:', 'dayq:', 'firsts:', 'exhibit:', 'scrap:', 'scrapimgs:', 'scraptrip:', 'dictx:', 'appr:', 'courage:', 'future:'])
+  for (const p of ['stays:', 'photos:', 'read:', 'questions:', 'dialog:', 'dialogd:', 'daynote:', 'retro:', 'relics:', 'sounds:', 'songs:', 'dayq:', 'dayqa:', 'dayqs:', 'firsts:', 'exhibit:', 'scrap:', 'scrapimgs:', 'scraptrip:', 'dictx:', 'appr:', 'courage:', 'future:'])
     delKV(p + id);
   kvKeys('track:' + id + ':').forEach(delKV);
   kvKeys('scrap:' + id).forEach(delKV);

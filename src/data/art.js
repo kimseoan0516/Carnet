@@ -1,3 +1,6 @@
+import { STORIES_1 } from './art-stories-1';
+import { STORIES_2 } from './art-stories-2';
+import { STORIES_3 } from './art-stories-3';
 // 도시별 중심 좌표 · 예술 이야기 · 랜드마크
 export const CITY_INFO = {
   // 오스트리아
@@ -57,7 +60,7 @@ export function nearestCity(ll) {
 }
 
 // wiki: 한국어 위키백과 문서 제목 (설명 더 읽기 · 오프라인 보관용)
-export const ART = [
+const ART_SHORT = [
   // ── 빈 ──
   { id: 'beethoven', city: '빈', place: '제체시온', title: '황금 양배추 아래의 베토벤 프리즈', artist: '구스타프 클림트', year: 1902, img: 'img/secession-detail.jpg', face: 'img/klimt-portrait.jpg', ll: [48.2003, 16.3657], wiki: '빈_분리파',
     body: ['제체시온 건물 꼭대기의 금빛 돔을 빈 사람들은 ‘황금 양배추’라고 불렀습니다. 1902년, 젊은 예술가들은 이곳에서 베토벤에게 바치는 전시를 열었고, 클림트는 지하 전시실 세 벽을 따라 34미터짜리 벽화를 그렸습니다.', '전시가 끝나면 떼어 낼 생각이었던 그림은 결국 살아남아, 지금도 같은 자리에서 교향곡 9번의 마지막 합창을 그려 내고 있습니다.', '입구 위 문장을 찾아보세요. “시대에는 그 시대의 예술을, 예술에는 자유를.”'] },
@@ -225,6 +228,10 @@ export const ART = [
   {"id":"moma","img":"img/a-moma.jpg","city":"뉴욕","place":"뉴욕 현대미술관(MoMA)","title":"「별이 빛나는 밤」이 있는 곳","artist":"여러 작가","year":1929,"mono":"MM","ll":[40.7617,-73.9775],"body":["1929년에 문을 연 현대미술관. 반 고흐의 「별이 빛나는 밤」, 피카소의 「아비뇽의 처녀들」이 대표 소장품이에요."]},
   {"id":"guggenheim-ny","img":"img/a-guggenheim-ny.jpg","city":"뉴욕","place":"구겐하임 미술관","title":"나선형으로 오르는 미술관","artist":"프랭크 로이드 라이트","year":1959,"mono":"SR","ll":[40.78306,-73.95889],"body":["1959년 문을 연 프랭크 로이드 라이트의 건물. 중앙 나선 경사로를 따라 걸으며 작품을 보게 만든 구조가 유명해요."]},
 ];
+
+// 짧은 본문을 긴 이야기(art-stories-*.js)로 바꿔 끼워요
+const STORIES = { ...STORIES_1, ...STORIES_2, ...STORIES_3 };
+export const ART = ART_SHORT.map(a => (STORIES[a.id] ? { ...a, body: STORIES[a.id] } : a));
 
 export { PAINTINGS, paintingsIn, PAINTING_CITIES, bearing, compassName } from './paintings';
 

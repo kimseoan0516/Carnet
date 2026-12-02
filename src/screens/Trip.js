@@ -18,6 +18,7 @@ import { storePhotoFromAsset, pickPhotos } from '../lib/media';
 import { TRIP_SCRAP_MAX, buildTripScrap, tripDayInfos, PAPERS, paperStyleOf, CW, CH, PAD, LAYOUTS, ALL, ScrapItemBody, ScrapItemView, buildScrapItems, loadScrap, layoutFor, randomLayout, clampPos, frac, scrapKey, clip } from './scrapcore';
 import { CITY_INFO, ART } from '../data/art';
 import { COLLECT } from '../data';
+import { LEGACY_QUESTIONS } from '../data/questions';
 import { fmtRange, fmtMD, weekOf, parseYmd, fmtDot, seeded, uid, toMin } from '../lib/util';
 
 export function useDayPhotos(tripId) {
@@ -257,6 +258,7 @@ export function TripTab() {
 }
 
 // ── 하루 페이지 ────────────────────────────────────────
+const Sec = ({ title, children }) => <View style={{ paddingHorizontal: 22, paddingTop: 26 }}><Label>{title}</Label><View style={{ marginTop: 10 }}>{children}</View></View>;
 function DayPage({ tripId, day }) {
   const { toast } = useApp();
   const t = useT();
@@ -270,9 +272,17 @@ function DayPage({ tripId, day }) {
   const idx = trip ? tripDays(trip).indexOf(day) : 0;
   const memo = notes[day] || (stays.find(s => s.memo) || {}).memo;
   const city = (stays.find(s => s.city) || {}).city || (trip && trip.cities[0]) || '';
+  // 그날 남긴 모든 기록
+  const song = getKV('songs:' + tripId, {})[day];
+  const legacyA = getKV('dayq:' + tripId, {})[day];
+  const qas = [...(legacyA ? [{ id: 'legacy', q: LEGACY_QUESTIONS[(parseYmd(day).getDate() + Math.max(0, idx)) % LEGACY_QUESTIONS.length], a: legacyA }] : []), ...(getKV('dayqa:' + tripId, {})[day] || [])];
+  const words = getKV('dictx:' + tripId, []).filter(d => d.at === day && d.used);
+  const appr = getKV('appr:' + tripId, { works: [], shows: [] });
+  const works = appr.works.filter(w => w.day === day), shows = appr.shows.filter(w => w.day === day);
+  const photoSrcs = photos.map(x => x.src);
   return (
     <Page transparent>
-      <Photo src={photos[0] && photos[0].src} h={320} r={0}>
+      <Photo src={photos[0] && photos[0].src} zoom={photos.map(x => x.src)} h={320} r={0}>
         <Scrim start={0.3} max={0.65} />
         <View style={{ position: 'absolute', left: 22, bottom: 20 }}>
           <T size={13} color="rgba(255,255,255,0.8)">{idx + 1}일째 · {fmtMD(day)} {weekOf(day)}요일</T>
@@ -285,18 +295,46 @@ function DayPage({ tripId, day }) {
         ))}
       </View>
       <Pressable onPress={() => setEdit(true)} style={{ paddingHorizontal: 22, paddingTop: 22 }}>
-        <Label>그날의 한 줄</Label>
-        <View style={{ marginTop: 8 }}>{memo ? <Hand size={19}>{memo}</Hand> : <T size={14} color="ink3">눌러서 그날의 한 줄을 남겨 보세요</T>}</View>
+        <Label>그날의 메모</Label>
+        <View style={{ marginTop: 8 }}>{memo ? <Hand size={19} style={{ lineHeight: 30 }}>{memo}</Hand> : <T size={14} color="ink3">눌러서 그날의 이야기를 남겨 보세요</T>}</View>
       </Pressable>
       {stays.length > 0 ? <View style={{ paddingHorizontal: 22, paddingTop: 22 }}>
         <Label>다녀온 곳</Label>
         {stays.map((s, i) => <View key={s.id} style={{ flexDirection: 'row', gap: 10, paddingVertical: 9, borderBottomWidth: i < stays.length - 1 ? 1 : 0, borderBottomColor: t.line }}>
-          <T size={13} color="ink3" style={{ width: 44 }}>{s.time}</T><T size={15} weight={500} style={{ flex: 1 }}>{s.name || '이름 없는 곳'}</T></View>)}
+          <T size={13} color="ink3" style={{ width: 44 }}>{s.time}</T><View style={{ flex: 1 }}><T size={15} weight={500}>{s.name || '이름 없는 곳'}</T>{s.memo ? <Hand size={15} style={{ marginTop: 4, lineHeight: 23 }}>{s.memo}</Hand> : null}</View></View>)}
       </View> : null}
+      {song ? <Sec title="오늘의 노래">
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          {song.art ? <Photo src={song.art} w={52} h={52} r={6} zoom /> : <View style={{ width: 52, height: 52, borderRadius: 6, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' }}><Icon name="Music" size={20} color="ink3" /></View>}
+          <View style={{ flex: 1 }}><T size={15.5} weight={600}>{song.t}</T><T size={13} color="ink3" style={{ marginTop: 2 }}>{[song.a, song.at].filter(Boolean).join(' · ')}</T></View>
+        </View>
+      </Sec> : null}
+      {qas.length > 0 ? <Sec title="오늘의 질문과 답">
+        {qas.map((e, i) => <View key={e.id} style={{ paddingVertical: 12, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+          <T size={13.5} color="ink2" style={{ lineHeight: 20 }}>{e.q}</T>
+          <Hand size={17} style={{ marginTop: 6, lineHeight: 27 }}>{e.a}</Hand>
+        </View>)}
+      </Sec> : null}
+      {words.length > 0 ? <Sec title="오늘 써 본 말">
+        {words.map((d, i) => <View key={d.id} style={{ paddingVertical: 9, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+          <T size={16} weight={600}>{d.o}</T>
+          <T size={13} color="ink3" style={{ marginTop: 2 }}>{[d.ko, d.lang].filter(Boolean).join(' · ')}</T>
+        </View>)}
+      </Sec> : null}
+      {works.length + shows.length > 0 ? <Sec title="감상 기록">
+        {[...works.map(w => ({ ...w, _t: 'work' })), ...shows.map(w => ({ ...w, _t: 'show' }))].map((w, i) => <View key={w.id} style={{ flexDirection: 'row', gap: 12, paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: t.line }}>
+          {w.img ? <Photo src={w.img} zoom w={64} h={80} r={2} /> : null}
+          <View style={{ flex: 1 }}>
+            <T size={15.5} weight={600} style={{ lineHeight: 22 }}>{w.t}</T>
+            <T size={12.5} color="ink3" style={{ marginTop: 2 }}>{(w._t === 'work' ? [w.a, w.at] : [w.kind, w.by, w.at]).filter(Boolean).join(' · ')}</T>
+            {w.note ? <Hand size={15.5} style={{ marginTop: 6, lineHeight: 24 }}>{w.note}</Hand> : null}
+          </View>
+        </View>)}
+      </Sec> : null}
       {photos.length > 0 ? <Grid cols={3} gap={4} style={{ padding: 16, paddingTop: 22, paddingBottom: 60 }}>
-        {photos.map(p => <Photo key={p.id} src={p.src} h={110} r={4} />)}
+        {photos.map(p => <Photo key={p.id} src={p.src} zoom={photoSrcs} h={110} r={4} />)}
       </Grid> : <View style={{ height: 60 }} />}
-      <TextSheet open={edit} title="그날의 한 줄" value={notes[day] || ''} placeholder="그날을 한 줄로" multiline hand onClose={() => setEdit(false)} onSave={v => setNotes({ ...notes, [day]: v })} />
+      <TextSheet open={edit} title="그날의 메모" value={notes[day] || ''} placeholder="그날의 이야기를 자유롭게" multiline hand onClose={() => setEdit(false)} onSave={v => setNotes({ ...notes, [day]: v })} />
     </Page>
   );
 }

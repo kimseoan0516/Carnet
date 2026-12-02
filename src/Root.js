@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, ScrollView, Platform, BackHandler, Keyboard, useColorScheme, StyleSheet } from 'react-native';
 import { ThemeCtx, makeTheme, paperStyle } from './theme';
-import { T, Icon, Diamond, Sheet, SheetHost, closeTopSheet, Btn, Chip, Toast, Label, Photo, Grid, AppCtx, useApp, useBottom } from './ui';
+import { T, Icon, Diamond, Sheet, SheetHost, PhotoViewerHost, closeTopSheet, Btn, Chip, Toast, Label, Photo, Grid, AppCtx, useApp, useBottom } from './ui';
 import { nav, getScreen } from './nav';
 import { useKV, getKV, setKV } from './lib/store';
 import { useTrips, addMoment, updateTrip, tripStatus } from './lib/trips';
@@ -159,7 +159,7 @@ function CaptureSheet({ open, onClose, initial }) {
 }
 function MemoInput({ inputRef, value, onChangeText }) {
   const { Input } = require('./ui');
-  return <Input ref={inputRef} hand value={value} onChangeText={onChangeText} placeholder="한 줄 메모" multiline numberOfLines={3} style={{ minHeight: 70, textAlignVertical: 'top', fontSize: 20 }} />;
+  return <Input ref={inputRef} hand value={value} onChangeText={onChangeText} placeholder="메모 (길게 적어도 좋아요)" multiline numberOfLines={6} style={{ minHeight: 140, textAlignVertical: 'top', fontSize: 20 }} />;
 }
 
 // ── 앱 ─────────────────────────────────────────────────
@@ -249,6 +249,7 @@ export default function Root() {
             onSample={() => { const x = loadSample(); setApp({ tripId: x.id, tab: 'now' }); }}
             onNew={() => nav.push('NewTrip')} />}
           <SheetHost />
+          <PhotoViewerHost />
           <Toast msg={toastMsg} />
         </View>
       </AppCtx.Provider>

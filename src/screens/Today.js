@@ -2,7 +2,9 @@
 import React, { useMemo, useState } from 'react';
 import { View, Pressable, Linking, Platform } from 'react-native';
 import { useT } from '../theme';
-import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, IconBtn, useApp } from '../ui';
+import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, IconBtn, Grid, useApp } from '../ui';
+import { searchMusic, albumTracks } from '../lib/music';
+import { QUESTION_GROUPS, ALL_QUESTIONS, randomQuestion } from '../data/questions';
 import { register, nav } from '../nav';
 import { TopBar, SubText } from './common';
 import { TextSheet, ChoiceSheet, confirmAsk } from './shared';
@@ -39,7 +41,11 @@ export function TodayTab() {
   const [day, setDay] = useState(() => defaultDay(trip));
   const [stays, setStays] = useKV('stays:' + trip.id, []);
   const [songs, setSongs] = useKV('songs:' + trip.id, {});
-  const [dayq, setDayq] = useKV('dayq:' + trip.id, {});
+  const [dayq, setDayq] = useKV('dayq:' + trip.id, {});          // 예전 방식(하루 한 답)
+  const [dayqa, setDayqa] = useKV('dayqa:' + trip.id, {});        // { 날짜: [{ id, q, a }] }
+  const [dayqs, setDayqs] = useKV('dayqs:' + trip.id, {});        // 날짜별로 지금 고른 질문
+  const [pickQ, setPickQ] = useState(false);
+  const [qEdit, setQEdit] = useState(null);                       // { id | null, q, a }
   const [dict] = useKV('dictx:' + trip.id, []);
   const [appr] = useKV('appr:' + trip.id, { works: [], shows: [] });
   const [track] = useKV(`track:${trip.id}:${day}`, []);
@@ -47,7 +53,6 @@ export function TodayTab() {
   const [ask, setAsk] = useState(null);       // { kind, stay }
   const [focus, setFocus] = useState(null);
   const [songSheet, setSongSheet] = useState(false);
-  const [qSheet, setQSheet] = useState(false);
   const [addSheet, setAddSheet] = useState(false);
   const [modeSheet, setModeSheet] = useState(null);
   const [showHidden, setShowHidden] = useState(false);
@@ -60,7 +65,19 @@ export function TodayTab() {
   const withLL = visible.filter(s => s.ll);
   const idx = days.indexOf(day);
   const song = songs[day];
-  const q = QUESTIONS[(parseYmd(day).getDate() + idx) % QUESTIONS.length];
+  const legacyQ = QUESTIONS[(parseYmd(day).getDate() + idx) % QUESTIONS.length];
+  const entries = [...(dayq[day] ? [{ id: 'legacy', q: legacyQ, a: dayq[day] }] : []), ...(dayqa[day] || [])];
+  const leftQs = ALL_QUESTIONS.filter(x => !entries.some(e => e.q === x));
+  const curQ = dayqs[day] || (leftQs.length ? leftQs[(parseYmd(day).getDate() + idx) % leftQs.length] : ALL_QUESTIONS[0]);
+  const saveAnswer = v => {
+    const e = qEdit; if (!e) return;
+    if (e.id === 'legacy') { setDayq({ ...dayq, [day]: v || undefined }); return; }
+    if (e.id) { setDayqa({ ...dayqa, [day]: (dayqa[day] || []).flatMap(x => x.id !== e.id ? [x] : (v ? [{ ...x, a: v }] : [])) }); return; }
+    if (!v) return;
+    setDayqa({ ...dayqa, [day]: [...(dayqa[day] || []), { id: uid('qa'), q: e.q, a: v }] });
+    const nx = { ...dayqs }; delete nx[day]; setDayqs(nx);
+    toast('남겼어요');
+  };
   const todayDict = dict.filter(d => d.at === day && d.used);
   const dayWorks = appr.works.filter(w => w.day === day), dayShows = appr.shows.filter(w => w.day === day);
 
@@ -112,12 +129,12 @@ export function TodayTab() {
       <View style={{ paddingHorizontal: 16, paddingTop: 18 }}>
         <Card pad={0}>
           <Pressable onPress={() => setSongSheet(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderBottomWidth: 1, borderBottomColor: t.line }}>
-            <View style={{ width: 46, height: 46, borderRadius: t.rSm, backgroundColor: t.cover, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#222', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.75)' }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.cover }} /></View></View>
+            {song && song.art ? <Photo src={song.art} w={46} h={46} r={t.rSm} /> : <View style={{ width: 46, height: 46, borderRadius: t.rSm, backgroundColor: t.cover, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: '#222', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(0,0,0,0.75)' }}><View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.cover }} /></View></View>}
             <View style={{ flex: 1 }}>
               <Label>오늘의 노래</Label>
               {song ? <><T size={15} weight={600} numberOfLines={1} style={{ marginTop: 3 }}>{song.t}</T><T size={13} color="ink3" numberOfLines={1}>{song.a}{song.at ? ` · ${song.at}` : ''}</T></> : <T size={14} color="ink3" style={{ marginTop: 3 }}>오늘 들은 노래를 적어 보세요</T>}
             </View>
-            {song ? <Pressable hitSlop={8} onPress={() => Linking.openURL(`https://open.spotify.com/search/${encodeURIComponent(song.t + ' ' + (song.a || ''))}`)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' }}><Icon name="Play" size={16} fill={t.ink} /></Pressable> : <Icon name="Plus" size={18} color="ink3" />}
+            {song ? <Pressable hitSlop={8} onPress={() => Linking.openURL(song.url || `https://open.spotify.com/search/${encodeURIComponent(song.t + ' ' + (song.a || ''))}`)} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' }}><Icon name="Play" size={16} fill={t.ink} /></Pressable> : <Icon name="Plus" size={18} color="ink3" />}
           </Pressable>
           <View style={{ flexDirection: 'row', paddingVertical: 14 }}>
             {[[st.places, '머문 곳'], [st.km.toFixed(1), 'km 걸음'], [st.photos, '사진'], [st.stories, '이야기']].map(([v, l], i) => (
@@ -178,7 +195,7 @@ export function TodayTab() {
                   <T size={13} color="ink2" style={{ marginTop: 1 }}>{it.sub}</T>
                 </>}
                 {it.photos && it.photos.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 10 }}>
-                  {it.photos.slice(0, 6).map((p, k) => <Photo key={p + k} src={p} w={it.photos.length === 1 ? '100%' : (it.photos.length === 2 ? '48.5%' : '31.5%')} h={it.photos.length === 1 ? 130 : 84} />)}
+                  {it.photos.slice(0, 6).map((p, k) => <Photo key={p + k} src={p} zoom={it.photos} w={it.photos.length === 1 ? '100%' : (it.photos.length === 2 ? '48.5%' : '31.5%')} h={it.photos.length === 1 ? 130 : 84} />)}
                   {it.photos.length > 6 ? <T size={12} color="ink3">+{it.photos.length - 6}장 더</T> : null}
                 </View> : null}
                 {it.memo ? <Pressable onPress={() => setAsk({ kind: 'memo', stay: it })} style={{ marginTop: 10 }}><Hand size={15}>{it.memo}</Hand></Pressable> : null}
@@ -212,11 +229,22 @@ export function TodayTab() {
       </View>
 
       <SectionHead title="오늘의 질문" />
-      <View style={{ paddingHorizontal: 16 }}>
-        <Card onPress={() => setQSheet(true)}>
-          <T head size={17} style={{ lineHeight: 25 }}>{q}</T>
+      <View style={{ paddingHorizontal: 16, gap: 10 }}>
+        {entries.map(e => (
+          <Card key={e.id} onPress={() => setQEdit({ id: e.id, q: e.q, a: e.a })}>
+            <T size={13.5} color="ink2" style={{ lineHeight: 20 }}>{e.q}</T>
+            <Hand size={17} style={{ marginTop: 8, lineHeight: 26 }}>{e.a}</Hand>
+          </Card>
+        ))}
+        <Card onPress={() => setQEdit({ id: null, q: curQ, a: '' })}>
+          <Label>{entries.length ? '다른 순간도 남겨 볼까요?' : '지금 이 질문'}</Label>
+          <T head size={17} style={{ lineHeight: 25, marginTop: 6 }}>{curQ}</T>
           <View style={{ marginTop: 12, padding: 12, backgroundColor: t.sunk, borderRadius: t.rSm, minHeight: 60 }}>
-            {dayq[day] ? <Hand size={16}>{dayq[day]}</Hand> : <T size={14} color="ink3">눌러서 한 줄 남겨 보세요</T>}
+            <T size={14} color="ink3">눌러서 남겨 보세요</T>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+            <Btn small kind="secondary" icon="Shuffle" style={{ flex: 1 }} onPress={() => setDayqs({ ...dayqs, [day]: randomQuestion(entries.map(e => e.q), curQ) })}>무작위로</Btn>
+            <Btn small kind="secondary" icon="ListChecks" style={{ flex: 1 }} onPress={() => setPickQ(true)}>직접 고르기</Btn>
           </View>
         </Card>
       </View>
@@ -239,7 +267,7 @@ export function TodayTab() {
         <View style={{ paddingHorizontal: 20 }}>
           {fix ? [
             ['Pencil', '이름 바꾸기', '장소 이름과 종류를 고쳐요', () => setAsk({ kind: 'name', stay: fix })],
-            ['PenLine', fix.memo ? '메모 고치기' : '메모 쓰기', '여기서 있었던 일을 한 줄로', () => setAsk({ kind: 'memo', stay: fix })],
+            ['PenLine', fix.memo ? '메모 고치기' : '메모 쓰기', '여기서 있었던 일을 길게 적어도 좋아요', () => setAsk({ kind: 'memo', stay: fix })],
             ['Images', '사진 붙이기', '앨범에서 이 장소에 사진 더하기', () => addPhotos(fix)],
             ['Merge', '앞 장소와 합치기', '앞 장소와 하나로 이어 붙여요', () => merge(fix)],
             ['Split', '두 곳으로 나누기', '머문 시간을 반으로 가르고 뒤쪽 이름을 새로 정해요', () => split(fix)],
@@ -255,9 +283,11 @@ export function TodayTab() {
       <TextSheet open={!!ask && ask.kind === 'name'} title="장소 이름" value={ask && ask.stay && ask.stay.name || ''} placeholder="어디였나요?" onClose={() => setAsk(null)}
         extra={ask && ask.kind === 'name' ? <View style={{ marginTop: 12 }}><Label style={{ marginBottom: 8 }}>종류</Label><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{TYPES.map(x => <Chip key={x} active={ask.type === x} onPress={() => setAsk({ ...ask, type: x })} style={{ height: 30 }}>{x}</Chip>)}</View></View> : null}
         onSave={v => { if (v) { patch(ask.stay.id, { name: v, type: ask.type || (ask.stay.type !== '?' ? ask.stay.type : '명소'), guess: false, auto: false }); toast(`‘${v}’(으)로 정했어요`); } }} />
-      <TextSheet open={!!ask && ask.kind === 'memo'} title="한 줄 메모" value={ask && ask.stay && ask.stay.memo || ''} placeholder="여기서 있었던 일" multiline hand onClose={() => setAsk(null)}
+      <TextSheet open={!!ask && ask.kind === 'memo'} title="메모" value={ask && ask.stay && ask.stay.memo || ''} placeholder="여기서 있었던 일을 자유롭게 적어 보세요" multiline hand onClose={() => setAsk(null)}
         onSave={v => patch(ask.stay.id, { memo: v || undefined })} />
-      <TextSheet open={qSheet} title="오늘의 질문" value={dayq[day] || ''} placeholder={q} multiline hand onClose={() => setQSheet(false)} onSave={v => setDayq({ ...dayq, [day]: v })} />
+      <TextSheet open={!!qEdit} title="오늘의 질문" value={qEdit ? qEdit.a : ''} placeholder={qEdit ? qEdit.q : ''} multiline hand onClose={() => setQEdit(null)} onSave={saveAnswer}
+        extra={qEdit ? <T head size={15} color="ink2" style={{ marginTop: 12, lineHeight: 22 }}>{qEdit.q}</T> : null} />
+      <QuestionPicker open={pickQ} answered={entries.map(e => e.q)} onClose={() => setPickQ(false)} onPick={x => { setDayqs({ ...dayqs, [day]: x }); setPickQ(false); }} />
       <SongSheet open={songSheet} song={song} onClose={() => setSongSheet(false)} onSave={s => setSongs({ ...songs, [day]: s })} />
       <AddStaySheet open={addSheet} onClose={() => setAddSheet(false)} day={day} stays={dayStays} cityLL={cityLL} onAdd={s => { setStays(a => [...a, s]); toast('타임라인에 더했어요'); }} />
       <ChoiceSheet open={!!modeSheet} title="이동 수단" options={[['walk', '걸어서', 'Footprints'], ['tram', '트램', 'TramFront'], ['bus', '버스', 'Bus'], ['train', '기차 · 지하철', 'TrainFront'], ['car', '택시 · 차', 'Car']]}
@@ -266,18 +296,118 @@ export function TodayTab() {
   );
 }
 
+function QuestionPicker({ open, answered, onClose, onPick }) {
+  const [g, setG] = useState(0);
+  return (
+    <Sheet open={open} onClose={onClose} title="질문 고르기">
+      <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {QUESTION_GROUPS.map((x, i) => <Chip key={x.k} active={g === i} onPress={() => setG(i)} style={{ height: 32 }}>{x.k}</Chip>)}
+        </View>
+        <View style={{ marginTop: 8 }}>
+          {QUESTION_GROUPS[g].qs.map((x, i, a) => <ListRow key={x} icon={answered.includes(x) ? 'Check' : 'MessageCircleQuestion'} title={x} last={i === a.length - 1} onPress={() => onPick(x)} />)}
+        </View>
+      </View>
+    </Sheet>
+  );
+}
+
+function SongRow({ x, onPress, active, last }) {
+  const t = useT();
+  return (
+    <Pressable onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line, opacity: active === false ? 0.5 : 1 }}>
+      <Photo src={x.art} w={46} h={46} r={6} mono="♪" />
+      <View style={{ flex: 1 }}>
+        <T size={15} weight={600} numberOfLines={1}>{x.t || x.album}</T>
+        <T size={12.5} color="ink3" numberOfLines={1} style={{ marginTop: 2 }}>{x.t ? [x.a, x.album].filter(Boolean).join(' · ') : [x.a, x.year, x.n ? `${x.n}곡` : ''].filter(Boolean).join(' · ')}</T>
+      </View>
+      <Icon name={x.t ? 'Plus' : 'ChevronRight'} size={18} color="ink3" />
+    </Pressable>
+  );
+}
+
+// 오늘의 노래 — 제목 · 가수 · 앨범 이름 아무거나 입력하면 Apple Music 에서 찾아 줘요
 function SongSheet({ open, song, onClose, onSave }) {
-  const [a, setA] = useState(''), [b, setB] = useState(''), [c, setC] = useState('');
-  React.useEffect(() => { if (open) { setA(song ? song.t : ''); setB(song ? song.a : ''); setC(song ? song.at || '' : ''); } }, [open]);
+  const t = useT();
+  const [q, setQ] = useState('');
+  const [resAll, setRes] = useState(null);    // { songs, albums }
+  const [album, setAlbum] = useState(null);   // { info, tracks }
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const [pick, setPick] = useState(null);
+  const [at, setAt] = useState('');
+  React.useEffect(() => { if (open) { setQ(''); setRes(null); setAlbum(null); setErr(false); setPick(song || null); setAt(song ? song.at || '' : ''); } }, [open]);
+  React.useEffect(() => {
+    if (!open || album) return;
+    if (!q.trim()) return;
+    let live = true;
+    const id = setTimeout(() => {
+      setBusy(true);
+      searchMusic(q).then(r => { if (live) { setRes(r); setErr(false); setBusy(false); } }).catch(() => { if (live) { setErr(true); setBusy(false); } });
+    }, 350);
+    return () => { live = false; clearTimeout(id); };
+  }, [q, open, album]);
+  const openAlbum = a => { setAlbum({ info: a, tracks: null }); albumTracks(a.cid).then(tr => setAlbum(c => (c && c.info.cid === a.cid ? { ...c, tracks: tr.map(x => ({ ...x, art: x.art || a.art })) } : c))).catch(() => { setErr(true); setAlbum(null); }); };
+  const choose = x => { setPick({ t: x.t, a: x.a, album: x.album, art: x.art, url: x.url }); setAlbum(null); };
+  const save = () => { if (!pick) return; onSave({ t: pick.t, a: pick.a, album: pick.album || '', art: pick.art || '', url: pick.url || '', at: at.trim() }); onClose(); };
+  const has = !!q.trim();
+  const res = has ? resAll : null;
+  const busyNow = busy && has;
+  const manual = has && !busyNow ? { t: q.trim(), a: '', album: '', art: '', url: '' } : null;
   return (
     <Sheet open={open} onClose={onClose} title="오늘의 노래">
-      <View style={{ paddingHorizontal: 20, gap: 10 }}>
-        <Field value={a} onChangeText={setA} placeholder="곡 제목" />
-        <Field value={b} onChangeText={setB} placeholder="아티스트 · 작곡가" />
-        <Field value={c} onChangeText={setC} placeholder="어디서 들었나요 (선택)" />
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
+      <View style={{ paddingHorizontal: 20, paddingBottom: 6 }}>
+        {pick ? (
+          <View style={{ backgroundColor: t.sunk, borderRadius: t.rSm, padding: 12, marginBottom: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Photo src={pick.art} w={58} h={58} r={8} mono="♪" />
+              <View style={{ flex: 1 }}>
+                <T size={16} weight={700} numberOfLines={2}>{pick.t}</T>
+                <T size={13} color="ink3" numberOfLines={1} style={{ marginTop: 2 }}>{[pick.a, pick.album].filter(Boolean).join(' · ')}</T>
+              </View>
+              <Pressable hitSlop={8} onPress={() => setPick(null)}><Icon name="X" size={18} color="ink3" /></Pressable>
+            </View>
+            <Field value={at} onChangeText={setAt} placeholder="어디서 들었나요 (선택)" style={{ marginTop: 12 }} />
+          </View>
+        ) : null}
+        <Field value={q} onChangeText={v => { setQ(v); if (album) setAlbum(null); }} placeholder="곡 제목, 가수, 앨범 이름으로 검색" autoCapitalize="none" autoCorrect={false} returnKeyType="search" />
+        <T size={11.5} color="ink3" style={{ marginTop: 6 }}>Apple Music 에서 찾아 줘요. 하나만 입력해도 돼요.</T>
+        {album ? (
+          <View style={{ marginTop: 10 }}>
+            <Pressable onPress={() => setAlbum(null)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6 }}><Icon name="ChevronLeft" size={16} color="ink2" /><T size={13} color="ink2">검색 결과로</T></Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+              <Photo src={album.info.art} w={64} h={64} r={8} mono="♪" />
+              <View style={{ flex: 1 }}><T size={16} weight={700} numberOfLines={2}>{album.info.album}</T><T size={12.5} color="ink3" style={{ marginTop: 2 }}>{[album.info.a, album.info.year].filter(Boolean).join(' · ')}</T></View>
+            </View>
+            {album.tracks ? album.tracks.map((x, i) => <SongRow key={x.no + x.t} x={{ ...x, album: '' }} onPress={() => choose({ ...x, album: album.info.album })} last={i === album.tracks.length - 1} />) : <T size={13} color="ink3" style={{ padding: 16, textAlign: 'center' }}>앨범 곡을 불러오는 중…</T>}
+          </View>
+        ) : (
+          <View style={{ marginTop: 8 }}>
+            {busyNow ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>찾는 중…</T> : null}
+            {err && has ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>검색하지 못했어요. 인터넷 연결을 확인해 주세요.</T> : null}
+            {res && res.albums.length ? <>
+              <Label style={{ marginTop: 8, marginBottom: 8 }}>앨범</Label>
+              <HScroll pad={0} gap={10}>
+                {res.albums.map(a => (
+                  <Pressable key={a.cid} onPress={() => openAlbum(a)} style={{ width: 96 }}>
+                    <Photo src={a.art} w={96} h={96} r={8} mono="♪" />
+                    <T size={12} weight={600} numberOfLines={2} style={{ marginTop: 6 }}>{a.album}</T>
+                    <T size={11} color="ink3" numberOfLines={1}>{a.a}</T>
+                  </Pressable>
+                ))}
+              </HScroll>
+            </> : null}
+            {res && res.songs.length ? <>
+              <Label style={{ marginTop: 14, marginBottom: 2 }}>곡</Label>
+              {res.songs.map((x, i) => <SongRow key={x.cid + x.t + i} x={x} onPress={() => choose(x)} last={i === res.songs.length - 1} />)}
+            </> : null}
+            {res && !res.songs.length && !res.albums.length && !busyNow ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>찾은 곡이 없어요</T> : null}
+            {manual && (err || (res && !res.songs.length)) ? <Btn kind="ghost" onPress={() => choose(manual)} style={{ marginTop: 6 }}>‘{manual.t}’ 그대로 쓰기</Btn> : null}
+          </View>
+        )}
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
           {song ? <Btn kind="ghost" onPress={() => { onSave(undefined); onClose(); }} style={{ flex: 1 }}>지우기</Btn> : null}
-          <Btn style={{ flex: 1.6 }} onPress={() => { if (a.trim()) { onSave({ t: a.trim(), a: b.trim(), at: c.trim() }); onClose(); } }}>저장</Btn>
+          <Btn style={{ flex: 1.6 }} disabled={!pick} onPress={save}>저장</Btn>
         </View>
       </View>
     </Sheet>
@@ -328,42 +458,57 @@ function AddStaySheet({ open, onClose, day, stays, cityLL, onAdd }) {
 }
 
 // ── 감상 기록 ──────────────────────────────────────────
+const NoteField = ({ value, onChange, placeholder }) => <Field value={value} onChangeText={onChange} placeholder={placeholder} multiline style={{ height: 150, paddingTop: 13, textAlignVertical: 'top' }} />;
+
 function WorkForm({ onClose, onSave }) {
-  const [f, setF] = useState({ t: '', a: '', at: '', min: '', note: '', img: null });
+  const [f, setF] = useState({ t: '', a: '', at: '', note: '', img: null });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
   const pickImg = async () => { try { const p = await pickPhotos({ multiple: false }); if (p[0]) set('img', await storePhotoFromAsset(p[0].uri, p[0].w)); } catch (e) { nav.toast('사진을 가져오지 못했어요'); } };
   return (
     <Sheet open onClose={onClose} title="작품 담기">
       <View style={{ paddingHorizontal: 20, gap: 10 }}>
+        <Photo src={f.img} h={170} mono="＋" label="작품 사진" />
+        <Btn kind="secondary" icon="Camera" onPress={pickImg}>{f.img ? '사진 바꾸기' : '사진 붙이기'}</Btn>
         <Field value={f.t} onChangeText={v => set('t', v)} placeholder="작품 이름" />
         <Field value={f.a} onChangeText={v => set('a', v)} placeholder="작가 · 연도" />
         <Field value={f.at} onChangeText={v => set('at', v)} placeholder="본 곳 (미술관)" />
-        <Field value={f.min} onChangeText={v => set('min', v.replace(/\D/g, ''))} placeholder="얼마나 바라봤나요 (분)" keyboardType="number-pad" />
-        <Field value={f.note} onChangeText={v => set('note', v)} placeholder="한 줄 감상" />
-        <Btn kind="secondary" icon="Camera" onPress={pickImg}>{f.img ? '사진 바꾸기' : '사진 붙이기'}</Btn>
+        <NoteField value={f.note} onChange={v => set('note', v)} placeholder="감상 · 메모 (길게 적어도 좋아요)" />
         <Btn onPress={() => { if (!f.t.trim()) return nav.toast('작품 이름을 적어 주세요'); onSave(f); }}>담기</Btn>
       </View>
     </Sheet>
   );
 }
 function ShowForm({ onClose, onSave }) {
-  const [f, setF] = useState({ t: '', kind: '오페라', by: '', at: '', when: '', note: '', seat: '' });
+  const [f, setF] = useState({ t: '', kind: '오페라', by: '', at: '', when: '', note: '', seat: '', img: null });
   const set = (k, v) => setF(x => ({ ...x, [k]: v }));
+  const pickImg = async () => { try { const p = await pickPhotos({ multiple: false }); if (p[0]) set('img', await storePhotoFromAsset(p[0].uri, p[0].w)); } catch (e) { nav.toast('사진을 가져오지 못했어요'); } };
   return (
     <Sheet open onClose={onClose} title="공연 담기">
       <View style={{ paddingHorizontal: 20, gap: 10 }}>
+        <Photo src={f.img} h={170} mono="＋" label="공연 사진 · 포스터" />
+        <Btn kind="secondary" icon="Camera" onPress={pickImg}>{f.img ? '사진 바꾸기' : '사진 붙이기'}</Btn>
         <Field value={f.t} onChangeText={v => set('t', v)} placeholder="공연 이름" />
         <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>{['오페라', '콘서트', '연극', '뮤지컬', '발레'].map(k => <Chip key={k} active={f.kind === k} onPress={() => set('kind', k)} style={{ height: 30 }}>{k}</Chip>)}</View>
         <Field value={f.by} onChangeText={v => set('by', v)} placeholder="작곡가 · 감독" />
         <Field value={f.at} onChangeText={v => set('at', v)} placeholder="극장" />
         <Field value={f.when} onChangeText={v => set('when', v)} placeholder="날짜와 시간 (예 11.21 19:00)" />
         <Field value={f.seat} onChangeText={v => set('seat', v)} placeholder="자리" />
-        <Field value={f.note} onChangeText={v => set('note', v)} placeholder="한 줄 감상" />
+        <NoteField value={f.note} onChange={v => set('note', v)} placeholder="감상 후기 (길게 적어도 좋아요)" />
         <Btn onPress={() => { if (!f.t.trim()) return nav.toast('공연 이름을 적어 주세요'); onSave(f); }}>담기</Btn>
       </View>
     </Sheet>
   );
 }
+
+// 전시 벽처럼 사진만 나란히 — 액자 하나를 누르면 자세한 내용이 열려요
+function Frame({ src, h, mono, onPress }) {
+  return (
+    <Pressable onPress={onPress} style={{ backgroundColor: '#FBFAF6', padding: 7, borderRadius: 2, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3 }}>
+      <Photo src={src} h={h} r={0} mono={mono} />
+    </Pressable>
+  );
+}
+const DetailRow = ({ icon, children }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}><Icon name={icon} size={16} color="ink3" /><T size={14.5} color="ink2" style={{ flex: 1 }}>{children}</T></View>;
 
 function AppreciationPage({ day }) {
   const { trip, toast } = useApp();
@@ -371,49 +516,59 @@ function AppreciationPage({ day }) {
   const [appr, setAppr] = useKV('appr:' + trip.id, { works: [], shows: [] });
   const [mode, setMode] = useState('art');
   const [form, setForm] = useState(null);
+  const [sel, setSel] = useState(null);   // { kind: 'work' | 'show', id }
   const works = [...appr.works].sort((a, b) => (a.day < b.day ? 1 : -1));
   const shows = [...appr.shows].sort((a, b) => (a.day < b.day ? 1 : -1));
+  const cur = sel ? (sel.kind === 'work' ? appr.works : appr.shows).find(x => x.id === sel.id) : null;
+  const remove = () => {
+    if (!cur) return;
+    const w = sel.kind === 'work';
+    confirmAsk('지울까요?', cur.t, '지우기', () => { setAppr(w ? { ...appr, works: appr.works.filter(x => x.id !== cur.id) } : { ...appr, shows: appr.shows.filter(x => x.id !== cur.id) }); setSel(null); });
+  };
   return (
     <Page title="감상 기록">
       <View style={{ paddingHorizontal: 16, paddingTop: 4 }}><Seg options={[{ v: 'art', l: '작품' }, { v: 'show', l: '공연' }]} value={mode} onChange={setMode} /></View>
-      <View style={{ padding: 16, paddingBottom: 60, gap: 10 }}>
+      <View style={{ padding: 16, paddingBottom: 60, gap: 14 }}>
         {mode === 'art' ? <>
-          {works.length === 0 ? <Empty icon="Frame" text="아직 담은 작품이 없어요" /> : null}
-          {works.map(w => (
-            <Card key={w.id} pad={0}>
-              <View style={{ flexDirection: 'row' }}>
-                {w.img ? <Photo src={w.img} w={110} h={150} r={0} /> : null}
-                <View style={{ padding: 14, flex: 1 }}>
-                  <H size={18} style={{ lineHeight: 24 }}>{w.t}</H>
-                  <T size={12.5} color="ink3" style={{ marginTop: 2 }}>{w.a}</T>
-                  {w.at || w.min ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}><Icon name="Timer" size={13} color="ink2" /><T size={12.5} color="ink2">{w.at}{w.at && w.min ? '에서 ' : ''}{w.min ? `${w.min}분` : ''}</T></View> : null}
-                  {w.note ? <Hand size={15} style={{ marginTop: 8 }}>{w.note}</Hand> : null}
-                  <Pressable onPress={() => confirmAsk('지울까요?', w.t, '지우기', () => setAppr({ ...appr, works: appr.works.filter(x => x.id !== w.id) }))} style={{ marginTop: 8 }}><T size={12} color="ink3">지우기</T></Pressable>
-                </View>
-              </View>
-            </Card>
-          ))}
+          {works.length === 0 ? <Empty icon="Frame" text="아직 담은 작품이 없어요" /> : <Grid cols={2} gap={16} rowGap={18} style={{ backgroundColor: t.sunk, borderRadius: t.r, padding: 16 }}>
+            {works.map(w => <Frame key={w.id} src={w.img} h={170} mono={(w.t || '').slice(0, 1)} onPress={() => setSel({ kind: 'work', id: w.id })} />)}
+          </Grid>}
           <Btn full kind="ghost" icon="Plus" onPress={() => setForm('work')}>작품 담기</Btn>
         </> : <>
-          {shows.length === 0 ? <Empty icon="Music" text="아직 담은 공연이 없어요" /> : null}
-          {shows.map(s => (
-            <Card key={s.id} pad={0}>
-              {s.img ? <Photo src={s.img} h={150} r={0} /> : null}
-              <View style={{ padding: 16 }}>
-                <Pill>{s.kind}</Pill>
-                <H size={22} style={{ marginTop: 8 }}>{s.t}</H>
-                <T size={13} color="ink3" style={{ marginTop: 2 }}>{[s.by, s.at, s.when].filter(Boolean).join(' · ')}</T>
-                {(s.rows || []).map(([k, v]) => <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: t.line }}><T size={14.5} color="ink2">{k}</T><T size={14.5}>{v}</T></View>)}
-                {s.note ? <Hand size={16} style={{ marginTop: 12 }}>{s.note}</Hand> : null}
-                <Pressable onPress={() => confirmAsk('지울까요?', s.t, '지우기', () => setAppr({ ...appr, shows: appr.shows.filter(x => x.id !== s.id) }))} style={{ marginTop: 10 }}><T size={12} color="ink3">지우기</T></Pressable>
-              </View>
-            </Card>
-          ))}
+          {shows.length === 0 ? <Empty icon="Music" text="아직 담은 공연이 없어요" /> : <Grid cols={2} gap={16} rowGap={18} style={{ backgroundColor: t.sunk, borderRadius: t.r, padding: 16 }}>
+            {shows.map(s => <Frame key={s.id} src={s.img} h={220} mono={(s.t || '').slice(0, 1)} onPress={() => setSel({ kind: 'show', id: s.id })} />)}
+          </Grid>}
           <Btn full kind="ghost" icon="Plus" onPress={() => setForm('show')}>공연 기록 추가</Btn>
         </>}
       </View>
-      {form === 'work' ? <WorkForm onClose={() => setForm(null)} onSave={f => { setAppr({ ...appr, works: [{ id: uid('w'), ...f, t: f.t.trim(), min: +f.min || 0, day: day || trip.start }, ...appr.works] }); setForm(null); toast('작품을 담았어요'); }} /> : null}
-      {form === 'show' ? <ShowForm onClose={() => setForm(null)} onSave={f => { setAppr({ ...appr, shows: [{ id: uid('sh'), t: f.t.trim(), kind: f.kind, by: f.by, at: f.at, when: f.when, rows: f.seat ? [['자리', f.seat]] : [], note: f.note, day: day || trip.start }, ...appr.shows] }); setForm(null); toast('공연을 담았어요'); }} /> : null}
+
+      <Sheet open={!!cur} onClose={() => setSel(null)}>
+        {cur ? <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
+          {cur.img ? <Photo src={cur.img} zoom h={sel.kind === 'work' ? 300 : 340} fit="contain" r={4} style={{ backgroundColor: t.sunk }} /> : null}
+          {sel.kind === 'show' ? <View style={{ marginTop: 14, alignSelf: 'flex-start' }}><Pill>{cur.kind}</Pill></View> : null}
+          <H size={24} style={{ marginTop: cur.img && sel.kind === 'work' ? 16 : 10, lineHeight: 32 }}>{cur.t}</H>
+          <View style={{ marginTop: 8 }}>
+            {sel.kind === 'work' ? <>
+              {cur.a ? <DetailRow icon="Palette">{cur.a}</DetailRow> : null}
+              {cur.at ? <DetailRow icon="MapPin">{cur.at}</DetailRow> : null}
+            </> : <>
+              {cur.by ? <DetailRow icon="User">{cur.by}</DetailRow> : null}
+              {cur.at ? <DetailRow icon="MapPin">{cur.at}</DetailRow> : null}
+              {cur.when ? <DetailRow icon="CalendarDays">{cur.when}</DetailRow> : null}
+              {(cur.rows || []).map(([k, v]) => <DetailRow key={k} icon="Armchair">{k} · {v}</DetailRow>)}
+            </>}
+            {cur.day ? <DetailRow icon="Clock">{fmtDot(cur.day)} 기록</DetailRow> : null}
+          </View>
+          {cur.note ? <View style={{ marginTop: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: t.line }}>
+            <Label>{sel.kind === 'work' ? '감상' : '감상 후기'}</Label>
+            <Hand size={17} style={{ marginTop: 8, lineHeight: 28 }}>{cur.note}</Hand>
+          </View> : null}
+          <Btn full kind="ghost" icon="Trash2" onPress={remove} style={{ marginTop: 18 }}>지우기</Btn>
+        </View> : null}
+      </Sheet>
+
+      {form === 'work' ? <WorkForm onClose={() => setForm(null)} onSave={f => { setAppr({ ...appr, works: [{ id: uid('w'), ...f, t: f.t.trim(), day: day || trip.start }, ...appr.works] }); setForm(null); toast('작품을 담았어요'); }} /> : null}
+      {form === 'show' ? <ShowForm onClose={() => setForm(null)} onSave={f => { setAppr({ ...appr, shows: [{ id: uid('sh'), t: f.t.trim(), kind: f.kind, by: f.by, at: f.at, when: f.when, img: f.img, rows: f.seat ? [['자리', f.seat]] : [], note: f.note, day: day || trip.start }, ...appr.shows] }); setForm(null); toast('공연을 담았어요'); }} /> : null}
     </Page>
   );
 }

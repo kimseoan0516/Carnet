@@ -85,7 +85,7 @@ function SoundtrackPage() {
   const spin = useRef(new Animated.Value(0)).current;
   useEffect(() => { const a = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 6000, easing: Easing.linear, useNativeDriver: Platform.OS !== 'web' })); a.start(); return () => a.stop(); }, []);
   const cur = tracks[play];
-  const open = (app) => { if (!cur) return; const q = encodeURIComponent(`${cur.t} ${cur.a || ''}`); Linking.openURL(app === 'apple' ? `https://music.apple.com/search?term=${q}` : `https://open.spotify.com/search/${q}`); };
+  const open = (app) => { if (!cur) return; const q = encodeURIComponent(`${cur.t} ${cur.a || ''}`); Linking.openURL(app === 'apple' ? (cur.url || `https://music.apple.com/search?term=${q}`) : `https://open.spotify.com/search/${q}`); };
   return (
     <Page title="여행 사운드트랙">
       <View style={{ alignItems: 'center', paddingTop: 10 }}>
@@ -138,7 +138,7 @@ function FirstLastPage() {
             <View style={{ flexDirection: 'row', gap: 8 }}>
               {[['첫 장', p.a], ['마지막 장', p.b]].map(([l, x]) => (
                 <View key={l} style={{ flex: 1 }}>
-                  <Photo src={x.src} h={190}><View style={{ position: 'absolute', left: 8, top: 8 }}><Pill tone="ink">{l}</Pill></View></Photo>
+                  <Photo src={x.src} zoom h={190}><View style={{ position: 'absolute', left: 8, top: 8 }}><Pill tone="ink">{l}</Pill></View></Photo>
                   <T size={12} color="ink3" style={{ marginTop: 6 }}>{clock(x.ts)}</T>
                   {x.name ? <Hand size={14} style={{ marginTop: 2 }}>{x.name}</Hand> : null}
                 </View>
@@ -191,7 +191,7 @@ function DrawerPage() {
       {res.length === 0 ? <View style={{ paddingBottom: 60 }}><Empty icon="Archive" text="겹치는 기억이 없어요" /></View> : null}
       <Sheet open={!!cur} onClose={() => setView(null)} title="사진">
         {cur ? <View style={{ paddingHorizontal: 20 }}>
-          <Photo src={cur.src} h={260} fit="contain" style={{ backgroundColor: t.sunk }} />
+          <Photo src={cur.src} zoom h={260} fit="contain" style={{ backgroundColor: t.sunk }} />
           <T size={12.5} color="ink3" style={{ marginTop: 8 }}>{new Date(cur.ts).toLocaleString('ko-KR')}</T>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
             {(cur.tags || []).map(x => <Pressable key={x} onPress={() => setTags(cur.id, a => a.filter(y => y !== x))}><Pill tone="sunk">{x} ✕</Pill></Pressable>)}
@@ -222,7 +222,9 @@ function ExhibitionPage() {
     const n = Math.min(6, photos.length), step = photos.length / n;
     return { title: trip.title, works: Array.from({ length: n }, (_, i) => { const p = photos[Math.floor(i * step)]; return { src: p.src, t: '', c: caption(p) }; }) };
   };
-  const cur = ex || init();
+  const base = ex || init();
+  const live = new Set(photos.map(p => p.src));
+  const cur = { ...base, works: base.works.filter(w => live.has(w.src)) };
   const save = patch => setEx({ ...cur, ...patch });
   const exportHtml = async () => {
     const parts = [];
@@ -239,11 +241,13 @@ function ExhibitionPage() {
         <View style={{ height: 1, backgroundColor: '#d9d4ca', marginVertical: 26 }} />
         {cur.works.length === 0 ? <T size={14} color="#8a857c" style={{ paddingVertical: 30 }}>사진을 넣으면 전시회가 만들어져요.</T> : null}
         {cur.works.map((w, i) => (
-          <Pressable key={i} onPress={() => setEdit({ i })} style={{ marginBottom: 40 }}>
-            <View style={{ backgroundColor: '#fff', padding: 14, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } }}><Photo src={w.src} h={i % 2 ? 220 : 280} r={0} /></View>
+          <View key={w.src + i} style={{ marginBottom: 40 }}>
+            <View style={{ backgroundColor: '#fff', padding: 14, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 14, shadowOffset: { width: 0, height: 8 } }}><Photo src={w.src} zoom={cur.works.map(x => x.src)} zoomIndex={i} h={i % 2 ? 220 : 280} r={0} /></View>
+            <Pressable onPress={() => setEdit({ i })}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12 }}><T head size={17} color="#151412" style={{ fontWeight: '400' }}>{w.t || '무제'}</T><T size={11} color="#8a857c">No. {String(i + 1).padStart(2, '0')}</T></View>
             <T size={12.5} color="#8a857c" style={{ marginTop: 3 }}>{w.c}</T>
-          </Pressable>
+            </Pressable>
+          </View>
         ))}
       </View>
       <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 60 }}>
