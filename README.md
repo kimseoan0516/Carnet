@@ -31,7 +31,7 @@ Carnet은 여행 기록과 문화 탐색을 하나의 경험으로 연결합니�
 - 도시를 배경으로 한 영화 및 실제 촬영지
 - 명화 오버레이를 활용한 동일 구도 사진 촬영
 
-29개 도시, 100편 이상의 예술·문화 이야기와 22점의 명화를 지원합니다.
+29개 도시, 100편 이상의 예술·문화 이야기와 57점의 명화(그림 속 그 자리)를 지원합니다.
 
 ### 02. Automatic Travel Journal
 
@@ -42,7 +42,9 @@ Carnet은 여행 기록과 문화 탐색을 하나의 경험으로 연결합니�
 - 이동 경로 및 거리 계산
 - 장소 병합, 분리, 이름 수정
 - 사진, 메모, 음성, 걷기 기록 통합
-- 일별 음악, 질문 및 감상 기록
+- 일별 음악, 질문 및 감상 기록(작품·공연, 사진 포함)
+- 여행 탭 지도: 방문한 도시를 번호 말풍선과 머문 일수("2일", "3일") 배지로 표시하고 점선으로 연결
+- 첫 실행 시 둘러볼 수 있는 샘플 여행(빈, 겨울 수첩) 제공
 
 ### 03. Personal Collections
 
@@ -82,9 +84,19 @@ Carnet은 여행 기록과 문화 탐색을 하나의 경험으로 연결합니�
 |---|---|
 | Journal Cover | 6가지 색상과 4가지 표지 스타일 |
 | Recap Card | 일별 여행 기록을 이미지로 생성 |
-| Scrapbook | 사진과 스티커를 활용한 자유로운 편집 |
+| Scrapbook | 하루 한 장 · 여행 한 장. 사진 · 스티커 · 우표 · 테이프 · 글씨를 자유롭게 편집 |
 | Personal Exhibition | 여행 기록을 개인 전시 형태로 구성 |
 | Travel Book | 전체 여행 기록을 책 형태로 구성 및 PDF 출력 |
+
+### Scrapbook 세부 기능
+
+- **도시별 스티커** — 여행에 담긴 도시의 이름 라벨, 그 나라 말 인사(Danke!, Merci! 등), 우표의 나라 표기, 그 도시의 장소 사진과 명화만 재료로 사용합니다.
+- **글씨 고치기** — 여행 한 장의 문구, 티켓의 장소 · 제목 · 날짜 · 좌석, 제목 쪽지, 메모, 직접 붙인 글씨를 모두 수정할 수 있습니다.
+- **실제 기록 기반 티켓** — 감상 기록의 공연, 없으면 방문한 미술관, 그것도 없으면 모아 둔 티켓으로 자동 구성합니다.
+
+### 여행 만들기와 나라 선택
+
+수첩을 만들 때와 프롤로그에서 나라를 고를 때, 먼저 서유럽 · 동유럽 · 남유럽 · 동아시아 · 동남아시아 · 북미 같은 권역을 고르고, 그 안의 나라, 도시 순으로 좁혀 갑니다.
 
 ## Supported Cities
 
@@ -126,9 +138,9 @@ Carnet은 사용자 데이터의 소유권과 프라이버시를 중심으로 �
 | Map | Leaflet, React Native Maps, OpenStreetMap |
 | Storage | AsyncStorage, IndexedDB, Local File System |
 | Location | Expo Location, Nominatim |
-| Media | Expo Image Picker, Expo Audio |
+| Media | Expo Image (캐시), Expo Image Picker, Expo Audio |
 | Text-to-Speech | Expo Speech |
-| External API | Wikipedia API |
+| External API | Wikipedia API, TMDB API (영화 포스터 · 정보) |
 | Export | Expo Sharing |
 | Deployment | Vercel-compatible Static Hosting |
 
@@ -151,17 +163,19 @@ carnet/
 ├── App.js
 ├── src/
 │   ├── Root.js
-│   ├── screens/
-│   ├── lib/
-│   ├── data/
-│   ├── map/
-│   ├── ui.js
+│   ├── screens/        # Now · Today · Trip · Shelf · Heart · Details · ScrapStudio · scrapcore ...
+│   ├── lib/            # store · blobs · media · trips · sample · tmdb · backup · exporter ...
+│   ├── data/           # art · paintings · culture · phrases · spots ...
+│   ├── map/            # CMap.web.js (Leaflet) · CMap.native.js (react-native-maps)
+│   ├── ui.js           # 공통 UI (Photo, Sheet, CityPicker ...)
 │   └── theme.js
 ├── assets/
 │   └── img/
 │       └── CREDITS.md
 ├── public/
 ├── prototype/
+├── verify/             # 데이터 검증 메모
+├── eslint.config.js
 ├── package.json
 └── vercel.json
 ```
@@ -170,7 +184,7 @@ carnet/
 |---|---|
 | `screens/` | 주요 화면 및 사용자 인터페이스 |
 | `lib/` | 저장소, 위치, 미디어, 백업 및 내보내기 로직 |
-| `data/` | 예술, 영화, 여행 회화 및 문화 콘텐츠 |
+| `data/` | 예술, 명화, 영화, 여행 회화, 나라별 대표 장소 및 문화 콘텐츠 |
 | `map/` | 플랫폼별 지도 컴포넌트 |
 | `assets/` | 이미지 및 정적 리소스 |
 | `public/` | PWA Manifest, Service Worker, 앱 아이콘 |
@@ -189,13 +203,23 @@ carnet/
 npm install
 ```
 
+### Environment
+
+영화 포스터와 정보를 불러오려면 프로젝트 루트의 `.env.local`에 TMDB **읽기 전용** 토큰을 넣습니다. 앱 번들에 포함되므로 쓰기 권한이 있는 키는 사용하지 마세요. `.env.local`은 git에 올라가지 않으며, 사용자가 앱에서 직접 입력할 필요는 없습니다.
+
+```text
+EXPO_PUBLIC_TMDB_TOKEN=<TMDB read access token>
+```
+
+토큰이 없으면 포스터 대신 글자 포스터가 표시됩니다.
+
 ### Run on Web
 
 ```bash
 npm run web
 ```
 
-개발 서버는 `http://localhost:8081`에서 실행됩니다.
+개발 서버는 기본적으로 `http://localhost:8081`에서 실행됩니다. 포트가 사용 중이면 다른 포트가 배정됩니다.
 
 ### Run on Mobile
 
@@ -213,6 +237,14 @@ npm run serve:web
 ```
 
 빌드 결과는 `dist/` 디렉터리에 생성되며, Vercel, Netlify, GitHub Pages, Cloudflare Pages 등의 정적 호스팅 서비스에 배포할 수 있습니다.
+
+### Lint
+
+```bash
+npm run lint
+```
+
+React Compiler를 쓰지 않으므로 컴파일러 전용 검사 규칙은 `eslint.config.js`에서 꺼 두었습니다.
 
 ### Native Build
 
@@ -251,6 +283,7 @@ iOS 로컬 빌드에는 macOS가 필요하며, EAS 클라우드 빌드를 통해
 - 일부 문화 콘텐츠의 위치 정보는 근사 좌표를 사용합니다.
 - 브라우저 및 운영체제에 따라 위치, 카메라, 나침반, 녹음 기능의 동작이 달라질 수 있습니다.
 - 네이티브 환경의 일부 기능은 추가적인 기기별 검증이 필요합니다.
+- 사진 캐시를 위해 `expo-image`를 사용합니다. 개발 빌드를 쓴다면 패키지 추가 후 한 번 새로 빌드해야 할 수 있습니다.
 - 긴급 전화번호는 여행 전 공식 정보를 통해 확인하는 것을 권장합니다.
 
 ## Credits

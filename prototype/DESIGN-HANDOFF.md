@@ -1,3 +1,5 @@
+> **참고** — 이 문서는 초기 웹 프로토타입(React · Vite · Dexie 기준)의 디자인 명세예요. 현재 앱은 Expo(React Native) 기반이며, 구조와 실행 방법은 루트의 [README.md](../README.md)를 기준으로 합니다. 색, 글꼴, 간격 같은 디자인 값은 여전히 참고할 수 있어요.
+
 # Handoff: Carnet — 여행 수첩 (Travel Notebook PWA)
 
 ## Overview
