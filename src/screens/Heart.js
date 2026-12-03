@@ -457,7 +457,6 @@ function SettingsPage() {
   const { toast, trips, user, setUser, openAuth } = useApp();
   const t = useT();
   const [s, set] = useSettings();
-  const [tm, setTm] = useState(s.tmdb);
   const samples = trips.filter(x => x.sample);
   const Row = ({ k, ti, sub, last }) => (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: t.line }}>
@@ -494,12 +493,6 @@ function SettingsPage() {
       </View></Card></View>
       <SectionHead title="알림" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}><Row k="note" ti="미래 엽서 알림" sub="여는 날, 앱을 열면 알려 드려요." last /></View></Card></View>
-      <SectionHead title="영화 포스터 (선택)" />
-      <View style={{ paddingHorizontal: 16 }}><Card>
-        <T size={13} color="ink2" style={{ lineHeight: 20, marginBottom: 10 }}>TMDB 의 API 키(또는 읽기 토큰)를 넣으면 프롤로그에 실제 포스터가 나와요. 영화 제목만 TMDB 로 보내요.</T>
-        <Field value={tm} onChangeText={setTm} placeholder="TMDB 키 / 토큰" autoCapitalize="none" autoCorrect={false} />
-        <View style={{ marginTop: 10 }}><Btn small kind="secondary" onPress={() => { set({ tmdb: tm.trim() }); toast(tm.trim() ? '저장했어요' : '지웠어요'); }}>저장</Btn></View>
-      </Card></View>
       <SectionHead title="저장" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
         <ListRow icon="Archive" title="백업 · 데이터" sub="파일 백업 · JSON · CSV" onPress={() => nav.push('Backup')} last />

@@ -13,16 +13,13 @@ function injectCss() {
   s.textContent = `
   .carnet-map .leaflet-container{font-family:inherit;background:var(--sunk)}
   .carnet-map .cm-pin{background:none;border:0}
-  .carnet-map .pin-medal{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;transition:transform .25s;transform-origin:50% 100%}
-  .carnet-map .pin-medal.on{transform:translate(-50%,-100%) scale(1.07)}
-  .carnet-map .pin-medal-face{position:relative;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;box-shadow:0 0 0 2.5px var(--surface),0 0 0 4px color-mix(in srgb,var(--gilt) 55%,transparent),0 4px 10px rgba(0,0,0,.28)}
-  .carnet-map .pin-medal-img{width:100%;height:100%;border-radius:50%;overflow:hidden}
-  .carnet-map .pin-medal.on .pin-medal-face{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4px var(--accent),0 6px 14px rgba(0,0,0,.3)}
-  .carnet-map .pin-medal-stem{width:1.5px;height:9px;background:var(--gilt);opacity:.8}
-  .carnet-map .pin-medal-tag{margin-top:5px;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:3px 8px;border-radius:2px;font-size:10.5px;font-weight:600;letter-spacing:.04em;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.12)}
-  .carnet-map .pin-medal.on .pin-medal-tag{background:var(--ink);color:var(--bg);border-color:transparent}
-  .carnet-map .pin-medal-foot{width:6px;height:6px;background:var(--gilt);transform:rotate(45deg);margin-top:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-  .carnet-map .pin-cam{position:absolute;z-index:2;right:-6px;top:-6px;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .carnet-map .pin-bubble{position:absolute;width:52px;height:56px;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .25s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+  .carnet-map .pin-bubble.on{transform:translate(-50%,-100%) scale(1.22)}
+  .carnet-map .pin-shape{position:absolute;z-index:0;left:0;top:0;width:52px;height:56px;overflow:visible}
+  .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;transition:fill .25s}
+  .carnet-map .pin-bubble.on .pin-shape path{fill:var(--accent)}
+  .carnet-map .pin-face{position:absolute;z-index:1;left:7px;top:7px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .carnet-map .pin-cam{position:absolute;z-index:2;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--ink);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .carnet-map .pin-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:600 13px 'Cormorant Garamond',serif;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--surface);box-shadow:0 0 0 1.5px var(--gilt),0 2px 6px rgba(0,0,0,.25)}
   .carnet-map .pin-num.dim{background:var(--surface);color:var(--ink2)}
   .carnet-map .pin-num.on{transform:scale(1.25)}
@@ -45,14 +42,15 @@ function injectCss() {
   document.head.appendChild(s);
 }
 
-const CAM_BADGE = '<div class="pin-cam"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>';
-// 메달 핀: 금테 두른 둥근 사진 + 가는 줄기 + 이름표 + 금빛 마름모
+// 말풍선 모양: 지름 44의 원 + 짧고 넓은 꼬리 (끝이 (24,53))
+const BUBBLE_PATH = 'M24 53 Q21 47.5 12.3 42.7 A22 22 0 1 1 35.7 42.7 Q27 47.5 24 53 Z';
+const CAM_BADGE = '<div class="pin-cam"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></div>';
 function pinHtml(m) {
   if (m.kind === 'me') return '<div class="pin-me"><div class="pin-me-pulse"></div><div class="pin-me-dot"></div></div>';
   if (m.kind === 'face') {
     const u = srcUriSync(m.src);
-    const inner = u ? `<div class="pin-medal-img"><img src="${u}" style="display:block;width:100%;height:100%;object-fit:cover;${m.place ? 'object-position:center' : 'object-position:center 22%;transform:scale(1.2);transform-origin:50% 25%'}"/></div>` : `<span>${m.mono || ''}</span>`;
-    return `<div class="pin-medal ${m.active ? 'on' : ''}"><div class="pin-medal-face">${inner}${m.badge ? CAM_BADGE : ''}</div><div class="pin-medal-stem"></div><div class="pin-medal-tag">${m.label || m.mono || ''}</div><div class="pin-medal-foot"></div></div>`;
+    const inner = u ? `<img src="${u}" style="display:block;width:100%;height:100%;object-fit:cover;${m.place ? 'object-position:center' : 'object-position:center 22%;transform:scale(1.2);transform-origin:50% 25%'}"/>` : `<span>${m.mono || ''}</span>`;
+    return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div>${m.badge ? CAM_BADGE : ''}</div>`;
   }
   if (m.kind === 'city') return `<div class="city-pin">${m.sub ? `<div class="city-days">${m.sub}</div>` : ''}<div class="city-bubble ${m.n ? '' : 'solo'}">${m.n ? `<span class="city-n">${m.n}</span>` : ''}${m.label}</div><div class="city-tail"></div><div class="city-dot"></div></div>`;
   return `<div class="pin-num ${m.active ? 'on' : ''} ${m.dim ? 'dim' : ''}">${m.n}</div>`;
