@@ -15,9 +15,9 @@ function Pin({ m, t }) {
   if (m.kind === 'face') return (
     <View style={{ width: 52, height: 56, transform: [{ translateY: m.active ? -5.6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
       <Svg width={52} height={56} viewBox="-2 -2 52 56" style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={3.5} strokeLinejoin="round" />
+        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
       </Svg>
-      <View style={{ position: 'absolute', left: 6, top: 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', left: 7, top: 5, width: 38, height: 38, borderRadius: 19, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
         {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
       </View>
       {m.badge ? <View style={{ position: 'absolute', right: -3, top: -3, width: 20, height: 20, borderRadius: 10, backgroundColor: t.ink, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
@@ -28,7 +28,7 @@ function Pin({ m, t }) {
   if (m.kind === 'city') return (
     <View style={{ alignItems: 'center', paddingHorizontal: 4 }}>
       {m.sub ? <View style={{ backgroundColor: t.accent, borderRadius: 999, borderWidth: 2, borderColor: t.surface, paddingVertical: 3, paddingHorizontal: 9, marginBottom: -4, zIndex: 1 }}><Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 11.5 }}>{m.sub}</Text></View> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderRadius: 999, borderWidth: 3, borderColor: t.gilt, paddingVertical: 6, paddingRight: 12, paddingLeft: m.n ? 7 : 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderRadius: 999, borderWidth: 2, borderColor: t.gilt, paddingVertical: 6, paddingRight: 12, paddingLeft: m.n ? 7 : 12 }}>
         {m.n ? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.surface, fontSize: 10.5, fontWeight: '700' }}>{m.n}</Text></View> : null}
         <Text style={{ color: t.ink, fontWeight: '700', fontSize: 13 }}>{m.label}</Text>
       </View>
@@ -73,7 +73,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
       <MapView ref={ref} style={{ flex: 1 }} userInterfaceStyle={t.dark ? 'dark' : 'light'} scrollEnabled={interactive} zoomEnabled={interactive} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}
         initialRegion={{ latitude: center[0], longitude: center[1], latitudeDelta: delta, longitudeDelta: delta }}>
         {radius ? <Circle center={{ latitude: radius.ll[0], longitude: radius.ll[1] }} radius={radius.r} strokeColor={t.accent} fillColor={t.accent + '14'} strokeWidth={1} /> : null}
-        {line && line.length > 1 ? <Polyline coordinates={line.map(p => ({ latitude: p[0], longitude: p[1] }))} strokeColor={t.accent} strokeWidth={3.5} lineDashPattern={markers.some(x => x.kind === 'city') ? [7, 9] : [1, 6]} lineCap={markers.some(x => x.kind === 'city') ? 'butt' : 'round'} /> : null}
+        {line && line.length > 1 ? <Polyline coordinates={line.map(p => ({ latitude: p[0], longitude: p[1] }))} strokeColor={t.accent} strokeWidth={2} lineDashPattern={markers.some(x => x.kind === 'city') ? [7, 9] : [1, 6]} lineCap={markers.some(x => x.kind === 'city') ? 'butt' : 'round'} /> : null}
         {markers.map((m, i) => <PinMarker key={i} m={m} t={t} />)}
       </MapView>
     </View>
