@@ -120,6 +120,7 @@ function CollectSection({ counts }) {
       <View style={{ paddingHorizontal: 16 }}>
         {editing ? <>
           <T size={12.5} color="ink3" style={{ marginBottom: 8, lineHeight: 18 }}>오른쪽 ≡ 를 잡고 위아래로 끌어 순서를 바꾸고, 필요 없는 기능은 숨기세요. 숨겨도 기록은 그대로 남아요.</T>
+          <Btn full kind="ghost" onPress={() => save([], hiddenIds)} style={{ marginBottom: 8 }}>순서를 원래대로 되돌리기</Btn>
           <Card pad={0}><View style={{ overflow: 'visible' }}>
             {visible.map((id, i) => <EditRow key={id} c={byId[id]} idx={i} shift={shiftOf(i)} dragging={!!drag && drag.id === id} dy={drag ? drag.dy : 0} onDrag={onDrag} onDrop={onDrop} onToggle={toggle} />)}
           </View></Card>
@@ -157,12 +158,10 @@ export function TripTab() {
   stays.forEach(x => { if (x.city) (cityDays[x.city] = cityDays[x.city] || new Set()).add(x.day); });
   (trip.cities || []).forEach(c => { if (!cityDays[c]) cityDays[c] = new Set(); });
   const cityList = Object.keys(cityDays).filter(c => CITY_INFO[c]);
+  const markers = cityList.map(c => ({ ll: CITY_INFO[c].ll, kind: 'city', label: c, sub: cityDays[c].size ? `${cityDays[c].size}일` : '' }));
   // 날짜 순으로 도시를 이은 선
   const order = [];
   stays.slice().sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1)).forEach(x => { if (x.city && CITY_INFO[x.city] && order[order.length - 1] !== x.city) order.push(x.city); });
-  // 도시마다 말풍선 · 방문 순서 · 머문 날 수
-  const firstIdx = c => { const i = order.indexOf(c); return i < 0 ? 999 : i; };
-  const markers = cityList.slice().sort((a, b) => firstIdx(a) - firstIdx(b)).map((c, i) => ({ ll: CITY_INFO[c].ll, kind: 'city', label: c, sub: cityDays[c].size ? `${cityDays[c].size}일` : '', n: cityList.length > 1 ? i + 1 : 0, z: i * 10 }));
   const line = order.length > 1 ? order.map(c => CITY_INFO[c].ll) : null;
   const fit = cityList.map(c => CITY_INFO[c].ll);
 
@@ -175,7 +174,7 @@ export function TripTab() {
 
   return (
     <View>
-      <TopBar art="trip" title={trip.title} sub={<SubText>{fmtRange(trip.start, trip.end)}</SubText>} right={<View style={{ flexDirection: 'row', gap: 8 }}><IconBtn icon="Share" size={36} onPress={() => setExp(true)} /><IconBtn icon="SlidersHorizontal" size={36} onPress={openAppearance} /></View>} />
+      <TopBar art="trip" title={trip.title} right={<View style={{ flexDirection: 'row', gap: 8 }}><IconBtn icon="Share" size={36} onPress={() => setExp(true)} /><IconBtn icon="SlidersHorizontal" size={36} onPress={openAppearance} /></View>} />
 
       <View style={{ flexDirection: 'row', gap: 18, paddingHorizontal: 20, paddingTop: 22 }}>
         <Pressable onPress={() => setEdit(true)} style={{ transform: [{ rotate: t.style === 'modern' ? '0deg' : '-2deg' }] }}><BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo || (photos[0] && photos[0].src)} w={116} h={156} /></Pressable>
@@ -183,7 +182,7 @@ export function TripTab() {
           <View>
             <OrnLabel>PERIOD · 여행 기간</OrnLabel>
             <T latin italic size={19} style={{ marginTop: 8 }} numberOfLines={1}>{fmtMDdot(trip.start)} — {fmtMDdot(trip.end)}</T>
-            <T size={12.5} color="ink3" style={{ marginTop: 3 }} numberOfLines={1}>{Math.max(0, s.days - 1)}박 {s.days}일{trip.sub ? ` · ${trip.sub}` : ''}</T>
+            <T size={12.5} color="ink3" style={{ marginTop: 3 }} numberOfLines={1}>{Math.max(0, s.days - 1)}박 {s.days}일</T>
           </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
             {[[s.days, '일'], [s.cities, '도시'], [s.places, '머문 곳'], [s.photos, '사진'], [s.km.toFixed(1), 'km 걸음'], [s.stories, '이야기']].map(([v, l]) => (
@@ -199,7 +198,7 @@ export function TripTab() {
             <T head weight={700} size={13.5}>머문 도시</T>
             <T size={12} color="ink3" style={{ flex: 1 }} numberOfLines={1}>{order.length ? order.join(' · ') : cityList.join(' · ')}</T>
           </View>
-          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={210} interactive={false} />
+          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={170} interactive={false} />
         </View>
       ) : null}
 
