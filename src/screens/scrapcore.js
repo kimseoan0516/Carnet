@@ -92,6 +92,23 @@ export function ticketFields(r) {
   return { top: r.venue || String(r.k || '').toUpperCase(), title: r.work || r.t, sub: r.when || r.d, stub: r.seat || String(r.k || '') };
 }
 
+
+// 티켓에는 그 여행에서 실제로 본 것을 써요: 공연 → 미술관 → (없으면) 모아 둔 티켓. day 가 없으면 여행 전체에서 고릅니다.
+export function realTicket(tripId, day) {
+  const any = !day || day === ALL;
+  const appr = getKV('appr:' + tripId, { works: [], shows: [] });
+  const sh = (appr.shows || []).find(x => x.t && (any || x.day === day));
+  if (sh) {
+    const seat = ((sh.rows || []).find(r => r[0] === '자리') || [])[1];
+    return { top: String(sh.at || sh.kind || '공연').toUpperCase(), title: sh.t, sub: sh.when || '', stub: seat || sh.kind || '' };
+  }
+  const mu = getKV('stays:' + tripId, []).filter(x => !x.hidden && x.type === '미술관' && x.name && (any || x.day === day)).sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1))[0];
+  if (mu) return { top: 'MUSEUM', title: mu.name, sub: `${mu.day.slice(5).replace('-', '.')} · ${mu.time}`, stub: '입장' };
+  const wk = (appr.works || []).find(x => x.at && (any || x.day === day));
+  if (wk) return { top: 'MUSEUM', title: wk.at, sub: wk.day ? wk.day.slice(5).replace('-', '.') : '', stub: '입장' };
+  return null;
+}
+
 export function ScrapItemBody({ it }) {
   const t = useT();
   if (it.type === 'photo') return <View style={{ backgroundColor: '#fff', padding: 7, paddingBottom: 18, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 4, shadowOffset: { width: 0, height: 2 } }}>
@@ -169,7 +186,9 @@ export function buildScrapItems(tripId, day, extra = []) {
     picked.forEach((d, i) => items.push({ id: 'n' + (i + 1), type: 'note', text: clip(notes[d], 34), w: 130 }));
     const sd = Object.keys(songs).filter(d => songs[d]).sort();
     [sd[sd.length - 1]].filter(Boolean).forEach((d, i) => items.push({ id: 'sg' + i, type: 'song', title: songs[d].t, artist: songs[d].a, w: 176 }));
-    relics.slice(0, 1).forEach((r, i) => items.push({ id: 'tk' + i, type: 'ticket', ...ticketFields(r), w: 172 }));
+    const rtA = realTicket(tripId, ALL);
+    if (rtA) items.push({ id: 'tk0', type: 'ticket', ...rtA, w: 172 });
+    else relics.slice(0, 1).forEach((r, i) => items.push({ id: 'tk' + i, type: 'ticket', ...ticketFields(r), w: 172 }));
     const s0 = trip ? parseYmd(trip.start) : new Date(), s1 = trip ? parseYmd(trip.end) : s0;
     const cs = (trip && trip.cities) || [];
     items.push({ id: 'st', type: 'stamp', w: 74, h: 74, top: (CITY_LATIN[cs[0]] || cs[0] || 'CARNET').slice(0, 10).toUpperCase(), mid: `${days.length || 1}일`, bot: String(s0.getFullYear()) });
@@ -186,7 +205,9 @@ export function buildScrapItems(tripId, day, extra = []) {
     if (sg) items.push({ id: 'sg0', type: 'song', title: sg.t, artist: sg.a, w: 176 });
     const md = `${p2(d.getMonth() + 1)}.${p2(d.getDate())}`;
     const tk = relics.find(r => r.d === md && r.k === '티켓') || relics.find(r => r.d === md);
-    if (tk) items.push({ id: 'tk0', type: 'ticket', ...ticketFields(tk), w: 172 });
+    const rtD = realTicket(tripId, day);
+    if (rtD) items.push({ id: 'tk0', type: 'ticket', ...rtD, w: 172 });
+    else if (tk) items.push({ id: 'tk0', type: 'ticket', ...ticketFields(tk), w: 172 });
     items.push({ id: 'st', type: 'stamp', w: 74, h: 74, top: (CITY_LATIN[city] || city || 'CARNET').slice(0, 10).toUpperCase(), mid: `${d.getDate()}.${ROMAN[d.getMonth()]}`, bot: String(d.getFullYear()) });
     items.push({ id: 'dt', type: 'date', text: `${d.getMonth() + 1}월 ${d.getDate()}일${city ? ', ' + city : ''}`, w: 120 });
   }
@@ -249,7 +270,7 @@ export function buildTripScrap(days, trip, seed = 1) {
   const n = days.length;
   const cols = n <= 2 ? n : n <= 4 ? 2 : 3;
   const rows = Math.ceil(n / cols);
-  const w = n === 1 ? 168 : n === 2 ? 130 : n <= 4 ? 116 : rows === 2 ? 90 : 80;
+  const w = n === 1 ? 168 : n === 2 ? 130 : n <= 4 ? 116 : rows === 2 ? 90 : 68;   // 3줄(7일)일 때도 사진 틀끼리 겹치지 않게
   const ph = w * 0.86 + 32;                // 폴라로이드 높이
   const top = 128, bottom = 418;           // 사진 영역
   const cellW = 316 / cols, cellH = (bottom - top) / rows;
@@ -274,18 +295,20 @@ export function buildTripScrap(days, trip, seed = 1) {
     const inRow = Math.min(cols, n - row * cols);
     const col = i % cols;
     const rowOffset = (cols - inRow) * cellW / 2;           // 마지막 줄 가운데 정렬
-    const cx = 12 + rowOffset + cellW * col + cellW / 2 + (r() - 0.5) * 12;
-    const cy = top + cellH * row + cellH / 2 + (r() - 0.5) * 10;
+    const cx = 12 + rowOffset + cellW * col + cellW / 2 + (r() - 0.5) * 8;
+    const cy = top + cellH * row + cellH / 2 + (r() - 0.5) * 6;
     const dd = parseYmd(day.date);
     const cityName = day.city.split(' → ').pop();
     push('dp' + day.date, { kind: 'dayPolaroid', src: day.img, w, no: i + 1, city: cap(CITY_LATIN[cityName]) || cityName, date: `${dd.getDate()}.${rom(dd)}`, tape: (r() - 0.5) * 16 }, cx - (w + 10) / 2, cy - ph / 2, (r() - 0.5) * 9);
   });
   // 아래: 티켓 + 찢은 메모, 서로 다른 칸에
+  const real = realTicket(trip.id, null);
   const relic = getKV('relics:' + trip.id, [])[0];
-  const tk = relic
-    ? { kind: 'tripTicket', ...ticketFields(relic) }
+  const tk = real ? { kind: 'tripTicket', ...real }
+    : relic ? { kind: 'tripTicket', ...ticketFields(relic) }
     : { kind: 'tripTicket', top: 'CARNET · ' + (CITY_LATIN[(trip.cities || [])[0]] || 'VOYAGE'), title: trip.title, sub: range, stub: 'Souvenir' };
   push('tk', tk, 18, 448, -3);
-  push('ln', { kind: 'typedStrips', lines: n >= 3 ? ['금빛으로', '기억될 여행.'] : ['짧지만', '진한 날들.'] }, 212, 450, 0);
+  const placeNames = [...new Set(days.map(x => x.city.split(' → ').pop()).filter(Boolean))].slice(0, 2).join(' · ');
+  push('ln', { kind: 'typedStrips', lines: [placeNames ? `${placeNames}에서` : '이 여행에서', `보낸 ${n}일.`] }, 212, 450, 0);
   return { els, paper: 'dot' };
 }

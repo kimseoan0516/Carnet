@@ -4,7 +4,7 @@ import { View, Pressable, ScrollView, Share, Platform, Modal, StyleSheet, Linkin
 import * as Location from 'expo-location';
 import * as Speech from 'expo-speech';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { Image } from 'react-native';
+import { Image } from '../ui';
 import { useT } from '../theme';
 import { Sheet, ListRow, T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, Avatar, HScroll, SectionHead, Seg, Page, Fill, Scrim, IconBtn, Pill, Empty, Field, Dot, Grid, PageHead, useApp, useTop } from '../ui';
 import { register, nav } from '../nav';

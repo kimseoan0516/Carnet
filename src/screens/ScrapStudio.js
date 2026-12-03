@@ -3,13 +3,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, PanResponder, ScrollView, TextInput, Platform, useWindowDimensions } from 'react-native';
 import { useT, FONTS } from '../theme';
-import { T, Icon, Chip, Btn, Photo, Page, Sheet, useApp, canvasTouch } from '../ui';
+import { T, Icon, Chip, Btn, Photo, Page, Sheet, Field, useApp, canvasTouch } from '../ui';
 const { style: canvasTouchStyle, ...canvasTouchProps } = canvasTouch;
 import { ChoiceSheet } from './shared';
 import { pickPhotos, storePhotoFromAsset } from '../lib/media';
 import { register, nav } from '../nav';
 import { getKV, setKV } from '../lib/store';
 import { ART, CITY_INFO, CITY_LATIN, COUNTRY_POST, THANKS } from '../data/art';
+import { PAINTINGS } from '../data/paintings';
 import Svg, { Polyline, Circle } from 'react-native-svg';
 import { buildScrapItems, loadScrap, ScrapItemBody, TicketView, Postmark, CW, CH, PAPERS, paperStyleOf } from './scrapcore';
 import { parseYmd } from '../lib/util';
@@ -137,7 +138,7 @@ export function StickerView({ d, accent = '#7B2B25', bg = '#F6F0E2' }) {
       {d.tape ? <View style={{ position: 'absolute', left: '50%', top: -8, width: Math.max(34, d.w * 0.42), height: 15, marginLeft: -Math.max(34, d.w * 0.42) / 2, transform: [{ rotate: d.tape + 'deg' }], backgroundColor: 'rgba(244,236,214,0.78)', zIndex: 2 }} /> : null}
       <View>
         <Photo src={d.src} w={d.w} h={d.w * 0.86} r={0} />
-        <View style={{ position: 'absolute', left: 4, top: 4, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: 'rgba(255,253,246,0.92)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: FONTS.latinUp[600], fontWeight: '700', fontSize: 12, color: '#2b2620' }}>{d.no}</Text></View>
+        <View style={{ position: 'absolute', left: 4, top: 4, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, backgroundColor: 'rgba(255,253,246,0.92)', alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: FONTS.latinUp[600], fontWeight: '700', fontSize: 12, lineHeight: 20, height: 20, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false, color: '#2b2620' }}>{d.no}</Text></View>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 6, paddingTop: d.w > 100 ? 7 : 5, paddingHorizontal: 3, paddingBottom: d.w > 100 ? 5 : 4 }}>
         <Text style={{ fontFamily: FONTS.latinUp[600], fontWeight: '700', fontSize: d.w > 100 ? 11 : 9.5, letterSpacing: 1.7, textTransform: 'uppercase', color: '#2b2620', flexShrink: 1 }} numberOfLines={1}>{d.city || d.cap}</Text>
@@ -173,32 +174,42 @@ export function DecoView({ deco, accent }) {
 // ── 이 수첩에서 만들 수 있는 스티커 목록 ─────────────────
 // 시안 원본의 화가 · 명화 컷아웃과 우표 (앱에 들어 있는 사진)
 const ORIG_CUTOUTS = [
-  { kind: 'cutout', src: 'img/kiss.jpg', pos: '50% 26%', shape: 'oval' },
-  { kind: 'cutout', src: 'img/klimt-portrait.jpg', pos: '50% 20%', shape: 'circle' },
-  { kind: 'cutout', src: 'img/schiele.jpg', pos: '50% 18%', shape: 'arch' },
-  { kind: 'cutout', src: 'img/secession-detail.jpg', pos: '50% 30%', shape: 'circle' },
+  { kind: 'cutout', city: '빈', src: 'img/kiss.jpg', pos: '50% 26%', shape: 'oval' },
+  { kind: 'cutout', city: '빈', src: 'img/klimt-portrait.jpg', pos: '50% 20%', shape: 'circle' },
+  { kind: 'cutout', city: '빈', src: 'img/schiele.jpg', pos: '50% 18%', shape: 'arch' },
+  { kind: 'cutout', city: '빈', src: 'img/secession-detail.jpg', pos: '50% 30%', shape: 'circle' },
 ];
 const ORIG_POSTAGE = [
-  { kind: 'postage', src: 'img/kiss.jpg', pos: '50% 28%', val: '€1,00', land: 'ÖSTERREICH' },
-  { kind: 'postage', src: 'img/secession.jpg', val: '€0,85', land: 'WIEN' },
-  { kind: 'postage', src: 'img/bellotto.jpg', val: '€2,10', land: 'ÖSTERREICH' },
-  { kind: 'postage', src: 'img/salzburg.jpg', val: '€1,40', land: 'SALZBURG' },
-  { kind: 'postage', src: 'img/prague.jpg', val: '30 Kč', land: 'ČESKO' },
-  { kind: 'postage', src: 'img/cafe.jpg', val: '€0,60', land: 'WIEN' },
+  { kind: 'postage', city: '빈', src: 'img/kiss.jpg', pos: '50% 28%', val: '€1,00', land: 'ÖSTERREICH' },
+  { kind: 'postage', city: '빈', src: 'img/secession.jpg', val: '€0,85', land: 'WIEN' },
+  { kind: 'postage', city: '빈', src: 'img/bellotto.jpg', val: '€2,10', land: 'ÖSTERREICH' },
+  { kind: 'postage', city: '잘츠부르크', src: 'img/salzburg.jpg', val: '€1,40', land: 'SALZBURG' },
+  { kind: 'postage', city: '프라하', src: 'img/prague.jpg', val: '30 Kč', land: 'ČESKO' },
+  { kind: 'postage', city: '빈', src: 'img/cafe.jpg', val: '€0,60', land: 'WIEN' },
 ];
 function catalog(trip) {
   const cities = (trip.cities && trip.cities.length) ? trip.cities : [];
   const country = c => (CITY_INFO[c] || {}).country;
   const latin = c => CITY_LATIN[c] || c;
   // 사진 재료: 이 도시들의 예술 · 건축물 사진 + 사용자가 넣은 사진
-  const arts = ART.filter(a => a.img && cities.includes(a.city)).map(a => ({ src: a.img, name: a.place, city: a.city, kind: 'art' }));
+  // 이 여행의 도시에 있는 장소 사진 · 그 도시에서 그려진 명화만 재료로 써요 (다른 도시의 것은 섞이지 않아요)
+  const places = ART.filter(a => a.img && cities.includes(a.city)).map(a => ({ src: a.img, name: a.place, city: a.city, kind: 'art' }));
+  const paints = PAINTINGS.filter(a => a.img && cities.includes(a.city)).map(a => ({ src: a.img, name: a.place || a.title, city: a.city, kind: 'art' }));
+  const arts = [];
+  for (let i = 0; i < Math.max(places.length, paints.length); i++) { if (places[i]) arts.push(places[i]); if (paints[i]) arts.push(paints[i]); }   // 장소와 명화를 번갈아
+  const forCity = list => list.filter(x => !x.city || cities.includes(x.city));
+  const origCutouts = forCity(ORIG_CUTOUTS), origPostage = forCity(ORIG_POSTAGE);
   const added = getKV('scrapimgs:' + trip.id, []).map(src => ({ src }));
   const mine = [...added, ...getKV('photos:' + trip.id, []).filter(p => p.src)];
   const step = Math.max(1, Math.floor((mine.length - added.length) / 8));
   const myPhotos = [...added, ...mine.slice(added.length).filter((p, i) => i % step === 0).slice(0, 8)].map(p => ({ src: p.src, name: '내 사진', city: p.stay ? null : null, kind: 'mine' }));
   const sources = [...arts, ...myPhotos];
   const firstCity = cities[0];
-  const thanks = THANKS[(CITY_INFO[firstCity] || {}).lang] || 'Thanks!';
+  // 도시마다 그 나라 말로: 고맙다는 인사 + 도시 이름 (언어가 같은 도시는 한 번만)
+  const langs = [...new Set(cities.map(c => (CITY_INFO[c] || {}).lang).filter(Boolean))];
+  const thanksList = (langs.length ? langs : ['en']).map(l => THANKS[l]).filter(Boolean).slice(0, 3);
+  const hello = { de: 'Grüß dich!', fr: 'Bonjour!', cs: 'Ahoj!', hu: 'Szia!', en: 'Hello!', it: 'Ciao!', es: '¡Hola!', pt: 'Olá!', nl: 'Hoi!', ja: 'こんにちは!', zh: '你好!', th: 'สวัสดี!' };
+  const helloList = langs.map(l => hello[l]).filter(Boolean).slice(0, 2);
   const shapes = ['oval', 'circle', 'arch'];
   const start = parseYmd(trip.start), end = parseYmd(trip.end);
   const dstr = d => `${d.getDate()}·${ROMAN[d.getMonth()]}`;
@@ -213,18 +224,19 @@ function catalog(trip) {
   stamps.push({ kind: 'stamp', t: 'star', a: '★ ★ ★' });
   return {
     '스티커': [
-      ...cities.slice(0, 3).map(c => ({ kind: 'label', text: latin(c), font: 'serif', bg: 'accent', fg: '#F6E7C1' })),
+      ...cities.slice(0, 4).map(c => ({ kind: 'label', text: latin(c), font: 'serif', bg: 'accent', fg: '#F6E7C1' })),
       { kind: 'label', text: '최고의 하루', font: 'hand', bg: '#FFF6DA', fg: '#2b2620' },
-      { kind: 'label', text: thanks, font: 'serif-i', bg: '#2b2620', fg: '#E9D08D' },
+      ...thanksList.map(x => ({ kind: 'label', text: x, font: 'serif-i', bg: '#2b2620', fg: '#E9D08D' })),
+      ...helloList.map(x => ({ kind: 'label', text: x, font: 'serif-i', bg: '#E9D08D', fg: '#2b2620' })),
       { kind: 'label', text: '또 올게', font: 'hand', bg: '#F3D9D2', fg: '#6b2b22' },
       { kind: 'icon', icon: 'Coffee', bg: '#6b4a2b' }, { kind: 'icon', icon: 'Music', bg: 'accent' },
       { kind: 'icon', icon: 'TramFront', bg: '#c8102e' }, { kind: 'icon', icon: 'Snowflake', bg: '#4a6b8a' },
       { kind: 'icon', icon: 'Star', bg: '#B8943F' }, { kind: 'icon', icon: 'Heart', bg: '#a23a3a' },
       { kind: 'icon', icon: 'Croissant', bg: '#b07a2e' }, { kind: 'icon', icon: 'Landmark', bg: '#5c4f3e' },
-      ...ORIG_CUTOUTS,
+      ...origCutouts,
       ...sources.slice(0, 8).map((s, i) => ({ kind: 'cutout', src: s.src, shape: shapes[i % 3] })),
     ],
-    '우표': [...ORIG_POSTAGE, ...sources.slice(0, 12).map((s, i) => {
+    '우표': [...origPostage, ...sources.slice(0, 12).map((s, i) => {
       const c = s.kind === 'art' ? country(s.city) : country(firstCity);
       const cp = COUNTRY_POST[c] || { land: (c || 'CARNET').toUpperCase(), val: ['1.00', '2.00', '0.50'] };
       return { kind: 'postage', src: s.src, val: cp.val[i % cp.val.length], land: cp.land };
@@ -309,12 +321,43 @@ export function StudioEl({ el, selected, scale, accent, paperBg, onSelect, onLiv
   );
 }
 
+
+// ── 글씨 고치기: 고정 문구 · 티켓 글씨를 사용자가 바꿀 수 있어요 ──────────
+// 요소의 종류별로 고칠 수 있는 칸 [이름, 지금 글씨, (요소, 새 글씨) => 바뀐 요소]
+export function editFieldsOf(d) {
+  if (d.kind === 'typedStrips') return [['첫 줄', d.lines[0] || '', (x, v) => ({ ...x, lines: [v, x.lines[1] || ''] })], ['둘째 줄', d.lines[1] || '', (x, v) => ({ ...x, lines: [x.lines[0] || '', v] })]];
+  const base = d.kind === 'base';
+  const tk = d.kind === 'tripTicket' ? d : base && d.it.type === 'ticket' ? d.it : null;
+  const put = k => (x, v) => (base ? { ...x, it: { ...x.it, [k]: v } } : { ...x, [k]: v });
+  if (tk) return [['위쪽 작은 글씨 (장소)', tk.top || '', put('top')], ['제목 (공연 · 전시 이름)', tk.title || '', put('title')], ['아래 글씨 (날짜 · 시간)', tk.sub || '', put('sub')], ['오른쪽 세로 글씨 (좌석)', tk.stub || '', put('stub')]];
+  if (base && (d.it.type === 'note' || d.it.type === 'date')) return [['글씨', d.it.text || '', put('text')]];
+  if (d.kind === 'paperTitle') return [['제목', d.title || '', put('title')], ['날짜', d.range || '', put('range')]];
+  if (d.kind === 'text') return [['글씨', d.text || '', put('text')]];
+  return null;
+}
+export function ElEditSheet({ el, onClose, onSave }) {
+  const fields = el ? editFieldsOf(el.d) : null;
+  const [vals, setVals] = useState([]);
+  const elId = el && el.id;
+  useEffect(() => { setVals(fields ? fields.map(f => f[1]) : []); }, [elId]);
+  return (
+    <Sheet open={!!(el && fields)} onClose={onClose} title="글씨 고치기">
+      <View style={{ paddingHorizontal: 20, gap: 10, paddingBottom: 8 }}>
+        {fields ? fields.map((f, i) => <View key={f[0]}><T size={12.5} color="ink3" style={{ marginBottom: 6 }}>{f[0]}</T><Field value={vals[i] == null ? '' : vals[i]} onChangeText={v => setVals(a => a.map((x, j) => (j === i ? v : x)))} placeholder={f[0]} /></View>) : null}
+        <Btn onPress={() => { let d = el.d; fields.forEach((f, i) => { d = f[2](d, vals[i] || ''); }); onSave(d); }}>저장</Btn>
+      </View>
+    </Sheet>
+  );
+}
+
 // 선택한 요소를 다루는 도구 [아이콘, 이름, 실행] — commit(새 목록), setSel(id)
-export function makeTools({ els, sel, commit, setSel }) {
+export function makeTools({ els, sel, commit, setSel, onEdit }) {
   const el = els.find(e => e.id === sel);
   if (!el) return [];
   const maxZ = els.reduce((m, e) => Math.max(m, e.z), 0), minZ = Math.min(...els.map(e => e.z));
+  const editable = onEdit && editFieldsOf(el.d);
   return [
+    ...(editable ? [['Pencil', '글씨 고치기', () => onEdit(el)]] : []),
     ['BringToFront', '앞으로', () => commit(els.map(e => (e.id === sel ? { ...e, z: maxZ + 1 } : e)))],
     ['SendToBack', '뒤로', () => commit(els.map(e => (e.id === sel ? { ...e, z: minZ - 1 } : e)))],
     ['CopyPlus', '복제', () => { const id = 'e' + (++uidN); commit([...els, { ...el, id, x: el.x + 16, y: el.y + 16, z: maxZ + 1, lock: false }]); setSel(id); }],
@@ -372,7 +415,8 @@ function ScrapStudioPage({ tripId, day, initial }) {
   const selEl = els.find(e => e.id === sel);
   const P = PAPERS.find(p => p.id === paper) || PAPERS[0];
   const sorted = [...els].sort((a, b) => a.z - b.z);
-  const tools = makeTools({ els, sel, commit, setSel });
+  const [editEl, setEditEl] = useState(null);
+  const tools = makeTools({ els, sel, commit, setSel, onEdit: setEditEl });
   // 내가 넣은 사진: 목록에 기억해 두고(우표 · 사진 스티커로도 쓰이게), 폴라로이드로 바로 붙입니다
   const rememberImgs = srcs => { const cur = getKV('scrapimgs:' + tripId, []); setKV('scrapimgs:' + tripId, [...srcs.filter(x => !cur.includes(x)), ...cur]); setImgsVer(v => v + 1); };
   const addPhotoEls = srcs => {
@@ -459,6 +503,7 @@ function ScrapStudioPage({ tripId, day, initial }) {
           </View> : null}
         </ScrollView>
       </View>
+      <ElEditSheet el={editEl} onClose={() => setEditEl(null)} onSave={d => { commit(els.map(e => (e.id === editEl.id ? { ...e, d } : e))); setEditEl(null); }} />
       <ChoiceSheet open={addMenu} title="사진 넣기" options={[['lib', '이 수첩의 사진 보관함에서', 'Images'], ['file', '파일 · 앨범에서', 'FolderOpen']]} onClose={() => setAddMenu(false)} onPick={k => { if (k === 'lib') setLibOpen(true); else fromFiles(); }} />
       <Sheet open={libOpen} onClose={() => setLibOpen(false)} title="사진 보관함">
         <View style={{ paddingHorizontal: 16, paddingBottom: 20 }}>

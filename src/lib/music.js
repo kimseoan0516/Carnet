@@ -6,10 +6,20 @@ const art = u => (u ? u.replace(/\/\d+x\d+bb\./, '/300x300bb.') : '');
 const song = r => ({ t: r.trackName, a: r.artistName, album: r.collectionName || '', art: art(r.artworkUrl100), url: r.trackViewUrl || '', no: r.trackNumber || 0, cid: r.collectionId });
 const album = r => ({ cid: r.collectionId, album: r.collectionName, a: r.artistName, art: art(r.artworkUrl100), year: (r.releaseDate || '').slice(0, 4), n: r.trackCount });
 
-async function get(path, params) {
-  const res = await fetch(`${API}${path}?${new URLSearchParams(params)}`);
-  if (!res.ok) throw new Error('music ' + res.status);
-  return res.json();
+// 10초 안에 안 오면 끊고, 한 번 더 시도해요 (iTunes 가 가끔 첫 요청을 거절해요)
+async function get(path, params, tries = 2) {
+  let last;
+  for (let i = 0; i < tries; i++) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const to = setTimeout(() => ctl && ctl.abort(), 10000);
+    try {
+      const res = await fetch(`${API}${path}?${new URLSearchParams({ lang: 'ko_kr', ...params })}`, ctl ? { signal: ctl.signal } : undefined);
+      if (!res.ok) throw new Error('music ' + res.status);
+      const j = JSON.parse(await res.text());
+      clearTimeout(to); return j;
+    } catch (e) { clearTimeout(to); last = e; await new Promise(r => setTimeout(r, 500)); }
+  }
+  throw last;
 }
 
 // 입력한 글자로 곡 · 앨범을 함께 찾아요
@@ -21,7 +31,9 @@ export async function searchMusic(term) {
     get('/search', { ...base, media: 'music', entity: 'song' }),
     get('/search', { ...base, media: 'music', entity: 'album', limit: '8' }),
   ]);
-  return { songs: (s.results || []).filter(r => r.trackName).map(song), albums: (a.results || []).filter(r => r.collectionName).map(album) };
+  const seen = new Set();
+  const songs = (s.results || []).filter(r => r.trackName).map(song).filter(x => { const k = (x.t + '|' + x.a).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  return { songs, albums: (a.results || []).filter(r => r.collectionName).map(album) };
 }
 
 // 앨범에 담긴 곡 목록

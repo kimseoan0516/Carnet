@@ -13,7 +13,7 @@ import { useKV, getKV, useStoreVersion } from '../lib/store';
 import { tripDays, tripStats, dayStats, stayList, buildTimeline, footstepsVisitedCount } from '../lib/trips';
 import { CROSSINGS } from '../data/culture';
 import { saveViewAsImage } from '../lib/exporter';
-import { DecoView, StudioEl, makeTools, ElToolbar } from './ScrapStudio';
+import { DecoView, StudioEl, makeTools, ElToolbar, ElEditSheet } from './ScrapStudio';
 import { storePhotoFromAsset, pickPhotos } from '../lib/media';
 import { TRIP_SCRAP_MAX, buildTripScrap, tripDayInfos, PAPERS, paperStyleOf, CW, CH, PAD, LAYOUTS, ALL, ScrapItemBody, ScrapItemView, buildScrapItems, loadScrap, layoutFor, randomLayout, clampPos, frac, scrapKey, clip } from './scrapcore';
 import { CITY_INFO, ART } from '../data/art';
@@ -157,10 +157,12 @@ export function TripTab() {
   stays.forEach(x => { if (x.city) (cityDays[x.city] = cityDays[x.city] || new Set()).add(x.day); });
   (trip.cities || []).forEach(c => { if (!cityDays[c]) cityDays[c] = new Set(); });
   const cityList = Object.keys(cityDays).filter(c => CITY_INFO[c]);
-  const markers = cityList.map(c => ({ ll: CITY_INFO[c].ll, kind: 'city', label: c, sub: cityDays[c].size ? `${cityDays[c].size}일` : '' }));
   // 날짜 순으로 도시를 이은 선
   const order = [];
   stays.slice().sort((a, b) => (a.day + a.time < b.day + b.time ? -1 : 1)).forEach(x => { if (x.city && CITY_INFO[x.city] && order[order.length - 1] !== x.city) order.push(x.city); });
+  // 도시마다 말풍선 · 방문 순서 · 머문 날 수
+  const firstIdx = c => { const i = order.indexOf(c); return i < 0 ? 999 : i; };
+  const markers = cityList.slice().sort((a, b) => firstIdx(a) - firstIdx(b)).map((c, i) => ({ ll: CITY_INFO[c].ll, kind: 'city', label: c, sub: cityDays[c].size ? `${cityDays[c].size}일` : '', n: cityList.length > 1 ? i + 1 : 0, z: i * 10 }));
   const line = order.length > 1 ? order.map(c => CITY_INFO[c].ll) : null;
   const fit = cityList.map(c => CITY_INFO[c].ll);
 
@@ -186,7 +188,7 @@ export function TripTab() {
 
       {cityList.length > 0 ? (
         <View style={{ marginTop: 22, marginHorizontal: 16, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
-          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={170} interactive={false} />
+          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={210} interactive={false} />
         </View>
       ) : null}
 
@@ -480,7 +482,8 @@ function ScrapbookPage({ day: day0, initialScope = 'day' }) {
   const title = scope === 'trip' ? '스크랩북 · 여행 한 장' : `스크랩북 · ${idx + 1}일째`;
   const isDeco = !!deco;
   const hasContent = scope === 'trip' || items.some(i => i.type === 'photo') || (deco && deco.els.length > 0);
-  const tools = makeTools({ els, sel, commit: persist, setSel });
+  const [editEl, setEditEl] = useState(null);
+  const tools = makeTools({ els, sel, commit: persist, setSel, onEdit: setEditEl });
   const autoEls = () => autoDayEls;
   const openStudio = () => {
     const init = deco ? { els: deco.els, paper: deco.paper } : scope === 'trip' ? { els: autoTrip.els, paper: 'dot' } : { els: autoEls(), paper: 'dot' };
@@ -530,7 +533,7 @@ function ScrapbookPage({ day: day0, initialScope = 'day' }) {
                   borderTopLeftRadius: i === range[0] ? t.rSm : 0, borderBottomLeftRadius: i === range[0] ? t.rSm : 0, borderTopRightRadius: i === range[1] ? t.rSm : 0, borderBottomRightRadius: i === range[1] ? t.rSm : 0 }}>
                   <T size={11} color={inR ? 'accent' : 'ink3'}>{i + 1}일째</T>
                   <View style={{ width: 34, height: 34, marginTop: 3, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: edge ? t.accent : 'transparent', borderWidth: pick === i ? 2 : 0, borderColor: t.accent }}>
-                    <T size={16} weight={700} color={edge ? 'accentInk' : 'ink'}>{dd.getDate()}</T>
+                    <T size={16} weight={700} color={edge ? 'accentInk' : 'ink'} style={{ width: 34, height: 34, lineHeight: 34, textAlign: 'center', textAlignVertical: 'center', includeFontPadding: false }}>{dd.getDate()}</T>
                   </View>
                   <T size={10.5} color="ink3" style={{ marginTop: 3, paddingHorizontal: 2 }} numberOfLines={1}>{cityName}</T>
                 </Pressable>
@@ -572,7 +575,8 @@ function ScrapbookPage({ day: day0, initialScope = 'day' }) {
           </View>
         </View>
       </View>
-      <T size={12.5} color="ink3" style={{ textAlign: 'center', height: 40, paddingTop: 12 }}>요소를 끌어 바로 옮기고, 눌러서 지우거나 크기를 바꿔요</T>
+      <ElEditSheet el={editEl} onClose={() => setEditEl(null)} onSave={d => { persist(els.map(e => (e.id === editEl.id ? { ...e, d } : e))); setEditEl(null); }} />
+      <T size={12.5} color="ink3" style={{ textAlign: 'center', height: 40, paddingTop: 12 }}>요소를 끌어 바로 옮기고, 눌러서 지우거나 크기와 글씨를 바꿔요</T>
       <View style={{ paddingHorizontal: 16, paddingTop: 10 }}><Btn full icon="Sticker" onPress={openStudio}>스티커로 꾸미기</Btn></View>
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 8, paddingBottom: 50 }}>
         {!isDeco ? <Btn kind="secondary" icon="Shuffle" onPress={shuffle} style={{ flex: 1 }}>다시 섞기</Btn> : null}

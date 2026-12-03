@@ -1,6 +1,7 @@
 // 앱 지도 — react-native-maps (iOS 는 Apple 지도)
 import React, { useEffect, useRef } from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text } from 'react-native';
+import { Image } from '../ui';
 import MapView, { Marker, Polyline, Circle } from 'react-native-maps';
 import Svg, { Path, Circle as SvgCircle } from 'react-native-svg';
 import { useT } from '../theme';
@@ -24,21 +25,31 @@ function Pin({ m, t }) {
       </View> : null}
     </View>
   );
-  if (m.kind === 'city') return <View style={{ backgroundColor: t.surface, paddingVertical: 5, paddingHorizontal: 10, borderWidth: 1, borderColor: t.gilt }}><Text style={{ color: t.ink, fontWeight: '600', fontSize: 12 }}>{m.label} {m.sub || ''}</Text></View>;
+  if (m.kind === 'city') return (
+    <View style={{ alignItems: 'center', paddingHorizontal: 4 }}>
+      {m.sub ? <View style={{ backgroundColor: t.accent, borderRadius: 999, borderWidth: 2, borderColor: t.surface, paddingVertical: 3, paddingHorizontal: 9, marginBottom: -4, zIndex: 1 }}><Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 11.5 }}>{m.sub}</Text></View> : null}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderRadius: 999, borderWidth: 1.5, borderColor: t.gilt, paddingVertical: 6, paddingRight: 12, paddingLeft: m.n ? 7 : 12 }}>
+        {m.n ? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.surface, fontSize: 10.5, fontWeight: '700' }}>{m.n}</Text></View> : null}
+        <Text style={{ color: t.ink, fontWeight: '700', fontSize: 13 }}>{m.label}</Text>
+      </View>
+      <Svg width={14} height={9} viewBox="0 0 14 9" style={{ marginTop: -1 }}><Path d="M0 0 L14 0 L7 9 Z" fill={t.gilt} /></Svg>
+      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: t.accent, borderWidth: 2, borderColor: t.surface, marginTop: 1 }} />
+    </View>
+  );
   return <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: m.dim ? t.surface : t.accent, borderWidth: 2, borderColor: t.gilt, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: m.dim ? t.ink2 : t.accentInk, fontWeight: '700', fontSize: 12 }}>{m.n}</Text></View>;
 }
 
 // 핀 그림이 바뀔 때(사진이 늦게 불러와지거나 선택이 바뀔 때)만 잠깐 다시 그리게 해서 성능과 표시를 모두 챙겨요.
 function PinMarker({ m, t }) {
   const [track, setTrack] = React.useState(true);
-  const stamp = `${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${m.place ? 1 : 0}|${m.badge ? 1 : 0}|${t.accent}`;
+  const stamp = `${m.sub || ''}|${m.label || ''}|${m.active ? 1 : 0}|${m.dim ? 1 : 0}|${m.n || ''}|${m.src || ''}|${m.place ? 1 : 0}|${m.badge ? 1 : 0}|${t.accent}`;
   useEffect(() => {
     setTrack(true);
     const id = setTimeout(() => setTrack(false), 1200);
     return () => clearTimeout(id);
   }, [stamp]);
   return (
-    <Marker coordinate={{ latitude: m.ll[0], longitude: m.ll[1] }} onPress={m.onPress} tracksViewChanges={track} anchor={{ x: 0.5, y: m.kind === 'face' ? 1 : 0.5 }} zIndex={m.z || 0}>
+    <Marker coordinate={{ latitude: m.ll[0], longitude: m.ll[1] }} onPress={m.onPress} tracksViewChanges={track} anchor={{ x: 0.5, y: m.kind === 'face' || m.kind === 'city' ? 1 : 0.5 }} zIndex={m.z || 0}>
       <Pin m={m} t={t} />
     </Marker>
   );
@@ -55,14 +66,14 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
     });
   }, []);
   useEffect(() => {
-    if (fitTo && fitTo.length > 1 && ref.current) setTimeout(() => ref.current && ref.current.fitToCoordinates(fitTo.map(p => ({ latitude: p[0], longitude: p[1] })), { edgePadding: { top: 40, right: 40, bottom: 40, left: 40 }, animated: false }), 200);
+    if (fitTo && fitTo.length > 1 && ref.current) setTimeout(() => ref.current && ref.current.fitToCoordinates(fitTo.map(p => ({ latitude: p[0], longitude: p[1] })), { edgePadding: markers.some(x => x.kind === 'city') ? { top: 90, right: 56, bottom: 30, left: 56 } : { top: 40, right: 40, bottom: 40, left: 40 }, animated: false }), 200);
   }, [JSON.stringify(fitTo)]);
   return (
     <View style={[{ height, width: '100%', overflow: 'hidden' }, style]}>
       <MapView ref={ref} style={{ flex: 1 }} userInterfaceStyle={t.dark ? 'dark' : 'light'} scrollEnabled={interactive} zoomEnabled={interactive} rotateEnabled={false} pitchEnabled={false} toolbarEnabled={false}
         initialRegion={{ latitude: center[0], longitude: center[1], latitudeDelta: delta, longitudeDelta: delta }}>
         {radius ? <Circle center={{ latitude: radius.ll[0], longitude: radius.ll[1] }} radius={radius.r} strokeColor={t.accent} fillColor={t.accent + '14'} strokeWidth={1} /> : null}
-        {line && line.length > 1 ? <Polyline coordinates={line.map(p => ({ latitude: p[0], longitude: p[1] }))} strokeColor={t.accent} strokeWidth={3} lineDashPattern={[1, 6]} lineCap="round" /> : null}
+        {line && line.length > 1 ? <Polyline coordinates={line.map(p => ({ latitude: p[0], longitude: p[1] }))} strokeColor={t.accent} strokeWidth={3.5} lineDashPattern={markers.some(x => x.kind === 'city') ? [7, 9] : [1, 6]} lineCap={markers.some(x => x.kind === 'city') ? 'butt' : 'round'} /> : null}
         {markers.map((m, i) => <PinMarker key={i} m={m} t={t} />)}
       </MapView>
     </View>

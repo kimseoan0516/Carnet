@@ -71,7 +71,8 @@
         {
           "locationWhenInUsePermission": "근처 예술 이야기와 하루 동선을 만들기 위해 위치를 사용해요."
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "carnet",
     "backgroundColor": "#F1E9D8"

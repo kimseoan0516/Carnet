@@ -11,10 +11,11 @@ import { TextSheet, ChoiceSheet, confirmAsk } from './shared';
 import CMap from '../map/CMap';
 import { useKV, getKV, setKV, useStoreVersion } from '../lib/store';
 import { tripDays, defaultDay, buildTimeline, dayStats, stayList, MODE_LABEL } from '../lib/trips';
-import { useGeo } from '../lib/geo';
+import { useGeo, searchPlaces } from '../lib/geo';
 import { pickPhotos, storePhotoFromAsset } from '../lib/media';
-import { LANDMARKS, CITY_INFO } from '../data/art';
-import { toMin, fromMin, weekOf, fmtMD, fmtDot, parseYmd, uid, haversine, hhmm, fmtClock } from '../lib/util';
+import { CITY_INFO, countryOf, nearestCity } from '../data/art';
+import { SPOTS } from '../data/spots';
+import { toMin, fromMin, weekOf, fmtMD, fmtDot, parseYmd, uid, hhmm, fmtClock } from '../lib/util';
 
 const MODE_ICON = { walk: 'Footprints', tram: 'TramFront', train: 'TrainFront', bus: 'Bus', car: 'Car' };
 const TYPE_ICON = { '숙소': 'BedDouble', '카페': 'Coffee', '미술관': 'Frame', '공연': 'Music', '?': 'CircleHelp', '시장': 'ShoppingBasket', '교통': 'TramFront', '식당': 'Utensils', '명소': 'Landmark' };
@@ -102,6 +103,7 @@ export function TodayTab() {
     try { const f = await pickPhotos({ multiple: true }); if (!f.length) return; const srcs = []; for (const x of f) srcs.push(await storePhotoFromAsset(x.uri, x.w)); patch(s.id, { photos: [...(s.photos || []), ...srcs] }); toast(`사진 ${srcs.length}장을 붙였어요`); } catch (e) { toast('사진을 붙이지 못했어요'); }
   };
 
+  const [allPhotos, setAllPhotos] = useState(null);
   let n = 0;
   const markers = withLL.map((s, i) => ({ ll: s.ll, kind: 'num', n: i + 1, active: focus === s.id, z: focus === s.id ? 100 : 0 }));
   const line = track.length > 1 ? track.map(p => [p[0], p[1]]) : withLL.map(s => s.ll);
@@ -149,7 +151,7 @@ export function TodayTab() {
 
       {withLL.length > 0 ? (
         <View style={{ marginTop: 12, marginHorizontal: 16, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
-          <CMap key={day + withLL.length + track.length} center={withLL[0].ll} zoom={14} markers={markers} line={line} fitTo={line.length > 1 ? line : [withLL[0].ll]} height={200} interactive={false} />
+          <CMap key={day + withLL.length + track.length} center={withLL[0].ll} zoom={14} markers={markers} line={line} fitTo={line.length > 1 ? line : [withLL[0].ll]} height={230} />
         </View>
       ) : null}
 
@@ -194,19 +196,34 @@ export function TodayTab() {
                   </View>
                   <T size={13} color="ink2" style={{ marginTop: 1 }}>{it.sub}</T>
                 </>}
-                {it.photos && it.photos.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 10 }}>
-                  {it.photos.slice(0, 6).map((p, k) => <Photo key={p + k} src={p} zoom={it.photos} w={it.photos.length === 1 ? '100%' : (it.photos.length === 2 ? '48.5%' : '31.5%')} h={it.photos.length === 1 ? 130 : 84} />)}
-                  {it.photos.length > 6 ? <T size={12} color="ink3">+{it.photos.length - 6}장 더</T> : null}
-                </View> : null}
+                {it.photos && it.photos.length > 0 ? (() => {
+                  const ps = it.photos, vis = ps.slice(0, Math.min(3, ps.length)), more = ps.length - vis.length;
+                  return (
+                    <View style={{ flexDirection: 'row', gap: 5, marginTop: 10 }}>
+                      {vis.map((p, k) => {
+                        const last = k === vis.length - 1 && more > 0;
+                        return (
+                          <View key={p + k} style={{ flex: 1, minWidth: 0 }}>
+                            <Photo src={p} zoom={last ? undefined : ps} w="100%" h={vis.length === 1 ? 170 : vis.length === 2 ? 130 : 100} />
+                            {last ? <Pressable onPress={() => setAllPhotos(ps)} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: t.rSm, backgroundColor: 'rgba(0,0,0,0.5)', alignItems: 'center', justifyContent: 'center' }}><T size={15} weight={700} color="#fff">+{more} 더보기</T></Pressable> : null}
+                          </View>
+                        );
+                      })}
+                    </View>
+                  );
+                })() : null}
                 {it.memo ? <Pressable onPress={() => setAsk({ kind: 'memo', stay: it })} style={{ marginTop: 10 }}><Hand size={15}>{it.memo}</Hand></Pressable> : null}
                 {it.story ? <View style={{ marginTop: 10, flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, backgroundColor: t.accentSoft, borderRadius: t.rSm }}><Icon name="BookOpen" size={15} color="accent" /><T size={13} style={{ flex: 1 }}>오늘 만난 이야기 · {it.story}</T></View> : null}
               </Card>
             </View>
           );
         })}
-        <Pressable onPress={() => setAddSheet(true)} style={{ marginLeft: 40, marginTop: 12, padding: 14, borderRadius: t.r, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <Icon name="Plus" size={16} color="ink2" /><T size={14} weight={500} color="ink2">여기도 갔었어요</T>
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 }}>
+          <View style={{ width: 28, alignItems: 'center' }}>{n === 0 ? <T size={12} weight={700} color="ink3">0번</T> : null}</View>
+          <Pressable onPress={() => setAddSheet(true)} style={{ flex: 1, padding: 14, borderRadius: t.r, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.line, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="Plus" size={16} color="ink2" /><T size={14} weight={500} color="ink2">여기도 갔었어요</T>
+          </Pressable>
+        </View>
         {hiddenCount > 0 ? (
           <View style={{ marginLeft: 40, marginTop: 14 }}>
             <Pressable onPress={() => setShowHidden(!showHidden)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -289,7 +306,12 @@ export function TodayTab() {
         extra={qEdit ? <T head size={15} color="ink2" style={{ marginTop: 12, lineHeight: 22 }}>{qEdit.q}</T> : null} />
       <QuestionPicker open={pickQ} answered={entries.map(e => e.q)} onClose={() => setPickQ(false)} onPick={x => { setDayqs({ ...dayqs, [day]: x }); setPickQ(false); }} />
       <SongSheet open={songSheet} song={song} onClose={() => setSongSheet(false)} onSave={s => setSongs({ ...songs, [day]: s })} />
-      <AddStaySheet open={addSheet} onClose={() => setAddSheet(false)} day={day} stays={dayStays} cityLL={cityLL} onAdd={s => { setStays(a => [...a, s]); toast('타임라인에 더했어요'); }} />
+      <Sheet open={!!allPhotos} onClose={() => setAllPhotos(null)} title={`사진 ${allPhotos ? allPhotos.length : 0}장`}>
+        <View style={{ paddingHorizontal: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+          {(allPhotos || []).map((p, k) => <View key={p + k} style={{ width: '31.8%' }}><Photo src={p} zoom={allPhotos} w="100%" h={104} /></View>)}
+        </View>
+      </Sheet>
+      <AddStaySheet open={addSheet} onClose={() => setAddSheet(false)} day={day} stays={dayStays} cityLL={cityLL} cities={trip.cities} onAdd={s => { setStays(a => [...a, s]); toast('타임라인에 더했어요'); }} />
       <ChoiceSheet open={!!modeSheet} title="이동 수단" options={[['walk', '걸어서', 'Footprints'], ['tram', '트램', 'TramFront'], ['bus', '버스', 'Bus'], ['train', '기차 · 지하철', 'TrainFront'], ['car', '택시 · 차', 'Car']]}
         onPick={k => patch(modeSheet.id, { modeBefore: k })} onClose={() => setModeSheet(null)} />
     </View>
@@ -336,6 +358,7 @@ function SongSheet({ open, song, onClose, onSave }) {
   const [err, setErr] = useState(false);
   const [pick, setPick] = useState(null);
   const [at, setAt] = useState('');
+  const [tick, setTick] = useState(0);
   React.useEffect(() => { if (open) { setQ(''); setRes(null); setAlbum(null); setErr(false); setPick(song || null); setAt(song ? song.at || '' : ''); } }, [open]);
   React.useEffect(() => {
     if (!open || album) return;
@@ -346,7 +369,7 @@ function SongSheet({ open, song, onClose, onSave }) {
       searchMusic(q).then(r => { if (live) { setRes(r); setErr(false); setBusy(false); } }).catch(() => { if (live) { setErr(true); setBusy(false); } });
     }, 350);
     return () => { live = false; clearTimeout(id); };
-  }, [q, open, album]);
+  }, [q, open, album, tick]);
   const openAlbum = a => { setAlbum({ info: a, tracks: null }); albumTracks(a.cid).then(tr => setAlbum(c => (c && c.info.cid === a.cid ? { ...c, tracks: tr.map(x => ({ ...x, art: x.art || a.art })) } : c))).catch(() => { setErr(true); setAlbum(null); }); };
   const choose = x => { setPick({ t: x.t, a: x.a, album: x.album, art: x.art, url: x.url }); setAlbum(null); };
   const save = () => { if (!pick) return; onSave({ t: pick.t, a: pick.a, album: pick.album || '', art: pick.art || '', url: pick.url || '', at: at.trim() }); onClose(); };
@@ -384,7 +407,8 @@ function SongSheet({ open, song, onClose, onSave }) {
         ) : (
           <View style={{ marginTop: 8 }}>
             {busyNow ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>찾는 중…</T> : null}
-            {err && has ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>검색하지 못했어요. 인터넷 연결을 확인해 주세요.</T> : null}
+            {err && has ? <T size={13} color="ink3" style={{ padding: 12, textAlign: 'center' }}>검색하지 못했어요. 인터넷 연결을 확인해 주세요.  </T> : null}
+            {err && has ? <Btn kind="ghost" onPress={() => setTick(x => x + 1)}>다시 시도</Btn> : null}
             {res && res.albums.length ? <>
               <Label style={{ marginTop: 8, marginBottom: 8 }}>앨범</Label>
               <HScroll pad={0} gap={10}>
@@ -414,41 +438,91 @@ function SongSheet({ open, song, onClose, onSave }) {
   );
 }
 
-function AddStaySheet({ open, onClose, day, stays, cityLL, onAdd }) {
+function TimeStep({ label, value, onChange }) {
+  const t = useT();
+  const step = d => onChange(fromMin(Math.max(0, Math.min(1439, toMin(value) + d))));
+  const btn = { width: 40, height: 40, borderRadius: 20, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' };
+  return (
+    <View style={{ flex: 1, alignItems: 'center' }}>
+      <T size={12} color="ink3">{label}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 }}>
+        <Pressable hitSlop={6} onPress={() => step(-15)} style={btn}><Icon name="Minus" size={16} color="ink2" /></Pressable>
+        <View style={{ minWidth: 64, alignItems: 'center' }}><T size={20} weight={700}>{value}</T></View>
+        <Pressable hitSlop={6} onPress={() => step(15)} style={btn}><Icon name="Plus" size={16} color="ink2" /></Pressable>
+      </View>
+    </View>
+  );
+}
+
+function AddStaySheet({ open, onClose, day, stays, cityLL, cities, onAdd }) {
   const t = useT();
   const geo = useGeo(null, !!open);
   const [nm, setNm] = useState(''), [type, setType] = useState('명소');
-  const [time, setTime] = useState(''), [end, setEnd] = useState('');
+  const [picked, setPicked] = useState(null), [res, setRes] = useState([]), [busy, setBusy] = useState(false), [err, setErr] = useState(false);
+  const [time, setTime] = useState('10:00'), [end, setEnd] = useState('10:45');
+  const lastLL = stays[stays.length - 1] && stays[stays.length - 1].ll;
+  const ref = geo.real ? geo.ll : lastLL || cityLL;
   React.useEffect(() => {
-    if (!open) return; setNm(''); setType('명소');
+    if (!open) return;
+    setNm(''); setType('명소'); setPicked(null); setRes([]); setErr(false);
     const last = stays[stays.length - 1];
     const s = last ? Math.min(1380, toMin(last.end) + 15) : 10 * 60;
     setTime(fromMin(s)); setEnd(fromMin(Math.min(1439, s + 45)));
   }, [open]);
-  const near = useMemo(() => {
-    const ref = geo.real ? geo.ll : (stays[stays.length - 1] && stays[stays.length - 1].ll) || cityLL;
-    return LANDMARKS.map(l => ({ ...l, d: haversine(ref, l.ll) })).sort((a, b) => a.d - b.d).slice(0, 5);
-  }, [open, geo.real]);
-  const valid = s => /^\d{1,2}:\d{2}$/.test(s) && toMin(s) < 1440;
+  // 이름을 치면 실제 장소를 검색해서 목록으로 보여줘요
+  React.useEffect(() => {
+    if (!open || picked || nm.trim().length < 2) { setRes([]); setBusy(false); return; }
+    let dead = false; setBusy(true); setErr(false);
+    const h = setTimeout(() => {
+      searchPlaces(nm, ref).then(r => { if (!dead) { setRes(r); setBusy(false); } }).catch(() => { if (!dead) { setErr(true); setBusy(false); } });
+    }, 600);
+    return () => { dead = true; clearTimeout(h); };
+  }, [nm, picked, open]);
+  // 나라별 대표 관광지: 여행 도시의 나라 → 없으면 현재 위치에서 가까운 도시의 나라
+  const spots = useMemo(() => {
+    let cs = [...new Set((cities || []).map(c => countryOf(c)).filter(Boolean))];
+    if (!cs.length) { const c = nearestCity(ref); if (c) cs = [countryOf(c)]; }
+    const lists = cs.map(c => SPOTS[c] || []);
+    const out = []; for (let i = 0; out.length < 6 && lists.some(l => i < l.length); i++) lists.forEach(l => { if (l[i] && out.length < 6) out.push(l[i]); });
+    return out;
+  }, [open]);
+  const choose = p => { setPicked(p); setNm(p.name); setType(p.type || '명소'); setRes([]); };
+  const valid = toMin(end) >= toMin(time);
   return (
     <Sheet open={open} onClose={onClose} title="여기도 갔었어요">
       <View style={{ paddingHorizontal: 20 }}>
-        <Field value={nm} onChangeText={setNm} placeholder="장소 이름" />
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>{near.map(l => <Chip key={l.n} style={{ height: 30 }} onPress={() => { setNm(l.n); setType(l.t); }}>{l.n}</Chip>)}</View>
+        <Field value={nm} onChangeText={v => { setNm(v); setPicked(null); }} placeholder="장소 이름을 검색해요" autoCorrect={false} />
+        {picked ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8 }}><Icon name="MapPin" size={14} color="accent" /><T size={12.5} color="ink2" style={{ flex: 1 }}>{picked.sub || '지도에 정확한 위치로 표시돼요'}</T></View> : null}
+        {!picked && nm.trim().length >= 2 ? (
+          <View style={{ marginTop: 8, borderRadius: t.rSm, borderWidth: 1, borderColor: t.cardBorder, overflow: 'hidden' }}>
+            {busy ? <T size={13} color="ink3" style={{ padding: 12 }}>찾는 중…</T> : null}
+            {err ? <T size={13} color="ink3" style={{ padding: 12 }}>검색하지 못했어요. 연결을 확인해 주세요.</T> : null}
+            {!busy && !err && res.length === 0 ? <T size={13} color="ink3" style={{ padding: 12 }}>검색 결과가 없어요. 이름만 적고 더해도 돼요 (지도에는 표시되지 않아요).</T> : null}
+            {res.map((p, k) => (
+              <Pressable key={k} onPress={() => choose(p)} style={{ paddingVertical: 10, paddingHorizontal: 12, borderTopWidth: busy || err || k ? 1 : 0, borderTopColor: t.line }}>
+                <T size={14.5} weight={600} numberOfLines={1}>{p.name}</T>
+                <T size={12} color="ink3" numberOfLines={1} style={{ marginTop: 1 }}>{p.sub}</T>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+        {!picked && nm.trim().length < 2 && spots.length ? <>
+          <Label style={{ marginTop: 14, marginBottom: 8 }}>대표 장소</Label>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{spots.map(l => <Chip key={l.n} style={{ height: 30 }} onPress={() => choose({ name: l.n, sub: `${l.city} · 대표 장소`, ll: l.ll, type: l.t, city: l.city })}>{l.n}</Chip>)}</View>
+        </> : null}
         <Label style={{ marginTop: 16, marginBottom: 8 }}>종류</Label>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{TYPES.map(x => <Chip key={x} active={type === x} onPress={() => setType(x)} style={{ height: 30 }}>{x}</Chip>)}</View>
-        <Label style={{ marginTop: 16, marginBottom: 8 }}>시간 (24시간, 예 14:30)</Label>
-        <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-          <Field value={time} onChangeText={setTime} placeholder="시작" style={{ flex: 1 }} maxLength={5} />
+        <Label style={{ marginTop: 16, marginBottom: 4 }}>시간</Label>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: 8 }}>
+          <TimeStep label="시작" value={time} onChange={setTime} />
           <T color="ink3">–</T>
-          <Field value={end} onChangeText={setEnd} placeholder="끝" style={{ flex: 1 }} maxLength={5} />
+          <TimeStep label="끝" value={end} onChange={setEnd} />
         </View>
-        <View style={{ marginTop: 20 }}>
+        <View style={{ marginTop: 16 }}>
           <Btn full onPress={() => {
-            if (!nm.trim() || !valid(time) || !valid(end)) return nav.toast('이름과 시간을 확인해 주세요');
-            const lm = LANDMARKS.find(l => l.n === nm.trim());
-            const ref = geo.real ? geo.ll : (stays[stays.length - 1] && stays[stays.length - 1].ll) || null;
-            onAdd({ id: uid('s'), day, time: fromMin(toMin(time)), end: fromMin(Math.max(toMin(end), toMin(time) + 5)), name: nm.trim(), sub: type, type, ll: lm ? lm.ll : ref, photos: [], city: lm ? lm.city : null });
+            if (!nm.trim()) return nav.toast('장소 이름을 적어 주세요');
+            if (!valid) return nav.toast('끝나는 시간이 시작보다 빠를 수 없어요');
+            onAdd({ id: uid('s'), day, time: fromMin(toMin(time)), end: fromMin(Math.max(toMin(end), toMin(time) + 5)), name: nm.trim(), sub: picked && picked.sub ? picked.sub.split(' · ')[0] : type, type, ll: picked ? picked.ll : null, photos: [], city: picked ? (picked.city || nearestCity(picked.ll)) : null });
             onClose();
           }}>더하기</Btn>
         </View>

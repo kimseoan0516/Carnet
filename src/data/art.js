@@ -49,6 +49,16 @@ export const CITY_GROUPS = (() => {
   Object.entries(CITY_INFO).forEach(([n, c]) => { (g[c.country] = g[c.country] || []).push(n); });
   return Object.entries(g).map(([country, cities]) => ({ country, cities }));
 })();
+// 큰 권역 → 나라 (나라를 한꺼번에 늘어놓지 않고, 권역을 먼저 고른 뒤 그 안의 나라를 고르게 해요)
+export const REGIONS = [
+  { name: '서유럽', countries: ['프랑스', '영국', '네덜란드', '독일', '오스트리아', '스위스'] },
+  { name: '동유럽', countries: ['체코', '헝가리'] },
+  { name: '남유럽', countries: ['이탈리아', '스페인', '포르투갈'] },
+  { name: '동아시아', countries: ['대한민국', '일본', '대만'] },
+  { name: '동남아시아', countries: ['태국', '싱가포르'] },
+  { name: '북미', countries: ['미국'] },
+];
+export const regionOf = country => (REGIONS.find(r => r.countries.includes(country)) || { name: '기타' }).name;
 export const countryOf = city => (CITY_INFO[city] || {}).country || null;
 
 export function nearestCity(ll) {

@@ -27,12 +27,17 @@ function injectCss() {
   .carnet-map .pin-me-dot{position:absolute;inset:0;border-radius:50%;background:#2F7BF6;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
   .carnet-map .pin-me-pulse{position:absolute;inset:-14px;border-radius:50%;background:rgba(47,123,246,.18);animation:cmpulse 2s infinite}
   @keyframes cmpulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.4);opacity:0}}
-  .carnet-map .pin-city{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:var(--surface);color:var(--ink);padding:5px 10px;border-radius:2px;font-size:12px;font-weight:600;border:1px solid var(--gilt);box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  .carnet-map .pin-city b{color:var(--accent);margin-left:3px}
-  .carnet-map .tiles-light{filter:grayscale(.5) sepia(.55) saturate(.8) contrast(1.12) brightness(.97)}
-  .carnet-map .tiles-plain{filter:grayscale(.6) contrast(1.05)}
+  .carnet-map .city-pin{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;white-space:nowrap;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
+  .carnet-map .city-days{background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;line-height:1;padding:4px 9px;border-radius:999px;border:2px solid var(--surface);margin-bottom:-4px;position:relative;z-index:1}
+  .carnet-map .city-bubble{display:flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--gilt)}
+  .carnet-map .city-bubble.solo{padding-left:12px}
+  .carnet-map .city-n{width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:10.5px;display:flex;align-items:center;justify-content:center}
+  .carnet-map .city-tail{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--gilt);margin-top:-1px}
+  .carnet-map .city-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);margin-top:1px}
+  .carnet-map .tiles-light{filter:none}
+  .carnet-map .tiles-plain{filter:none}
   .carnet-map .tiles-plain-dark{filter:grayscale(1) invert(.92) contrast(.85) brightness(.9)}
-  .carnet-map .tiles-dark{filter:grayscale(1) invert(.9) sepia(.45) contrast(.85) brightness(.85)}
+  .carnet-map .tiles-dark{filter:grayscale(1) invert(.9) contrast(.85) brightness(.85)}
   .carnet-map .leaflet-control-attribution{display:none}`;
   document.head.appendChild(s);
 }
@@ -47,9 +52,11 @@ function pinHtml(m) {
     const inner = u ? `<img src="${u}" style="display:block;width:100%;height:100%;object-fit:cover;${m.place ? 'object-position:center' : 'object-position:center 22%;transform:scale(1.2);transform-origin:50% 25%'}"/>` : `<span>${m.mono || ''}</span>`;
     return `<div class="pin-bubble ${m.active ? 'on' : ''}"><svg class="pin-shape" viewBox="-2 -2 52 56"><path d="${BUBBLE_PATH}"/></svg><div class="pin-face">${inner}</div>${m.badge ? CAM_BADGE : ''}</div>`;
   }
-  if (m.kind === 'city') return `<div class="pin-city">${m.label} ${m.sub ? `<b>${m.sub}</b>` : ''}</div>`;
+  if (m.kind === 'city') return `<div class="city-pin">${m.sub ? `<div class="city-days">${m.sub}</div>` : ''}<div class="city-bubble ${m.n ? '' : 'solo'}">${m.n ? `<span class="city-n">${m.n}</span>` : ''}${m.label}</div><div class="city-tail"></div><div class="city-dot"></div></div>`;
   return `<div class="pin-num ${m.active ? 'on' : ''} ${m.dim ? 'dim' : ''}">${m.n}</div>`;
 }
+// 도시 말풍선은 좌표 위로 길게 솟으므로 위쪽 여백을 더 둬요
+const fitOpts = ms => (ms && ms.some(m => m.kind === 'city') ? { paddingTopLeft: [56, 78], paddingBottomRight: [56, 26] } : { padding: [36, 36] });
 const sizeOf = m => (m.kind === 'num' ? [26, 26] : [0, 0]);
 const anchorOf = m => (m.kind === 'num' ? [13, 13] : [0, 0]);
 
@@ -58,7 +65,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
   const el = useRef(null), map = useRef(null), layer = useRef(null), tile = useRef(null);
   useEffect(() => {
     injectCss();
-    const m = L.map(el.current, { zoomControl: false, attributionControl: false, dragging: interactive, scrollWheelZoom: false, doubleClickZoom: interactive, touchZoom: interactive, boxZoom: false, keyboard: false, tap: false }).setView(center, zoom);
+    const m = L.map(el.current, { zoomControl: false, attributionControl: false, dragging: interactive, scrollWheelZoom: interactive, doubleClickZoom: interactive, touchZoom: interactive, boxZoom: false, keyboard: false, tap: false }).setView(center, zoom);
     map.current = m; layer.current = L.layerGroup().addTo(m);
     // 컨테이너 크기가 정해진 뒤(또는 바뀔 때) 지도를 다시 맞춘다
     let alive = true;
@@ -67,7 +74,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
       try {
         m.invalidateSize();
         const f = fitRef.current;
-        if (f && f.length > 1) m.fitBounds(f, { padding: [36, 36], animate: false });
+        if (f && f.length > 1) m.fitBounds(f, { ...fitOpts(markRef.current), animate: false });
       } catch (e) {}
     };
     let ro = null;
@@ -77,6 +84,7 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
     return () => { alive = false; clearTimeout(t1); clearTimeout(t2); if (ro) ro.disconnect(); m.remove(); };
   }, []);
   const fitRef = useRef(fitTo); fitRef.current = fitTo;
+  const markRef = useRef(markers); markRef.current = markers;
   useEffect(() => {
     const m = map.current; if (!m) return;
     if (tile.current) m.removeLayer(tile.current);
@@ -88,17 +96,21 @@ export default function CMap({ center, zoom = 15, markers = [], line, height = 2
     const accent = t.accent;
     if (radius) L.circle(radius.ll, { radius: radius.r, color: accent, weight: 1, dashArray: '4 5', fillColor: accent, fillOpacity: 0.05 }).addTo(g);
     if (line && line.length > 1) {
-      L.polyline(line, { color: accent, weight: 6, opacity: 0.18, lineCap: 'round' }).addTo(g);
-      L.polyline(line, { color: accent, weight: 2.5, opacity: 0.9, dashArray: '1 6', lineCap: 'round' }).addTo(g);
+      const cityRoute = markers.some(x => x.kind === 'city');
+      if (cityRoute) L.polyline(line, { color: accent, weight: 3.5, opacity: 0.9, dashArray: '7 9', lineCap: 'butt' }).addTo(g);
+      else {
+        L.polyline(line, { color: accent, weight: 6, opacity: 0.18, lineCap: 'round' }).addTo(g);
+        L.polyline(line, { color: accent, weight: 2.5, opacity: 0.9, dashArray: '1 6', lineCap: 'round' }).addTo(g);
+      }
     }
     markers.forEach(mk => {
       const icon = L.divIcon({ className: 'cm-pin', html: pinHtml(mk), iconSize: sizeOf(mk), iconAnchor: anchorOf(mk) });
       const mm = L.marker(mk.ll, { icon, interactive: !!mk.onPress, zIndexOffset: mk.z || 0 }).addTo(g);
       if (mk.onPress) mm.on('click', mk.onPress);
     });
-    if (fitTo && fitTo.length > 1) map.current.fitBounds(fitTo, { padding: [36, 36] });
+    if (fitTo && fitTo.length > 1) map.current.fitBounds(fitTo, { ...fitOpts(markers), animate: false });
     else if (fitTo && fitTo.length === 1) map.current.setView(fitTo[0], zoom);
-  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.src, m.place, m.badge])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
+  }, [JSON.stringify(markers.map(m => [m.ll, m.kind, m.n, m.active, m.dim, m.label, m.sub, m.src, m.place, m.badge])), JSON.stringify(line), JSON.stringify(fitTo), t.accent, t.dark]);
 
   const vars = { '--accent': t.accent, '--accent-ink': t.accentInk, '--surface': t.surface, '--ink': t.ink, '--ink2': t.ink2, '--sunk': t.sunk, '--gilt': t.gilt };
   return (

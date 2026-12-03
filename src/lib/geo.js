@@ -111,6 +111,28 @@ export function guessType(cls, typ) { const s = `${cls || ''} ${typ || ''}`; for
 
 let lastReq = 0;
 const geoCache = new Map();
+
+// 장소 검색: 이름으로 찾은 실제 장소 목록(정확한 좌표 포함)을 돌려줘요. near=[lat,lng] 가 있으면 그 근처를 먼저 보여줘요.
+const searchCache = new Map();
+export async function searchPlaces(q, near) {
+  q = (q || '').trim(); if (q.length < 2) return [];
+  const key = q + '|' + (near ? near.map(x => x.toFixed(1)).join(',') : '');
+  if (searchCache.has(key)) return searchCache.get(key);
+  const wait = Math.max(0, lastReq + 1100 - Date.now()); lastReq = Date.now() + wait;
+  if (wait) await new Promise(r => setTimeout(r, wait));
+  const view = near ? `&viewbox=${near[1] - 1.5},${near[0] + 1.5},${near[1] + 1.5},${near[0] - 1.5}` : '';
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&accept-language=ko${view}&q=${encodeURIComponent(q)}`);
+  if (!r.ok) throw new Error('search');
+  const arr = await r.json();
+  const out = arr.map(j => {
+    const a = j.address || {};
+    const name = j.name || (j.display_name || '').split(',')[0];
+    const city = a.city || a.town || a.village || a.municipality || a.county || '';
+    const sub = [a.road, a.house_number].filter(Boolean).join(' ') || a.suburb || a.city_district || city;
+    return { name, sub: [sub, a.country].filter(Boolean).join(' · '), ll: [parseFloat(j.lat), parseFloat(j.lon)], type: guessType(j.category, j.type), city };
+  }).filter(p => p.name && isFinite(p.ll[0]) && isFinite(p.ll[1]));
+  searchCache.set(key, out); return out;
+}
 export async function reverseGeocode(ll) {
   const key = ll.map(x => x.toFixed(4)).join(',');
   if (geoCache.has(key)) return geoCache.get(key);

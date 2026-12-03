@@ -1,10 +1,10 @@
 // 발견과 수집 — 프롤로그 · 발자취 · 교차점 · 사전 · 질문 · 작은 용기 · 미래 보관함 · 유물함 · 처음 · 사운드 포스트카드
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Pressable, Image, Platform, Linking } from 'react-native';
+import { View, Pressable, Platform, Linking } from 'react-native';
 import * as Speech from 'expo-speech';
 import { useAudioRecorder, RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, createAudioPlayer } from 'expo-audio';
 import { useT } from '../theme';
-import { T, H, Hand, Label, Icon, Card, Btn, Chip, CityPicker, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Empty, PageHead, Avatar, Scrim, Fill, Grid, useApp } from '../ui';
+import { T, H, Hand, Label, Icon, Card, Btn, Chip, CityPicker, Photo, Image, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Empty, PageHead, Avatar, Scrim, Fill, Grid, useApp } from '../ui';
 import { register, nav } from '../nav';
 import { TextSheet, confirmAsk, Slider, filterStyle } from './shared';
 import CMap from '../map/CMap';
@@ -306,7 +306,8 @@ function DictPage() {
             <View style={{ flexDirection: 'row', gap: 14, marginTop: 10 }}>
               {!d.used
                 ? <Pressable onPress={() => setDict(dict.map(x => x.id === d.id ? { ...x, used: `${fmtMDdot(today)} · ${trip.cities[0] || ''}`, at: today, saved: true } : x))}><T size={12.5} color="accent" weight={600}>써봤어요</T></Pressable>
-                : <Pressable onPress={() => { if (d.saved === false) setDict(dict.filter(x => x.id !== d.id)); else setDict(dict.map(x => x.id === d.id ? { ...x, used: undefined, at: undefined, saved: true } : x)); toast('‘써봤어요’를 취소했어요'); }}><T size={12.5} color="ink2" weight={600}>써봤어요 취소</T></Pressable>}
+                : d.saved === false ? null   // 직접 말해 본 것으로만 담긴 말은 ‘취소’가 곧 ‘지우기’라 지우기 하나만 둬요
+                : <Pressable onPress={() => { setDict(dict.map(x => x.id === d.id ? { ...x, used: undefined, at: undefined, saved: true } : x)); toast('‘써봤어요’를 취소했어요'); }}><T size={12.5} color="ink2" weight={600}>써봤어요 취소</T></Pressable>}
               <Pressable onPress={() => confirmAsk('지울까요?', d.o, '지우기', () => setDict(dict.filter(x => x.id !== d.id)))}><T size={12.5} color="ink3">지우기</T></Pressable>
             </View>
           </Card>

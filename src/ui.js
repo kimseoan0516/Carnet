@@ -1,13 +1,22 @@
 // Carnet — UI 기본 컴포넌트 (프로토타입 ui.jsx 의 React Native 판)
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { View, Text, Image, Pressable, ScrollView, TextInput, Animated, Easing, Platform, StyleSheet, Keyboard, useWindowDimensions } from 'react-native';
+import { View, Text, Pressable, ScrollView, TextInput, Animated, Easing, Platform, StyleSheet, Keyboard, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Image as ExImage } from 'expo-image';
 import * as Lucide from 'lucide-react-native';
 import { useT, COVERS, FONTS, alpha, paperStyle } from './theme';
 import { useSrc } from './lib/src';
 import { nav } from './nav';
-import { CITY_GROUPS, countryOf } from './data/art';
+import { CITY_GROUPS, REGIONS, regionOf, countryOf } from './data/art';
+
+
+// 앱 전체 사진은 이 컴포넌트로 그려요 — 한 번 불러온 사진은 메모리 · 기기에 저장해 두었다가 다시 쓰므로, 화면을 눌러도 다시 불러오지 않아요.
+// pos: '50% 26%' 처럼 사진의 어느 부분을 보여 줄지
+const posOf = pos => { if (!pos) return undefined; const [x, y] = String(pos).split(/\s+/); return { left: x || '50%', top: y || '50%' }; };
+export function Image({ source, resizeMode = 'cover', pos, style, onError, ...p }) {
+  return <ExImage {...p} source={source} contentFit={resizeMode} contentPosition={posOf(pos)} cachePolicy="memory-disk" transition={0} onError={onError} style={style} />;
+}
 
 export const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -141,16 +150,12 @@ export function Photo({ src, h, w = '100%', r, style, children, fit = 'cover', m
   const source = useSrc(src);
   const [badSrc, setBad] = useState(null);
   const bad = !!src && badSrc === src;
-  // 칸의 실제 크기를 재서 사진을 정확히 채워요 (% 크기로만 두면 사진이 한쪽으로 쏠리거나 일부만 보일 때가 있어요)
-  const [box, setBox] = useState(null);
-  const onBox = e => { const { width, height } = e.nativeEvent.layout; setBox(b => (b && Math.abs(b.w - width) < 0.5 && Math.abs(b.h - height) < 0.5 ? b : { w: width, h: height })); };
   const radius = r == null ? t.rSm : r;
   const small = (typeof h === 'number' && h < 96) || (typeof w === 'number' && w < 96);
   const body = (
-    <View onLayout={onBox} style={[{ width: w, height: h, borderRadius: radius, overflow: 'hidden', backgroundColor: t.sunk }, style]}>
-      {source && !bad ? <Image source={source} resizeMode={fit} onError={() => setBad(src)} style={[{ position: 'absolute', top: 0, left: 0, width: box && box.w > 0 ? box.w : '100%', height: box && box.h > 0 ? box.h : '100%' }, t.classic && Platform.OS === 'web' ? { filter: 'sepia(0.18) saturate(0.88) contrast(1.03)' } : null, pos && Platform.OS === 'web' ? { objectPosition: pos } : null]} /> : null}
+    <View style={[{ width: w, height: h, borderRadius: radius, overflow: 'hidden', backgroundColor: t.sunk }, style]}>
+      {source && !bad ? <Image source={source} resizeMode={fit} pos={pos} onError={() => setBad(src)} style={StyleSheet.absoluteFill} /> : null}
       {src && bad && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}><Icon name="ImageOff" size={22} color="ink3" /></View> : null}
-      {source && !bad && t.classic && !small ? <View pointerEvents="none" style={{ position: 'absolute', top: 7, left: 7, right: 7, bottom: 7, borderWidth: 1, borderColor: 'rgba(243,223,174,0.75)' }} /> : null}
       {!source && mono ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: small ? 18 : 44, color: t.ink3, opacity: 0.55, letterSpacing: 4, fontFamily: FONTS.latinUp[600] }}>{mono}</Text>
         {label && !small ? <Text style={{ fontSize: 12, color: t.ink3, marginTop: 6 }}>{label}</Text> : null}
@@ -493,32 +498,44 @@ export function IconBtn({ icon, onPress, size = 40, color, badge }) {
   </Pressable>;
 }
 
-// ── 나라 → 도시 고르기 ─────────────────────────────────
-// 먼저 나라를 고르면 그 나라의 도시만 아래에 나타나요. multi 면 여러 도시를 담을 수 있어요.
+// ── 권역 → 나라 → 도시 고르기 ─────────────────────────────
+// 먼저 서유럽 · 동유럽 같은 큰 권역을 고르면 그 안의 나라가, 나라를 고르면 도시가 차례로 나타나요. multi 면 여러 도시를 담을 수 있어요.
 export function CityPicker({ value = [], onChange, multi = true, only }) {
-  const t = useT();
   const groups = CITY_GROUPS
     .map(g => ({ country: g.country, cities: only ? g.cities.filter(c => only.includes(c)) : g.cities }))
     .filter(g => g.cities.length);
+  const regions = [...REGIONS.map(r => ({ name: r.name, countries: groups.filter(g => r.countries.includes(g.country)) })), { name: '기타', countries: groups.filter(g => !REGIONS.some(r => r.countries.includes(g.country))) }].filter(r => r.countries.length);
   const firstSel = value[0] ? countryOf(value[0]) : null;
-  const [country, setCountry] = useState(firstSel || (groups[0] && groups[0].country));
-  const cur = groups.find(g => g.country === country) || groups[0];
+  const [region, setRegion] = useState(firstSel ? regionOf(firstSel) : (regions[0] && regions[0].name));
+  const curR = regions.find(r => r.name === region) || regions[0];
+  const [country, setCountry] = useState(firstSel || (curR && curR.countries[0].country));
+  const cur = (curR && curR.countries.find(g => g.country === country)) || (curR && curR.countries[0]);
   const countIn = g => g.cities.filter(c => value.includes(c)).length;
   const toggle = c => {
     if (!multi) return onChange([c]);
     onChange(value.includes(c) ? value.filter(x => x !== c) : [...value, c]);
   };
+  const pickRegion = r => { setRegion(r.name); setCountry(r.countries[0].country); };
   return (
     <View>
-      <T size={12.5} color="ink3" style={{ marginBottom: 8 }}>1. 나라를 고르세요</T>
+      <T size={12.5} color="ink3" style={{ marginBottom: 8 }}>1. 어디로 가나요?</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {groups.map(g => {
-          const n = countIn(g);
-          return <Chip key={g.country} active={g.country === (cur && cur.country)} onPress={() => setCountry(g.country)}>{g.country}{n ? ` · ${n}` : ''}</Chip>;
+        {regions.map(r => {
+          const n = r.countries.reduce((m, g) => m + countIn(g), 0);
+          return <Chip key={r.name} active={r.name === (curR && curR.name)} onPress={() => pickRegion(r)}>{r.name}{n ? ` · ${n}` : ''}</Chip>;
         })}
       </View>
+      {curR ? <>
+        <T size={12.5} color="ink3" style={{ marginTop: 16, marginBottom: 8 }}>2. {curR.name}의 나라</T>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {curR.countries.map(g => {
+            const n = countIn(g);
+            return <Chip key={g.country} active={g.country === (cur && cur.country)} onPress={() => setCountry(g.country)}>{g.country}{n ? ` · ${n}` : ''}</Chip>;
+          })}
+        </View>
+      </> : null}
       {cur ? <>
-        <T size={12.5} color="ink3" style={{ marginTop: 16, marginBottom: 8 }}>2. {cur.country}의 도시를 고르세요</T>
+        <T size={12.5} color="ink3" style={{ marginTop: 16, marginBottom: 8 }}>3. {cur.country}의 도시를 고르세요</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {cur.cities.map(c => <Chip key={c} icon={value.includes(c) ? 'Check' : undefined} active={value.includes(c)} onPress={() => toggle(c)}>{c}</Chip>)}
         </View>

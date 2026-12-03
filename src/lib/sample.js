@@ -14,6 +14,18 @@ function photosOf(stays) {
   return out;
 }
 
+// 공연을 본 빈 국립오페라(슈타츠오퍼) 건물 사진
+const SHOW_IMG = 'img/staatsoper.jpg';
+
+// 이미 저장돼 있는 샘플 수첩에도 돈 조반니 사진을 붙여 줘요 (샘플은 처음 한 번만 저장되기 때문)
+function patchSample() {
+  const a = getKV('appr:sample-wien', null);
+  if (!a || !Array.isArray(a.shows)) return;
+  let changed = false;
+  const shows = a.shows.map(s => { if (s.id === 'sh1' && !s.img) { changed = true; return { ...s, img: SHOW_IMG }; } return s; });
+  if (changed) setKV('appr:sample-wien', { ...a, shows });
+}
+
 export function loadSample() {
   if (getKV('trips', []).some(t => t.sample)) return getKV('trips', []).find(t => t.sample && t.id === 'sample-wien');
   const wien = [
@@ -78,7 +90,7 @@ export function loadSample() {
   setKV('appr:' + w, {
     works: [{ id: 'w1', t: '키스', a: '구스타프 클림트 · 1908', at: '벨베데레 상궁', img: 'img/kiss.jpg', min: 22, note: '금박이 생각보다 거칠었다.', day: '2026-11-21' },
       { id: 'w2', t: '베토벤 프리즈', a: '구스타프 클림트 · 1902', at: '제체시온', img: 'img/secession-detail.jpg', min: 15, day: '2026-11-21' }],
-    shows: [{ id: 'sh1', t: '돈 조반니', kind: '오페라', by: '모차르트', at: '빈 국립오페라', when: '11.21 19:00', rows: [['자리', '입석 · 파르테르'], ['공연 시간', '약 3시간'], ['가장 좋았던 장면', '2막 묘지 장면']], note: '세 시간 서 있었는데 다리가 아픈 줄 몰랐다.', day: '2026-11-21' }],
+    shows: [{ id: 'sh1', t: '돈 조반니', kind: '오페라', by: '모차르트', at: '빈 국립오페라', img: SHOW_IMG, when: '11.21 19:00', rows: [['자리', '입석 · 파르테르'], ['공연 시간', '약 3시간'], ['가장 좋았던 장면', '2막 묘지 장면']], note: '세 시간 서 있었는데 다리가 아픈 줄 몰랐다.', day: '2026-11-21' }],
   });
   setKV('daynote:' + w, {
     '2026-11-18': '강가 벤치에서 빵을 반쯤 먹고, 나머지는 비둘기 몫.', '2026-11-19': '창밖으로 첫눈. 기차가 조용해졌다.',
@@ -101,6 +113,7 @@ export function loadSample() {
 
 // 처음 실행하면 샘플 여행을 한 번만 넣어 둡니다. (지워도 다시 생기지 않아요)
 export function seedSampleOnce() {
+  patchSample();
   if (getKV('seeded', false)) return;
   setKV('seeded', true);
   if (getKV('trips', []).length === 0) loadSample();
