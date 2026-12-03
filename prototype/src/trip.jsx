@@ -12,26 +12,7 @@ function TripTab() {
     <div>
       <TopBar art="trip" title={trip.title} sub={trip.dates} right={<RoundBtn icon="SlidersHorizontal" onClick={openAppearance} />} />
 
-      {/* Hero */}
-      <div style={{ padding: '20px 20px 0', display: 'flex', gap: 18, alignItems: 'flex-end' }}>
-        <BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo} w={118} h={158} />
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', rowGap: 14, paddingBottom: 4 }}>
-          {[['4', '일'], ['2', '도시'], ['23', '머문 곳'], ['148', '사진'], ['51.7', 'km 걸음'], ['9', '이야기']].map(([v, l]) => (
-            <div key={l}>
-              <div style={{ fontFamily: 'var(--head)', fontWeight: 'var(--headW)', fontSize: 22, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{v}</div>
-              <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 4 }}>{l}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Map */}
-      <div style={{ margin: '22px 16px 0', borderRadius: 'var(--r)', overflow: 'hidden', border: 'var(--card-border)', position: 'relative' }}>
-        <CMap center={[48.05, 14.7]} zoom={7} markers={markers} line={[CITY_LL['잘츠부르크'], [47.95, 14.2], [48.1, 15.6], CITY_LL['빈']]} fitTo={[CITY_LL['잘츠부르크'], CITY_LL['빈']]} height={170} dark={dark} interactive={false} />
-        <div style={{ position: 'absolute', left: 12, bottom: 12, zIndex: 500, display: 'flex', gap: 6 }}>
-          <span style={{ background: 'var(--surface)', borderRadius: 'var(--btn-r)', padding: '5px 10px', fontSize: 12, fontWeight: 600, display: 'flex', alignItems: 'center', gap: 5, boxShadow: '0 2px 8px rgba(0,0,0,0.1)' }}><Icon name="TrainFront" size={13} />레일젯 2시간 22분</span>
-        </div>
-      </div>
+      <TripHero />
 
       {/* Days */}
       <SectionHead title="날짜별 페이지" />
@@ -71,9 +52,9 @@ function TripTab() {
           <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center' }}>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 15.5, fontWeight: 600 }}>스크랩북</div>
-              <div style={{ fontSize: 13, color: 'var(--ink3)', marginTop: 2 }}>4쪽 · 자동으로 만들어 두었어요</div>
+              <div style={{ fontSize: 13, color: 'var(--ink3)', marginTop: 2 }}>하루 4쪽 · 자동으로 만들어 두었어요</div>
             </div>
-            <Btn small kind="secondary">펼치기</Btn>
+            <Btn small kind="secondary" onClick={e => { e.stopPropagation(); push(<ScrapbookPage initialScope="trip" />); }}>여행 한 장</Btn>
           </div>
         </Card>
       </div>
@@ -101,13 +82,21 @@ function TripTab() {
 
       <SectionHead title="내보내기" />
       <div style={{ padding: '0 16px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-        {[['Printer', '여행 한 권', '인쇄 · PDF', () => <BookPrintPage />], ['GalleryVerticalEnd', '나만의 전시회', '이미지 · HTML', () => <ExhibitionPage />], ['Archive', '백업', '파일로 보관', () => <BackupPage />], ['Sheet', '데이터', 'JSON · CSV', () => <BackupPage />]].map(([ic, t, s, pg]) => (
+        {[['Printer', '여행 한 권', '인쇄 · PDF', () => <BookPrintPage />], ['GalleryVerticalEnd', '나만의 전시회', '이미지 · HTML', () => <ExhibitionPage />]].map(([ic, t, s, pg]) => (
           <Card key={t} pad={14} onClick={() => push(pg())}>
             <Icon name={ic} size={20} color="var(--accent)" />
             <div style={{ fontSize: 15, fontWeight: 600, marginTop: 10 }}>{t}</div>
             <div style={{ fontSize: 12.5, color: 'var(--ink3)', marginTop: 2 }}>{s}</div>
           </Card>
         ))}
+        <Card pad={14} onClick={() => push(<DataBackupPage />)} style={{ gridColumn: '1 / -1', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Icon name="Archive" size={20} color="var(--accent)" />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 15, fontWeight: 600 }}>백업 · 데이터</div>
+            <div style={{ fontSize: 12.5, color: 'var(--ink3)', marginTop: 2 }}>파일 1장으로 옮기기 · JSON · CSV · 412MB</div>
+          </div>
+          <Icon name="ChevronRight" size={17} color="var(--ink3)" />
+        </Card>
       </div>
       <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink3)', padding: '26px 30px 0', display: 'flex', justifyContent: 'center', gap: 6, alignItems: 'center' }}>
         <Icon name="Lock" size={13} />모든 기록은 이 기기에만 저장돼요
@@ -201,10 +190,10 @@ function ScrapItem({ it, edit, locked }) {
   const tape = <div style={{ position: 'absolute', top: -10, left: '50%', width: 60, height: 20, marginLeft: -30, background: 'color-mix(in srgb, var(--accent) 30%, rgba(255,250,235,0.75))', transform: 'rotate(-3deg)', opacity: 0.85 }} />;
   if (it.type === 'photo') return <div style={{ background: '#fff', padding: 7, paddingBottom: 18, boxShadow: '0 2px 6px rgba(0,0,0,0.15)', position: 'relative' }}>{tape}<img src={it.src} draggable={false} style={{ width: it.w, height: it.h, objectFit: 'cover', objectPosition: it.pos || 'center', display: 'block' }} /></div>;
   if (it.type === 'ticket') return <div style={{ width: it.w, height: it.h, background: '#F4E7C8', color: '#5a3a1a', display: 'flex', boxShadow: '0 2px 5px rgba(0,0,0,0.15)', fontFamily: '"Noto Serif KR", serif' }}>
-    <div style={{ flex: 1, padding: '8px 10px', borderRight: '1.5px dashed rgba(90,58,26,0.4)' }}><div style={{ fontSize: 8, letterSpacing: '0.15em' }}>WIENER STAATSOPER</div><div style={{ fontSize: 14, fontWeight: 600, marginTop: 3 }}>Don Giovanni</div><div style={{ fontSize: 8, marginTop: 2 }}>21.11.2026 · 19:00</div></div>
+    <div style={{ flex: 1, padding: '8px 10px', borderRight: '1.5px dashed rgba(90,58,26,0.4)', whiteSpace: 'nowrap', overflow: 'hidden' }}><div style={{ fontSize: 8, letterSpacing: '0.15em' }}>WIENER STAATSOPER</div><div style={{ fontSize: 14, fontWeight: 600, marginTop: 3 }}>Don Giovanni</div><div style={{ fontSize: 8, marginTop: 2 }}>21.11.2026 · 19:00</div></div>
     <div style={{ width: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 9, writingMode: 'vertical-rl' }}>Stehplatz</div></div>;
   if (it.type === 'note') return <div style={{ width: it.w, background: '#FFFBEA', padding: '10px 12px', boxShadow: '0 2px 5px rgba(0,0,0,0.12)', fontFamily: '"Nanum Pen Script", cursive', fontSize: 21, lineHeight: 1.1, color: '#2b2620', whiteSpace: 'pre-line' }}>{it.text}</div>;
-  if (it.type === 'stamp') return <div style={{ width: it.w, height: it.h, borderRadius: '50%', border: '2px solid var(--accent)', color: 'var(--accent)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontSize: 9, fontWeight: 700, letterSpacing: '0.1em', opacity: 0.85 }}><div>WIEN</div><div style={{ fontSize: 15, letterSpacing: 0 }}>21·XI</div><div>2026</div></div>;
+  if (it.type === 'stamp') return <StickerView d={{ kind: 'postmark', a: 'WIEN', b: '21.XI', c2: '2026' }} />;
   if (it.type === 'date') return <div style={{ fontFamily: '"Nanum Pen Script", cursive', fontSize: 26, color: '#2b2620' }}>11월 21일, 빈</div>;
   return null;
 }
@@ -243,32 +232,108 @@ function MiniScrap() {
   return <div style={{ position: 'absolute', left: '50%', top: 10, marginLeft: -102, pointerEvents: 'none' }}><ScrapCanvas pos={pos} setPos={() => {}} locked={[]} setLocked={() => {}} scale={0.6} /></div>;
 }
 
-function ScrapbookPage() {
-  const { toast } = useApp();
+function DecoView({ deco }) {
+  const P = PAPERS.find(p => p.id === deco.paper) || PAPERS[0];
+  return (
+    <div style={{ position: 'relative', width: 340, height: 540, backgroundColor: P.bg, backgroundImage: P.img, backgroundSize: P.size, borderRadius: 4, boxShadow: '0 10px 30px -10px rgba(0,0,0,0.3)', overflow: 'hidden' }}>
+      {[...deco.els].sort((a, b) => a.z - b.z).map(el => (
+        <div key={el.id} style={{ position: 'absolute', left: el.x, top: el.y, transform: `rotate(${el.r}deg) scale(${el.s})` }}><StickerView d={el.d} /></div>
+      ))}
+    </div>
+  );
+}
+
+function ScrapbookPage({ initialScope = 'day' }) {
+  const { toast, trip } = useApp();
+  const [scope, setScope] = useState(initialScope);
   const [layout, setLayout] = useState('콜라주');
   const [pos, setPos] = useState(SCRAP_LAYOUTS['콜라주']);
   const [edit, setEdit] = useState(false);
   const [locked, setLocked] = useState([]);
   const [seed, setSeed] = useState(3);
+  const [deco, setDeco] = useState(null);
+  // 여행 한 장
+  const [range, setRange] = useState([0, Math.min(DAYS.length, TRIP_SCRAP_MAX) - 1]);
+  const [pick, setPick] = useState(null); // 시작일을 고르는 중
+  const [tSeed, setTSeed] = useState(1);
+  const [tripDeco, setTripDeco] = useState(null);
+  const sel = DAYS.slice(range[0], range[1] + 1);
+  const auto = useMemo(() => buildTripScrap(sel, trip, tSeed), [range[0], range[1], tSeed, trip.title]);
+  const tripPage = tripDeco || auto;
+
+  const tapDay = i => {
+    if (pick === null) { setPick(i); setRange([i, i]); return; }
+    let a2 = Math.min(pick, i), b2 = Math.max(pick, i);
+    if (b2 - a2 + 1 > TRIP_SCRAP_MAX) { b2 = a2 + TRIP_SCRAP_MAX - 1; toast(`한 장에는 최대 ${TRIP_SCRAP_MAX}일까지 담을 수 있어요`); }
+    setRange([a2, b2]); setPick(null); setTripDeco(null);
+  };
+
+  const openStudio = () => {
+    if (scope === 'trip') { window.__push(<ScrapStudioPage initial={tripPage.els} onSave={setTripDeco} />); return; }
+    const init = deco ? deco.els : SCRAP_ITEMS.map((it, i) => ({ id: it.id, d: { kind: 'base', it }, x: pos[it.id][0], y: pos[it.id][1], r: pos[it.id][2], s: 1, z: i, lock: locked.includes(it.id) }));
+    window.__push(<ScrapStudioPage initial={init} onSave={setDeco} />);
+  };
   const applyLayout = l => { setLayout(l); setPos(ps => { const n = { ...SCRAP_LAYOUTS[l] }; locked.forEach(id => n[id] = ps[id]); return n; }); };
   const shuffle = () => {
+    if (scope === 'trip') { setTripDeco(null); setTSeed(x => x + 1); return; }
     const r = rnd(seed); setSeed(seed + 7);
     setPos(ps => { const n = {}; SCRAP_ITEMS.forEach(it => { n[it.id] = locked.includes(it.id) ? ps[it.id] : [10 + r() * 180, 20 + r() * 420, (r() - 0.5) * 16]; }); return n; });
   };
+  const isDeco = scope === 'trip' ? !!tripDeco : !!deco;
+
   return (
-    <Page title="스크랩북 · 4일째" onBack={() => window.__pop()} right={<button onClick={() => toast('PNG로 저장했어요')} style={btnReset({ color: 'var(--accent)', fontSize: 15, fontWeight: 600, padding: '0 6px' })}>저장</button>}>
-      <div style={{ padding: '4px 16px 0' }}><Seg options={Object.keys(SCRAP_LAYOUTS)} value={layout} onChange={applyLayout} /></div>
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '18px 0 10px' }}>
-        <div style={{ width: 340 * 1.0, height: 540 }}><ScrapCanvas pos={pos} setPos={setPos} edit={edit} locked={locked} setLocked={setLocked} /></div>
+    <Page title={scope === 'trip' ? '스크랩북 · 여행 한 장' : '스크랩북 · 4일째'} onBack={() => window.__pop()} right={<button onClick={() => toast('PNG로 저장했어요')} style={btnReset({ color: 'var(--accent)', fontSize: 15, fontWeight: 600, padding: '0 6px' })}>저장</button>}>
+      <div style={{ padding: '4px 16px 0' }}>
+        <Seg options={[{ v: 'day', l: '하루 한 장' }, { v: 'trip', l: '여행 한 장' }]} value={scope} onChange={v => { setScope(v); setEdit(false); }} />
+      </div>
+
+      {scope === 'trip' && (
+        <div style={{ padding: '12px 16px 0' }}>
+          <Card pad={12}>
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+              <Label>담을 기간</Label>
+              <span style={{ fontSize: 12.5, color: 'var(--ink3)' }}>{pick !== null ? '마지막 날을 골라 주세요' : `${sel.length}일 · 최대 ${TRIP_SCRAP_MAX}일`}</span>
+            </div>
+            <div style={{ display: 'flex', marginTop: 10 }}>
+              {DAYS.map((d, i) => {
+                const inR = i >= range[0] && i <= range[1];
+                const edge = i === range[0] || i === range[1];
+                return (
+                  <button key={d.d} onClick={() => tapDay(i)} style={btnReset({ flex: 1, padding: '8px 0', textAlign: 'center', position: 'relative',
+                    background: inR ? 'var(--accent-soft)' : 'transparent',
+                    borderRadius: i === range[0] && i === range[1] ? 'var(--r-sm)' : i === range[0] ? 'var(--r-sm) 0 0 var(--r-sm)' : i === range[1] ? '0 var(--r-sm) var(--r-sm) 0' : 0 })}>
+                    <div style={{ fontSize: 11, color: inR ? 'var(--accent)' : 'var(--ink3)' }}>{i + 1}일째</div>
+                    <div style={{ width: 34, height: 34, margin: '3px auto 0', borderRadius: 17, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 700,
+                      background: edge ? 'var(--accent)' : 'transparent', color: edge ? 'var(--accent-ink)' : 'var(--ink)', boxShadow: pick === i ? '0 0 0 2px var(--surface), 0 0 0 3.5px var(--accent)' : 'none' }}>{d.d}</div>
+                    <div style={{ fontSize: 10.5, color: 'var(--ink3)', marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', padding: '0 2px' }}>{d.city.split(' → ').pop()}</div>
+                  </button>
+                );
+              })}
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--ink3)', marginTop: 10, display: 'flex', gap: 6, alignItems: 'flex-start', lineHeight: 1.5 }}>
+              <Icon name="Info" size={13} style={{ marginTop: 2 }} />날짜를 두 번 눌러 시작과 끝을 정해요. 일주일이 넘는 여행은 여러 장으로 나눠 만들 수 있어요.
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {scope === 'day' && !deco && <div style={{ padding: '12px 16px 0' }}><Seg options={Object.keys(SCRAP_LAYOUTS)} value={layout} onChange={applyLayout} /></div>}
+      {isDeco && <div style={{ padding: '12px 20px 0', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--ink2)' }}><Icon name="Sparkles" size={15} color="var(--accent)" />직접 꾸민 페이지예요<button onClick={() => scope === 'trip' ? setTripDeco(null) : setDeco(null)} style={btnReset({ marginLeft: 'auto', fontSize: 13, color: 'var(--ink3)', textDecoration: 'underline' })}>자동 배치로 되돌리기</button></div>}
+
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '16px 0 10px' }}>
+        <div style={{ width: 340, height: 540 }}>
+          {scope === 'trip' ? <DecoView deco={tripPage} /> : deco ? <DecoView deco={deco} /> : <ScrapCanvas pos={pos} setPos={setPos} edit={edit} locked={locked} setLocked={setLocked} />}
+        </div>
       </div>
       <div style={{ textAlign: 'center', fontSize: 12.5, color: 'var(--ink3)', height: 18 }}>{edit ? '끌어서 옮기고, 두 번 눌러 고정해요' : ''}</div>
-      <div style={{ display: 'flex', gap: 8, padding: '12px 16px 50px' }}>
-        <Btn kind="secondary" icon="Shuffle" onClick={shuffle} style={{ flex: 1 }}>다시 섞기</Btn>
-        <Btn kind={edit ? 'primary' : 'ghost'} icon={edit ? 'Check' : 'Move'} onClick={() => setEdit(!edit)} style={{ flex: 1 }}>{edit ? '완료' : '자유 편집'}</Btn>
-        <Btn kind="ghost" icon="ClipboardPaste" onClick={() => toast('붙여넣을 사진이 없어요')} style={{ padding: '0 16px' }} />
+      <div style={{ padding: '10px 16px 0' }}><Btn full icon="Sticker" onClick={openStudio}>스티커로 꾸미기</Btn></div>
+      <div style={{ display: 'flex', gap: 8, padding: '8px 16px 50px' }}>
+        {!isDeco && <Btn kind="secondary" icon="Shuffle" onClick={shuffle} style={{ flex: 1 }}>다시 섞기</Btn>}
+        {scope === 'day' && !deco && <Btn kind={edit ? 'primary' : 'ghost'} icon={edit ? 'Check' : 'Move'} onClick={() => setEdit(!edit)} style={{ flex: 1 }}>{edit ? '완료' : '자유 편집'}</Btn>}
+        <Btn kind="ghost" icon="ClipboardPaste" onClick={() => toast('붙여넣을 사진이 없어요')} style={{ padding: '0 16px', flex: isDeco ? 1 : undefined }}>{isDeco ? '사진 붙여넣기' : null}</Btn>
       </div>
     </Page>
   );
 }
 
-Object.assign(window, { TripTab, RetroPage, ScrapbookPage });
+Object.assign(window, { TripTab, RetroPage, ScrapbookPage, DecoView, rnd, SCRAP_ITEMS, SCRAP_LAYOUTS, ScrapItem, ScrapCanvas });

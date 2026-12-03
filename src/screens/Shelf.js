@@ -13,7 +13,7 @@ import { ymd, parseYmd, addDays, diffDays, todayYmd, fmtRange, pad, WEEK } from 
 
 const DAYS_OF = n => n;
 
-export function WelcomeScreen({ onSample, onNew }) {
+export function WelcomeScreen({ onSample, onNew, onLogin }) {
   const t = useT();
   const top = useTop(), bottom = useBottom();
   // 화면이 낮으면 스크롤되고, 충분히 높으면 책 표지가 가운데에 놓여요
@@ -37,6 +37,7 @@ export function WelcomeScreen({ onSample, onNew }) {
           <Btn full onPress={onNew}>새 수첩 만들기</Btn>
           <Btn full kind="ghost" onPress={onSample}>샘플 여행으로 둘러보기</Btn>
         </View>
+        {onLogin ? <Pressable onPress={onLogin} style={{ marginTop: 14, flexDirection: 'row' }}><T size={13.5} color="ink2">이미 계정이 있어요 · </T><T size={13.5} weight={700} color="gilt">로그인</T></Pressable> : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 14 }}><Icon name="Lock" size={12} color="ink3" /><T size={12} color="ink3">기록은 서버로 올라가지 않아요</T></View>
       </ScrollView>
     </View>

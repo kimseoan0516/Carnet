@@ -52,7 +52,7 @@ function ShelfPage() {
 }
 
 // ── Welcome (first run) ────────────────────────────
-function WelcomeScreen({ onSample, onNew }) {
+function WelcomeScreen({ onSample, onNew, onLogin }) {
   const classic = useClassic();
   if (classic) return (
     <div className="paper-bg" style={{ position: 'absolute', inset: 0, zIndex: 70, backgroundColor: 'var(--bg)', color: 'var(--ink)', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', padding: '84px 30px 44px' }}>
@@ -72,6 +72,7 @@ function WelcomeScreen({ onSample, onNew }) {
         <Btn full onClick={onNew}>새 수첩 만들기</Btn>
         <Btn full kind="ghost" onClick={onSample}>샘플 여행으로 둘러보기</Btn>
       </div>
+      {onLogin && <button onClick={onLogin} style={btnReset({ marginTop: 14, fontSize: 13.5, color: 'var(--ink2)' })}>이미 계정이 있어요 · <span style={{ color: 'var(--gilt)', fontWeight: 700 }}>로그인</span></button>}
     </div>
   );
   return (
@@ -88,6 +89,7 @@ function WelcomeScreen({ onSample, onNew }) {
         <Btn full onClick={onNew}>새 수첩 만들기</Btn>
         <Btn full kind="ghost" onClick={onSample}>샘플 여행으로 둘러보기</Btn>
       </div>
+      {onLogin && <button onClick={onLogin} style={btnReset({ marginTop: 12, alignSelf: 'center', fontSize: 13.5, color: 'var(--ink2)' })}>이미 계정이 있어요 · <span style={{ color: 'var(--accent)', fontWeight: 700 }}>로그인</span></button>}
       <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink3)', marginTop: 16, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 5 }}><Icon name="Lock" size={12} />기록은 서버로 올라가지 않아요</div>
     </div>
   );

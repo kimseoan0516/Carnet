@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, PanResponder, Animated, Easing, Platform, useWindowDimensions } from 'react-native';
 import { useT, COVERS } from '../theme';
-import { setScrollLock, canvasTouch, T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, ListRow, Pill, Field, Empty, IconBtn, BookCover, Scrim, Grid, useApp } from '../ui';
+import { setScrollLock, canvasTouch, T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, ListRow, Pill, Field, Empty, IconBtn, BookCover, Scrim, Grid, OrnLabel, useApp } from '../ui';
 import { register, nav } from '../nav';
 import { TopBar, SubText } from './common';
 import { TripEditSheet } from './Shelf';
@@ -19,7 +19,7 @@ import { TRIP_SCRAP_MAX, buildTripScrap, tripDayInfos, PAPERS, paperStyleOf, CW,
 import { CITY_INFO, ART } from '../data/art';
 import { COLLECT } from '../data';
 import { LEGACY_QUESTIONS } from '../data/questions';
-import { fmtRange, fmtMD, weekOf, parseYmd, fmtDot, seeded, uid, toMin } from '../lib/util';
+import { fmtRange, fmtMD, fmtMDdot, weekOf, parseYmd, fmtDot, seeded, uid, toMin } from '../lib/util';
 
 export function useDayPhotos(tripId) {
   const [photos] = useKV('photos:' + tripId, []);
@@ -177,17 +177,28 @@ export function TripTab() {
     <View>
       <TopBar art="trip" title={trip.title} sub={<SubText>{fmtRange(trip.start, trip.end)}</SubText>} right={<View style={{ flexDirection: 'row', gap: 8 }}><IconBtn icon="Share" size={36} onPress={() => setExp(true)} /><IconBtn icon="SlidersHorizontal" size={36} onPress={openAppearance} /></View>} />
 
-      <View style={{ flexDirection: 'row', gap: 18, alignItems: 'flex-end', paddingHorizontal: 20, paddingTop: 20 }}>
-        <Pressable onPress={() => setEdit(true)}><BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo || (photos[0] && photos[0].src)} w={118} h={158} /></Pressable>
-        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, paddingBottom: 4 }}>
-          {[[s.days, '일'], [s.cities, '도시'], [s.places, '머문 곳'], [s.photos, '사진'], [s.km.toFixed(1), 'km 걸음'], [s.stories, '이야기']].map(([v, l]) => (
-            <View key={l} style={{ width: '50%' }}><T head size={22} weight={700} style={{ lineHeight: 24 }}>{v}</T><T size={12} color="ink3" style={{ marginTop: 4 }}>{l}</T></View>
-          ))}
+      <View style={{ flexDirection: 'row', gap: 18, paddingHorizontal: 20, paddingTop: 22 }}>
+        <Pressable onPress={() => setEdit(true)} style={{ transform: [{ rotate: t.style === 'modern' ? '0deg' : '-2deg' }] }}><BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo || (photos[0] && photos[0].src)} w={116} h={156} /></Pressable>
+        <View style={{ flex: 1, minWidth: 0, justifyContent: 'space-between', paddingBottom: 4 }}>
+          <View>
+            <OrnLabel>PERIOD · 여행 기간</OrnLabel>
+            <T latin italic size={19} style={{ marginTop: 8 }} numberOfLines={1}>{fmtMDdot(trip.start)} — {fmtMDdot(trip.end)}</T>
+            <T size={12.5} color="ink3" style={{ marginTop: 3 }} numberOfLines={1}>{Math.max(0, s.days - 1)}박 {s.days}일{trip.sub ? ` · ${trip.sub}` : ''}</T>
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
+            {[[s.days, '일'], [s.cities, '도시'], [s.places, '머문 곳'], [s.photos, '사진'], [s.km.toFixed(1), 'km 걸음'], [s.stories, '이야기']].map(([v, l]) => (
+              <View key={l} style={{ width: '33.33%' }}><T head size={20} weight={700} style={{ lineHeight: 22 }}>{v}</T><T size={10.5} color="ink3" style={{ marginTop: 4, letterSpacing: t.style === 'gallery' ? 1 : 0, textTransform: t.style === 'gallery' ? 'uppercase' : 'none' }}>{l}</T></View>
+            ))}
+          </View>
         </View>
       </View>
 
       {cityList.length > 0 ? (
-        <View style={{ marginTop: 22, marginHorizontal: 16, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
+        <View style={{ marginTop: 20, marginHorizontal: 16, backgroundColor: t.surface, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: t.line }}>
+            <T head weight={700} size={13.5}>머문 도시</T>
+            <T size={12} color="ink3" style={{ flex: 1 }} numberOfLines={1}>{order.length ? order.join(' · ') : cityList.join(' · ')}</T>
+          </View>
           <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={210} interactive={false} />
         </View>
       ) : null}
@@ -245,12 +256,19 @@ export function TripTab() {
 
       <SectionHead title="내보내기" />
       <Grid cols={2} gap={10} style={{ paddingHorizontal: 16 }}>
-        {[['Printer', '여행 한 권', '인쇄 · PDF', 'BookPrint'], ['GalleryVerticalEnd', '나만의 전시회', '이미지 · HTML', 'Exhibition'], ['Archive', '백업', '파일로 보관', 'Backup'], ['Sheet', '데이터', 'JSON · CSV', 'Backup']].map(([ic, ti, su, pg]) => (
+        {[['Printer', '여행 한 권', '인쇄 · PDF', 'BookPrint'], ['GalleryVerticalEnd', '나만의 전시회', '이미지 · HTML', 'Exhibition']].map(([ic, ti, su, pg]) => (
           <Card key={ti} pad={14} onPress={() => nav.push(pg)}>
             <Icon name={ic} size={20} color="accent" /><T size={15} weight={600} style={{ marginTop: 10 }}>{ti}</T><T size={12.5} color="ink3" style={{ marginTop: 2 }}>{su}</T>
           </Card>
         ))}
       </Grid>
+      <View style={{ paddingHorizontal: 16, paddingTop: 10 }}>
+        <Card pad={14} onPress={() => nav.push('Backup')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <Icon name="Archive" size={20} color="accent" />
+          <View style={{ flex: 1, minWidth: 0 }}><T size={15} weight={600}>백업 · 데이터</T><T size={12.5} color="ink3" style={{ marginTop: 2 }}>파일 1장으로 옮기기 · JSON · CSV</T></View>
+          <Icon name="ChevronRight" size={17} color="ink3" />
+        </Card>
+      </View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingTop: 26, paddingHorizontal: 30 }}><Icon name="Lock" size={13} color="ink3" /><T size={12} color="ink3">모든 기록은 이 기기에만 저장돼요</T></View>
       <View style={{ height: 130 }} />
       <TripEditSheet trip={edit ? trip : null} onClose={() => setEdit(false)} />

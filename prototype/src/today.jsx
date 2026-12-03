@@ -26,6 +26,7 @@ function TodayTab() {
   const [day, setDay] = useState(21);
   const [fix, setFix] = useState(null);
   const [focus, setFocus] = useState(null);
+  const [songOpen, setSongOpen] = useState(false);
   const stays = timeline.filter(t => t.kind === 'stay' && !t.hidden);
   const markers = stays.map((s, i) => ({ ll: s.ll, html: pinNum(i + 1, focus === s.id), size: [26, 26], anchor: [13, 13], z: focus === s.id ? 100 : 0 }));
   let n = 0;
@@ -63,6 +64,7 @@ function TodayTab() {
               <div style={{ fontSize: 15, fontWeight: 600, marginTop: 3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Là ci darem la mano</div>
               <div style={{ fontSize: 13, color: 'var(--ink3)' }}>모차르트 · 「돈 조반니」</div>
             </div>
+            <button onClick={() => setSongOpen(true)} style={btnReset({ width: 36, height: 36, borderRadius: 18, background: 'var(--sunk)', display: 'flex', alignItems: 'center', justifyContent: 'center' })}><Icon name="Plus" size={16} /></button>
             <button style={btnReset({ width: 36, height: 36, borderRadius: 18, background: 'var(--sunk)', display: 'flex', alignItems: 'center', justifyContent: 'center' })}><Icon name="Play" size={16} fill="currentColor" /></button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', padding: '14px 4px' }}>
@@ -174,6 +176,7 @@ function TodayTab() {
           ))}
         </div>
       </Sheet>
+      <AddSongSheet open={songOpen} onClose={() => setSongOpen(false)} />
     </div>
   );
 }

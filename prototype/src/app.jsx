@@ -9,27 +9,29 @@ const ROMAN = ['I', 'II', 'III'];
 function ClassicTabBar({ tab, setTab, onCapture }) {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 40, paddingBottom: 24,
-      background: 'color-mix(in srgb, var(--surface) 90%, transparent)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+      background: 'color-mix(in srgb, var(--surface) 92%, transparent)', backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
       borderTop: '1px solid var(--line)', boxShadow: 'inset 0 3px 0 -2px var(--surface), inset 0 4px 0 -2px color-mix(in srgb, var(--gilt) 45%, transparent)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', height: 66, padding: '0 14px 0 6px' }}>
+      <div style={{ display: 'flex', alignItems: 'stretch', height: 64, padding: '0 12px 0 4px' }}>
         {TABS.map((t, i) => {
           const on = t.id === tab;
           return (
-            <button key={t.id} onClick={() => setTab(t.id)} style={btnReset({ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, color: on ? 'var(--ink)' : 'var(--ink3)', position: 'relative' })}>
+            <button key={t.id} onClick={() => setTab(t.id)} style={btnReset({ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 5, color: on ? 'var(--ink)' : 'var(--ink3)', position: 'relative' })}>
+              {on && <span style={{ position: 'absolute', top: 0, left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 5 }}>
+                <span style={{ width: 12, height: 1, background: 'var(--gilt)' }} /><Diamond size={4} /><span style={{ width: 12, height: 1, background: 'var(--gilt)' }} /></span>}
               <span style={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 13, fontStyle: 'italic', fontWeight: 600, color: on ? 'var(--gilt)' : 'var(--ink3)', lineHeight: 1 }}>{ROMAN[i]}</span>
-              <span style={{ fontFamily: 'var(--body)', fontSize: 14, fontWeight: on ? 700 : 400, letterSpacing: '0.12em', lineHeight: 1 }}>{t.label}</span>
-              <span style={{ position: 'absolute', bottom: 8, display: 'flex', alignItems: 'center', gap: 4, opacity: on ? 1 : 0, transition: 'opacity .2s' }}>
-                <span style={{ width: 10, height: 1, background: 'var(--gilt)' }} /><Diamond size={4} /><span style={{ width: 10, height: 1, background: 'var(--gilt)' }} />
-              </span>
+              <span style={{ fontFamily: 'var(--body)', fontSize: 13.5, fontWeight: on ? 700 : 400, letterSpacing: '0.14em', lineHeight: 1 }}>{t.label}</span>
             </button>
           );
         })}
-        <div style={{ width: 1, height: 30, background: 'var(--line)', margin: '0 12px 0 4px' }} />
-        <button onClick={onCapture} aria-label="이 자리 남기기" style={btnReset({ width: 48, height: 48, borderRadius: 24, flexShrink: 0, background: 'var(--accent)', color: '#F3DFAE',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          boxShadow: 'inset 0 0 0 3px var(--accent), inset 0 0 0 4px rgba(243,223,174,0.5), 0 4px 12px -4px rgba(0,0,0,0.35)' })}>
-          <Icon name="Feather" size={21} stroke={1.6} />
-        </button>
+        <div style={{ width: 1, background: 'var(--line)', margin: '12px 10px' }} />
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <button onClick={onCapture} aria-label="이 자리 남기기" style={btnReset({ position: 'relative', width: 52, height: 52, borderRadius: 26, flexShrink: 0, background: 'var(--accent)', color: '#F6E8C8',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: 'inset 0 0 0 2.5px var(--accent), inset 0 0 0 3.5px rgba(246,232,200,0.55), 0 0 0 5px color-mix(in srgb, var(--gilt) 30%, transparent), 0 6px 14px -6px rgba(0,0,0,0.4)' })}>
+            <Icon name="Feather" size={21} stroke={1.6} />
+            <Diamond size={5} color="rgba(246,232,200,0.9)" style={{ position: 'absolute', top: 5, left: '50%', marginLeft: -2.5 }} />
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -55,7 +57,7 @@ function TabBar({ tab, setTab, onCapture }) {
             );
           })}
         </div>
-        <button onClick={onCapture} style={btnReset({ width: 62, height: 62, borderRadius: 31, background: 'var(--accent)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -4px color-mix(in srgb, var(--accent) 60%, transparent)' })}>
+        <button onClick={onCapture} style={btnReset({ width: 62, height: 62, borderRadius: 31, background: 'var(--accent)', color: 'var(--accent-ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 20px -4px color-mix(in srgb, var(--accent) 60%, transparent), 0 0 0 3px color-mix(in srgb, var(--surface) 85%, transparent), 0 0 0 4.5px color-mix(in srgb, var(--accent) 45%, transparent)' })}>
           <Icon name="Plus" size={28} stroke={2.2} />
         </button>
       </div>
@@ -104,11 +106,14 @@ function CarnetApp({ t, setTweak }) {
   const [toastMsg, setToastMsg] = useState('');
   const [capture, setCapture] = useState(null);
   const [welcome, setWelcome] = useState(() => localStorage.getItem('carnet.welcomed') !== '1');
+  const [user, setUser] = useState(() => { try { return JSON.parse(localStorage.getItem('carnet.user') || 'null'); } catch (e) { return null; } });
+  const [auth, setAuth] = useState(null);
   const scrollRef = useRef(null);
   const trip = trips.find(x => x.id === tripId) || trips[0];
 
   useEffect(() => { localStorage.setItem('carnet.tab', tab); if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [tab]);
   useEffect(() => { localStorage.setItem('carnet.trip', tripId); }, [tripId]);
+  useEffect(() => { if (user) localStorage.setItem('carnet.user', JSON.stringify(user)); else localStorage.removeItem('carnet.user'); }, [user]);
   // tweak cover → current trip cover
   useEffect(() => { setTrips(ts => ts.map(x => x.id === tripId ? { ...x, cover: t.cover } : x)); }, [t.cover]);
   useEffect(() => { if (trip.cover !== t.cover) setTweak('cover', trip.cover); }, [tripId]);
@@ -134,6 +139,7 @@ function CarnetApp({ t, setTweak }) {
     trip, trips, tripId, setTripId, push, pop, toast, dark: t.dark, read, markRead: id => setRead(r => [...r, id]),
     timeline, setTimeline, retroDone, setRetroDone,
     openShelf: () => push(<ShelfPage />),
+    user, setUser, openAuth: m => setAuth(m),
     openCapture: l => setCapture(l || '찍기'),
     addTrip: nt => { setTrips(ts => [nt, ...ts]); setTripId(nt.id); setTweak('cover', nt.cover); setStack([]); setTab('today'); toast('새 수첩을 펼쳤어요'); },
   };
@@ -151,7 +157,8 @@ function CarnetApp({ t, setTweak }) {
         {stack.map(s => <React.Fragment key={s.k}>{s.el}</React.Fragment>)}
         <AppearanceSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />
         <CaptureSheet open={!!capture} initial={capture} onClose={() => setCapture(null)} />
-        {welcome && <WelcomeScreen onSample={() => { localStorage.setItem('carnet.welcomed', '1'); setWelcome(false); }} onNew={() => { localStorage.setItem('carnet.welcomed', '1'); setWelcome(false); push(<NewTripPage />); }} />}
+        {welcome && <WelcomeScreen onSample={() => { localStorage.setItem('carnet.welcomed', '1'); setWelcome(false); }} onNew={() => { localStorage.setItem('carnet.welcomed', '1'); setWelcome(false); push(<NewTripPage />); }} onLogin={() => setAuth('login')} />}
+        {auth && <AuthScreen mode={auth} onClose={() => setAuth(null)} onAuthed={u => { const wasSignup = auth === 'signup'; setUser(u); setAuth(null); toast(wasSignup ? `Carnet에 오신 것을 환영해요, ${u.name}님` : `${u.name}님, 다시 만나서 반가워요`); }} />}
         <Toast msg={toastMsg} />
       </div>
     </AppCtx.Provider>

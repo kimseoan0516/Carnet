@@ -6,3 +6,4 @@ import './Trip';
 import './Details';
 import './Heart';
 import './ScrapStudio';
+import './Auth';

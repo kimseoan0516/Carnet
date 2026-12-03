@@ -6,7 +6,7 @@
 <title>Carnet — 여행 수첩</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Hi+Melody&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Gowun+Batang:wght@400;700&family=Courier+Prime&family=Nanum+Pen+Script&family=Hi+Melody&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -20,12 +20,17 @@
   .carnet input::placeholder, .carnet textarea::placeholder { color: var(--ink3); }
   .leaflet-container { font-family: inherit; background: var(--sunk); }
   .cm-pin { background: none; border: 0; }
-  .pin-bubble { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: transform .25s; }
-  .pin-bubble.on { transform: translate(-50%, -100%) scale(1.22); }
-  .pin-face { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; border: 3px solid var(--surface); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-  .pin-bubble.on .pin-face { border-color: var(--accent); }
-  .pin-tail { width: 10px; height: 10px; background: var(--surface); transform: rotate(45deg); margin-top: -6px; box-shadow: 2px 2px 3px rgba(0,0,0,0.12); }
-  .pin-bubble.on .pin-tail { background: var(--accent); }
+  .pin-medal { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; transition: transform .25s; }
+  .pin-medal.on { transform: translate(-50%, -100%) scale(1.07); }
+  .pin-medal-face { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: var(--accent); color: var(--accent-ink); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4px color-mix(in srgb, var(--gilt) 55%, transparent), 0 4px 10px rgba(0,0,0,0.28); }
+  .pin-medal.on .pin-medal-face { box-shadow: 0 0 0 2.5px var(--surface), 0 0 0 4px var(--accent), 0 6px 14px rgba(0,0,0,0.3); }
+  .pin-medal-stem { width: 1.5px; height: 9px; background: var(--gilt); opacity: 0.8; }
+  .pin-medal-tag { margin-top: 5px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 3px 8px; border-radius: var(--btn-r); font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+  .pin-medal.on .pin-medal-tag { background: var(--ink); color: var(--bg); border-color: transparent; }
+  .pin-medal-foot { width: 6px; height: 6px; background: var(--gilt); transform: rotate(45deg); margin-top: 2px; box-shadow: 0 1px 3px rgba(0,0,0,0.25); }
+  .leaflet-container.tiles-fallback { background-color: color-mix(in srgb, var(--sunk) 82%, var(--surface)) !important; background-image: repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 44px), repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 44px) !important; }
+  .tiles-fallback .leaflet-tile { visibility: hidden !important; }
+  .map-fallback-note { position: absolute; left: 10px; bottom: 10px; z-index: 500; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); color: var(--ink2); font-size: 11px; padding: 4px 9px; border-radius: var(--btn-r); }
   .pin-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2.5px solid var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
   .pin-num.on { transform: scale(1.25); }
   .pin-me { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; }
@@ -47,14 +52,14 @@
   .is-classic .tiles-dark { filter: grayscale(1) invert(0.9) sepia(0.45) contrast(0.85) brightness(0.85); }
   .is-classic { font-variant-numeric: lining-nums; }
   .is-classic * { font-variant-numeric: lining-nums tabular-nums; }
-  .is-classic .pin-face { border-color: var(--gilt); border-width: 2.5px; box-shadow: 0 0 0 2px var(--surface), 0 4px 12px rgba(0,0,0,0.3); }
-  .is-classic .pin-tail { background: var(--gilt); }
+  .is-classic .pin-medal-tag { font-family: 'Gowun Batang', serif; }
   .is-classic .pin-num { border-radius: 50%; border-color: var(--surface); box-shadow: 0 0 0 1.5px var(--gilt), 0 2px 6px rgba(0,0,0,0.25); }
   .is-classic .pin-num > * , .is-classic .pin-num { font-family: 'Cormorant Garamond', serif; font-size: 13px; }
   .is-classic .pin-city { border-radius: 2px; font-family: 'Gowun Batang', serif; border: 1px solid var(--gilt); }
   .is-classic h1, .is-classic h2 { font-family: var(--head) !important; }
   .is-classic button { letter-spacing: 0.01em; }
   .classic-sq > button { border-radius: 2px !important; width: 36px !important; height: 36px !important; }
+  @keyframes eq { 0%,100% { transform: scaleY(0.35) } 50% { transform: scaleY(1) } }
   @keyframes spin { to { transform: rotate(360deg) } }
   @keyframes pulse { 0% { transform: scale(0.5); opacity: 1 } 100% { transform: scale(1.4); opacity: 0 } }
   .pin-city { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--surface); color: var(--ink); padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
@@ -70,24 +75,27 @@
 
 <script type="text/babel" src="ios_frame.jsx"></script>
 <script type="text/babel" src="tweaks_panel.jsx"></script>
-<script type="text/babel" src="src/data.jsx"></script>
-<script type="text/babel" src="src/ui.jsx"></script>
-<script type="text/babel" src="src/map.jsx"></script>
-<script type="text/babel" src="src/now.jsx"></script>
-<script type="text/babel" src="src/today.jsx"></script>
-<script type="text/babel" src="src/trip.jsx"></script>
-<script type="text/babel" src="src/details.jsx"></script>
-<script type="text/babel" src="src/heart.jsx"></script>
-<script type="text/babel" src="src/appearance.jsx"></script>
-<script type="text/babel" src="src/shelf.jsx"></script>
-<script type="text/babel" src="src/app.jsx"></script>
+<script type="text/babel" src="src/data.jsx?v=7"></script>
+<script type="text/babel" src="src/ui.jsx?v=7"></script>
+<script type="text/babel" src="src/map.jsx?v=7"></script>
+<script type="text/babel" src="src/now.jsx?v=7"></script>
+<script type="text/babel" src="src/today.jsx?v=7"></script>
+<script type="text/babel" src="src/trip.jsx?v=7"></script>
+<script type="text/babel" src="src/details.jsx?v=7"></script>
+<script type="text/babel" src="src/heart.jsx?v=7"></script>
+<script type="text/babel" src="src/scrapstudio.jsx?v=7"></script>
+<script type="text/babel" src="src/appearance.jsx?v=7"></script>
+<script type="text/babel" src="src/shelf.jsx?v=7"></script>
+<script type="text/babel" src="src/auth.jsx?v=7"></script>
+<script type="text/babel" src="src/redesign.jsx?v=7"></script>
+<script type="text/babel" src="src/app.jsx?v=7"></script>
 
 <script type="text/babel">
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "style": "classic",
   "dark": false,
   "mode": "light",
-  "cover": "olive",
+  "cover": "burgundy",
   "hand": true
 }/*EDITMODE-END*/;
 
