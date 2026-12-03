@@ -16,7 +16,7 @@ function injectCss() {
   .carnet-map .pin-bubble{position:absolute;width:52px;height:56px;transform:translate(-50%,-100%);transform-origin:50% 100%;transition:transform .25s;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
   .carnet-map .pin-bubble.on{transform:translate(-50%,-100%) scale(1.22)}
   .carnet-map .pin-shape{position:absolute;z-index:0;left:0;top:0;width:52px;height:56px;overflow:visible}
-  .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:2;stroke-linejoin:round;transition:fill .25s}
+  .carnet-map .pin-shape path{fill:var(--gilt);stroke:var(--surface);stroke-width:3.5;stroke-linejoin:round;transition:fill .25s}
   .carnet-map .pin-bubble.on .pin-shape path{fill:var(--accent)}
   .carnet-map .pin-face{position:absolute;z-index:1;left:6px;top:6px;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
   .carnet-map .pin-cam{position:absolute;z-index:2;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:var(--ink);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -29,10 +29,10 @@ function injectCss() {
   @keyframes cmpulse{0%{transform:scale(.5);opacity:1}100%{transform:scale(1.4);opacity:0}}
   .carnet-map .city-pin{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;white-space:nowrap;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28))}
   .carnet-map .city-days{background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;line-height:1;padding:4px 9px;border-radius:999px;border:2px solid var(--surface);margin-bottom:-4px;position:relative;z-index:1}
-  .carnet-map .city-bubble{display:flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:13px;font-weight:700;border:1.5px solid var(--gilt)}
+  .carnet-map .city-bubble{display:flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);padding:6px 12px 6px 7px;border-radius:999px;font-size:13px;font-weight:700;border:3px solid var(--gilt)}
   .carnet-map .city-bubble.solo{padding-left:12px}
   .carnet-map .city-n{width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:10.5px;display:flex;align-items:center;justify-content:center}
-  .carnet-map .city-tail{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--gilt);margin-top:-1px}
+  .carnet-map .city-tail{width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:9px solid var(--gilt);margin-top:-1px}
   .carnet-map .city-dot{width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);margin-top:1px}
   .carnet-map .tiles-light{filter:none}
   .carnet-map .tiles-plain{filter:none}

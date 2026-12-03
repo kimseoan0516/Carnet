@@ -15,7 +15,7 @@ function Pin({ m, t }) {
   if (m.kind === 'face') return (
     <View style={{ width: 52, height: 56, transform: [{ translateY: m.active ? -5.6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
       <Svg width={52} height={56} viewBox="-2 -2 52 56" style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
+        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={3.5} strokeLinejoin="round" />
       </Svg>
       <View style={{ position: 'absolute', left: 6, top: 6, width: 40, height: 40, borderRadius: 20, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
         {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
@@ -28,7 +28,7 @@ function Pin({ m, t }) {
   if (m.kind === 'city') return (
     <View style={{ alignItems: 'center', paddingHorizontal: 4 }}>
       {m.sub ? <View style={{ backgroundColor: t.accent, borderRadius: 999, borderWidth: 2, borderColor: t.surface, paddingVertical: 3, paddingHorizontal: 9, marginBottom: -4, zIndex: 1 }}><Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 11.5 }}>{m.sub}</Text></View> : null}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderRadius: 999, borderWidth: 1.5, borderColor: t.gilt, paddingVertical: 6, paddingRight: 12, paddingLeft: m.n ? 7 : 12 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.surface, borderRadius: 999, borderWidth: 3, borderColor: t.gilt, paddingVertical: 6, paddingRight: 12, paddingLeft: m.n ? 7 : 12 }}>
         {m.n ? <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: t.ink, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.surface, fontSize: 10.5, fontWeight: '700' }}>{m.n}</Text></View> : null}
         <Text style={{ color: t.ink, fontWeight: '700', fontSize: 13 }}>{m.label}</Text>
       </View>
