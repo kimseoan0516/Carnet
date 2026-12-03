@@ -2,7 +2,7 @@
 import React, { useMemo, useState } from 'react';
 import { View, Pressable, Linking, Platform } from 'react-native';
 import { useT } from '../theme';
-import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, IconBtn, Grid, useApp } from '../ui';
+import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, IconBtn, Grid, Scrim, useApp } from '../ui';
 import { searchMusic, albumTracks } from '../lib/music';
 import { QUESTION_GROUPS, ALL_QUESTIONS, randomQuestion } from '../data/questions';
 import { register, nav } from '../nav';
@@ -604,14 +604,52 @@ function AppreciationPage({ day }) {
       <View style={{ paddingHorizontal: 16, paddingTop: 4 }}><Seg options={[{ v: 'art', l: '작품' }, { v: 'show', l: '공연' }]} value={mode} onChange={setMode} /></View>
       <View style={{ padding: 16, paddingBottom: 60, gap: 14 }}>
         {mode === 'art' ? <>
-          {works.length === 0 ? <Empty icon="Frame" text="아직 담은 작품이 없어요" /> : <Grid cols={2} gap={16} rowGap={18} style={{ backgroundColor: t.sunk, borderRadius: t.r, padding: 16 }}>
-            {works.map(w => <Frame key={w.id} src={w.img} h={170} mono={(w.t || '').slice(0, 1)} onPress={() => setSel({ kind: 'work', id: w.id })} />)}
-          </Grid>}
+          {works.length === 0 ? <Empty icon="Frame" text="아직 담은 작품이 없어요" /> : works.map((w, i) => (
+            <Card key={w.id} pad={0} onPress={() => setSel({ kind: 'work', id: w.id })}>
+              <View>
+                {w.img ? <Photo src={w.img} h={172} r={0} /> : <View style={{ height: 120, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' }}><Icon name="Frame" size={28} color="ink3" /></View>}
+                {t.classic && w.img ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, left: 8, right: 8, bottom: 8, borderWidth: 1, borderColor: 'rgba(240,222,178,.6)' }} /> : null}
+                <View style={{ position: 'absolute', left: 12, top: 12, backgroundColor: t.surface + 'EB', borderRadius: t.btnR, paddingVertical: 3, paddingHorizontal: 9 }}><T latin italic size={12} color="gilt">No. {String(i + 1).padStart(2, '0')}</T></View>
+              </View>
+              <View style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 15 }}>
+                <T head weight={700} size={19} numberOfLines={2}>{w.t}</T>
+                {w.a ? <T size={12.5} color="ink3" style={{ marginTop: 3 }}>{w.a}</T> : null}
+                <View style={{ height: 1, backgroundColor: t.line, marginVertical: 11 }} />
+                <View style={{ flexDirection: 'row', gap: 12, flexWrap: 'wrap' }}>
+                  {w.at ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="MapPin" size={13} color="accent" /><T size={12.5} color="ink2">{w.at}</T></View> : null}
+                  {w.day ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><Icon name="Calendar" size={13} color="accent" /><T size={12.5} color="ink2">{fmtDot(w.day)}에 본 작품</T></View> : null}
+                </View>
+                {w.note ? <Hand size={15} style={{ marginTop: 9 }} numberOfLines={2}>{w.note}</Hand> : null}
+              </View>
+            </Card>
+          ))}
           <Btn full kind="ghost" icon="Plus" onPress={() => setForm('work')}>작품 담기</Btn>
         </> : <>
-          {shows.length === 0 ? <Empty icon="Music" text="아직 담은 공연이 없어요" /> : <Grid cols={2} gap={16} rowGap={18} style={{ backgroundColor: t.sunk, borderRadius: t.r, padding: 16 }}>
-            {shows.map(s => <Frame key={s.id} src={s.img} h={220} mono={(s.t || '').slice(0, 1)} onPress={() => setSel({ kind: 'show', id: s.id })} />)}
-          </Grid>}
+          {shows.length === 0 ? <Empty icon="Music" text="아직 담은 공연이 없어요" /> : shows.map(x => (
+            <Card key={x.id} pad={0} onPress={() => setSel({ kind: 'show', id: x.id })}>
+              <View>
+                {x.img ? <Photo src={x.img} h={128} r={0} /> : <View style={{ height: 96, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="Music" size={26} color="accent" /></View>}
+                {x.img ? <Scrim start={0.3} max={0.65} /> : null}
+                {x.when ? <T latin size={12} color={x.img ? '#FFF3DC' : 'ink2'} style={{ position: 'absolute', left: 14, bottom: 10, letterSpacing: 1.7 }}>{x.when}</T> : null}
+                {x.kind ? <View style={{ position: 'absolute', right: 12, top: 12, backgroundColor: t.surface + 'EB', borderRadius: t.btnR, paddingVertical: 3, paddingHorizontal: 9 }}><T size={11} weight={700} color="accent">{x.kind}</T></View> : null}
+              </View>
+              <View pointerEvents="none" style={{ height: 0, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: t.line }} />
+              <View style={{ paddingHorizontal: 16, paddingTop: 13, paddingBottom: 15 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+                  <T head weight={700} size={21} style={{ flexShrink: 1 }} numberOfLines={2}>{x.t}</T>
+                  {x.by ? <T latin italic size={12.5} color="ink3" numberOfLines={1} style={{ flexShrink: 1 }}>{x.by}</T> : null}
+                </View>
+                {x.at ? <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 }}><Icon name="Landmark" size={13} color="ink3" /><T size={12.5} color="ink3">{x.at}</T></View> : null}
+                {(x.rows || []).length ? <View style={{ height: 1, backgroundColor: t.line, marginVertical: 11 }} /> : null}
+                {(x.rows || []).map(([k, v]) => (
+                  <View key={k} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 6 }}>
+                    <T size={11.5} weight={600} color="gilt" style={{ letterSpacing: 1.1 }}>{k}</T><T size={13.5} style={{ textAlign: 'right', flexShrink: 1 }}>{v}</T>
+                  </View>
+                ))}
+                {x.note ? <Hand size={16} style={{ marginTop: 9 }} numberOfLines={2}>{x.note}</Hand> : null}
+              </View>
+            </Card>
+          ))}
           <Btn full kind="ghost" icon="Plus" onPress={() => setForm('show')}>공연 기록 추가</Btn>
         </>}
       </View>

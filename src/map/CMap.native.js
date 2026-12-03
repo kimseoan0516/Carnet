@@ -7,22 +7,25 @@ import Svg, { Path, Circle as SvgCircle } from 'react-native-svg';
 import { useT } from '../theme';
 import { useSrc } from '../lib/src';
 
-// 말풍선 모양: 지름 44의 원 + 짧고 넓은 꼬리 (웹 지도와 같은 모양)
-const BUBBLE_PATH = 'M24 53 Q21 47.5 12.3 42.7 A22 22 0 1 1 35.7 42.7 Q27 47.5 24 53 Z';
+// 메달 핀: 금테 두른 둥근 사진 + 가는 줄기 + 이름표 + 금빛 마름모 (웹 지도와 같은 모양)
 function Pin({ m, t }) {
   const s = useSrc(m.kind === 'face' ? m.src : null);
   if (m.kind === 'me') return <View style={{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#2F7BF6', borderWidth: 3, borderColor: '#fff' }} />;
   if (m.kind === 'face') return (
-    <View style={{ width: 52, height: 56, transform: [{ translateY: m.active ? -5.6 : 0 }, { scale: m.active ? 1.2 : 1 }] }}>
-      <Svg width={52} height={56} viewBox="-2 -2 52 56" style={{ position: 'absolute', left: 0, top: 0 }}>
-        <Path d={BUBBLE_PATH} fill={m.active ? t.accent : t.gilt} stroke={t.surface} strokeWidth={2} strokeLinejoin="round" />
-      </Svg>
-      <View style={{ position: 'absolute', left: 7, top: 7, width: 38, height: 38, borderRadius: 19, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
-        {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
+    <View style={{ alignItems: 'center', paddingHorizontal: 6, paddingTop: 6, transform: [{ scale: m.active ? 1.07 : 1 }] }}>
+      <View style={{ width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: t.surface, borderWidth: 1.5, borderColor: m.active ? t.accent : t.gilt + '8C' }}>
+        <View style={{ width: 38, height: 38, borderRadius: 19, overflow: 'hidden', backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center' }}>
+          {s ? <Image source={s} resizeMode="cover" style={m.place ? { width: '100%', height: '100%' } : { width: '100%', height: '100%', transform: [{ scale: 1.2 }], transformOrigin: '50% 25%' }} /> : <Text style={{ color: t.accentInk, fontWeight: '700', fontSize: 13 }}>{m.mono}</Text>}
+        </View>
+        {m.badge ? <View style={{ position: 'absolute', right: -4, top: -4, width: 18, height: 18, borderRadius: 9, backgroundColor: t.ink, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
+          <Svg width={10} height={10} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><SvgCircle cx={12} cy={13} r={3} /></Svg>
+        </View> : null}
       </View>
-      {m.badge ? <View style={{ position: 'absolute', right: -3, top: -3, width: 20, height: 20, borderRadius: 10, backgroundColor: t.ink, borderWidth: 2, borderColor: t.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Svg width={11} height={11} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round"><Path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><SvgCircle cx={12} cy={13} r={3} /></Svg>
-      </View> : null}
+      <View style={{ width: 1.5, height: 9, backgroundColor: t.gilt, opacity: 0.8 }} />
+      <View style={{ marginTop: 5, backgroundColor: m.active ? t.ink : t.surface, borderWidth: 1, borderColor: m.active ? 'transparent' : t.line, borderRadius: 2, paddingVertical: 3, paddingHorizontal: 8 }}>
+        <Text style={{ color: m.active ? t.bg : t.ink, fontSize: 10.5, fontWeight: '600', letterSpacing: 0.4 }}>{m.label || m.mono}</Text>
+      </View>
+      <View style={{ width: 6, height: 6, backgroundColor: t.gilt, transform: [{ rotate: '45deg' }], marginTop: 3 }} />
     </View>
   );
   if (m.kind === 'city') return (

@@ -1,5 +1,5 @@
 // Carnet — Leaflet map wrapper
-function CMap({ center, zoom = 15, markers = [], line, lineColor, height = 260, interactive = true, style, fitTo, dark, onReady, radius }) {
+function CMap({ center, zoom = 15, markers = [], line, lineColor, height = 260, interactive = true, style, fitTo, dark, onReady, radius, paper }) {
   const el = useRef(null);
   const mapRef = useRef(null);
   const layerRef = useRef(null);
@@ -18,10 +18,35 @@ function CMap({ center, zoom = 15, markers = [], line, lineColor, height = 260, 
 
   useEffect(() => {
     const m = mapRef.current; if (!m) return;
+    if (paper) { el.current.classList.add('tiles-fallback'); return; } // 종이 아틀라스 모드 — 네트워크 타일 없음
     if (tileRef.current) m.removeLayer(tileRef.current);
-    tileRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: dark ? 'tiles-dark' : 'tiles-light' }).addTo(m);
+    tileRef.current = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: dark ? 'tiles-dark' : 'tiles-light', crossOrigin: 'anonymous' }).addTo(m);
     tileRef.current.bringToBack();
-  }, [dark]);
+    if (!tileRef.current.__fb) {
+      tileRef.current.__fb = true;
+      const fallback = () => {
+        const box = el.current; if (!box || box.classList.contains('tiles-fallback')) return;
+        box.classList.add('tiles-fallback');
+        const n = document.createElement('div'); n.className = 'map-fallback-note';
+        n.textContent = '오프라인 · 지도 대신 종이 배경으로 보여요';
+        box.appendChild(n);
+      };
+      tileRef.current.on('tileerror', fallback);
+      // 차단 페이지는 200 + 거의 흰 이미지로 와서 tileerror가 안 뜬다 → 첫 타일을 32×32로 추려 검사
+      let checked = false;
+      tileRef.current.on('tileload', e => {
+        if (checked) return; checked = true;
+        try {
+          const c = document.createElement('canvas'); c.width = c.height = 32;
+          const ctx = c.getContext('2d'); ctx.drawImage(e.tile, 0, 0, 32, 32);
+          const d = ctx.getImageData(0, 0, 32, 32).data; let sum = 0, sq = 0; const n = d.length / 4;
+          for (let i = 0; i < d.length; i += 4) { const v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; sum += v; sq += v * v; }
+          const mean = sum / n, std = Math.sqrt(Math.max(0, sq / n - mean * mean));
+          if (mean > 185 && std < 12) fallback();
+        } catch (err) { /* tainted canvas — 그대로 둔다 */ }
+      });
+    }
+  }, [dark, paper]);
 
   useEffect(() => {
     const g = layerRef.current; if (!g) return;
@@ -44,9 +69,9 @@ function CMap({ center, zoom = 15, markers = [], line, lineColor, height = 260, 
 }
 
 // Marker HTML helpers
-function pinFace(src, mono, active) {
+function pinFace(src, mono, active, name) {
   const inner = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover;object-position:center 20%"/>` : `<span>${mono}</span>`;
-  return `<div class="pin-bubble ${active ? 'on' : ''}"><div class="pin-face">${inner}</div><div class="pin-tail"></div></div>`;
+  return `<div class="pin-medal ${active ? 'on' : ''}"><div class="pin-medal-face">${inner}</div><div class="pin-medal-stem"></div><div class="pin-medal-tag">${name || mono}</div><div class="pin-medal-foot"></div></div>`;
 }
 function pinNum(n, active) {
   return `<div class="pin-num ${active ? 'on' : ''}">${n}</div>`;

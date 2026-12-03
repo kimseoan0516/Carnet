@@ -278,33 +278,6 @@ function BookPrintPage() {
 }
 
 // ── 백업 · 데이터 ─────────────────────────────────────
-function BackupPage() {
-  const { toast } = useApp();
-  return (
-    <Page title="백업 · 내보내기" onBack={() => window.__pop()}>
-      <div style={{ padding: '4px 16px 0' }}>
-        <Card style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <div style={{ width: 46, height: 46, borderRadius: 23, background: 'var(--accent-soft)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon name="HardDrive" size={22} /></div>
-          <div style={{ flex: 1 }}><div style={{ fontSize: 15.5, fontWeight: 600 }}>이 기기에 412MB</div><div style={{ fontSize: 13, color: 'var(--ink3)', marginTop: 2 }}>마지막 백업 · 11월 17일</div></div>
-        </Card>
-        <div style={{ height: 8, borderRadius: 4, background: 'var(--sunk)', overflow: 'hidden', display: 'flex', margin: '14px 4px 6px' }}>
-          {[['사진', 62, 'var(--accent)'], ['유물', 12, 'oklch(0.65 0.1 65)'], ['소리', 8, 'oklch(0.6 0.08 150)'], ['기록', 4, 'var(--ink3)']].map(([l, w, c]) => <div key={l} style={{ width: `${w}%`, background: c }} />)}
-        </div>
-        <div style={{ display: 'flex', gap: 12, padding: '0 4px', fontSize: 11.5, color: 'var(--ink3)' }}>{['사진', '유물', '소리', '기록'].map(l => <span key={l}>{l}</span>)}</div>
-      </div>
-      <SectionHead title="백업 파일" />
-      <div style={{ padding: '0 16px' }}><Card pad="0 16px">
-        <ListRow icon="Archive" title="백업 파일 내보내기" sub="모든 수첩과 새 기록 포함 · .carnet" onClick={() => toast('백업 파일을 만들었어요')} />
-        <ListRow icon="ArchiveRestore" title="백업 불러오기" sub="다른 기기에서 옮겨 올 때" last />
-      </Card></div>
-      <SectionHead title="데이터" />
-      <div style={{ padding: '0 16px 60px' }}><Card pad="0 16px">
-        <ListRow icon="Braces" title="JSON으로 내보내기" sub="개발자용 전체 데이터" onClick={() => toast('JSON을 저장했어요')} />
-        <ListRow icon="Sheet" title="CSV로 내보내기" sub="장소 · 시각 · 좌표 표" onClick={() => toast('CSV를 저장했어요')} last />
-      </Card></div>
-    </Page>
-  );
-}
 
 // ── 설정 · 오프라인 ───────────────────────────────────
 function Toggle({ on, onChange }) {
@@ -312,7 +285,7 @@ function Toggle({ on, onChange }) {
     <div style={{ position: 'absolute', top: 2, left: on ? 22 : 2, width: 26, height: 26, borderRadius: 13, background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,0.2)', transition: 'left .2s' }} /></button>;
 }
 function SettingsPage() {
-  const { push } = useApp();
+  const { push, user, setUser, openAuth, toast } = useApp();
   const [s, setS] = useState({ geo: true, city: true, note: true });
   const Row = ({ k, t, sub, last }) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '14px 0', borderBottom: last ? 'none' : '1px solid var(--line)' }}>
@@ -322,7 +295,18 @@ function SettingsPage() {
   );
   return (
     <Page title="설정" onBack={() => window.__pop()}>
-      <SectionHead title="개인정보" style={{ marginTop: 8 }} />
+      <SectionHead title="계정" style={{ marginTop: 8 }} />
+      <div style={{ padding: '0 16px' }}><Card pad="0 16px">
+        {user ? <>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '13px 0', borderBottom: '1px solid var(--line)' }}>
+            <Avatar mono={user.name.slice(0, 1)} />
+            <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 15.5, fontWeight: 600 }}>{user.name}</div><div style={{ fontSize: 12.5, color: 'var(--ink3)', marginTop: 2 }}>{user.email}</div></div>
+            <Chip onClick={() => { setUser(null); toast('로그아웃했어요'); }}>로그아웃</Chip>
+          </div>
+          <ListRow icon="UserX" title="회원탈퇴" sub="계정과 동기화 정보를 삭제해요" onClick={() => push(<DeleteAccountPage />)} last />
+        </> : <ListRow icon="LogIn" title="로그인 · 회원가입" sub="여러 기기에서 수첩을 이어 쓰려면" onClick={() => openAuth('login')} last />}
+      </Card></div>
+      <SectionHead title="개인정보" />
       <div style={{ padding: '0 16px' }}><Card pad="0 16px">
         <Row k="geo" t="장소 이름 자동 찾기" sub="좌표를 OpenStreetMap에 보내 장소 이름을 받아 와요. 끄면 좌표로만 남아요." />
         <Row k="city" t="공유할 때 도시 단위로만" sub="회고 카드 · 전시회에서 정확한 위치를 숨겨요." last />
@@ -332,7 +316,7 @@ function SettingsPage() {
       <SectionHead title="저장" />
       <div style={{ padding: '0 16px 30px' }}><Card pad="0 16px">
         <ListRow icon="CloudOff" title="오프라인 기억 보관함" sub="도시별 이미지 · 본 지도 타일" onClick={() => push(<OfflinePage />)} />
-        <ListRow icon="Archive" title="백업 · 내보내기" onClick={() => push(<BackupPage />)} last />
+        <ListRow icon="Archive" title="백업 · 데이터" sub="파일 백업 · JSON · CSV" onClick={() => push(<DataBackupPage />)} last />
       </Card></div>
       <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--ink3)', paddingBottom: 60, lineHeight: 1.7 }}>Carnet 0.9 · 프로토타입<br />모든 기록은 이 기기(IndexedDB)에만 있어요</div>
     </Page>
@@ -395,4 +379,4 @@ function DayPage({ day, idx }) {
   );
 }
 
-Object.assign(window, { DialogPage, SoundtrackPage, FirstLastPage, SoundPostcardPage, FirstsPage, DrawerPage, ExhibitionPage, BookPrintPage, BackupPage, SettingsPage, OfflinePage, DayPage, Toggle });
+Object.assign(window, { DialogPage, SoundtrackPage, FirstLastPage, SoundPostcardPage, FirstsPage, DrawerPage, ExhibitionPage, BookPrintPage, SettingsPage, OfflinePage, DayPage, Toggle });

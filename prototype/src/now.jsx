@@ -57,7 +57,7 @@ function NowTab() {
   const mapRef = useRef(null);
   const markers = useMemo(() => [
     { ll: NOW_HERE, html: pinMe(), z: 1000 },
-    ...ART_NEARBY.map(a => ({ ll: a.ll, html: pinFace(a.face, a.mono, a.id === active), onClick: () => setActive(a.id), z: a.id === active ? 500 : 0 })),
+    ...ART_NEARBY.map(a => ({ ll: a.ll, html: pinFace(a.face, a.mono, a.id === active, a.artist), onClick: () => setActive(a.id), z: a.id === active ? 500 : 0 })),
   ], [active]);
   const act = ART_NEARBY.find(a => a.id === active);
   useEffect(() => { mapRef.current && mapRef.current.panTo([act.ll[0] - 0.0012, act.ll[1]], { animate: true }); }, [active]);
@@ -111,26 +111,8 @@ function NowTab() {
 
       {/* Painting spot */}
       <SectionHead title="그림 속 그 자리" />
-      <div style={{ padding: '0 16px' }}>
-        <Card pad={0} style={{ overflow: 'hidden' }} onClick={() => push(<PaintingSpotPage />)}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 150 }}>
-            <Photo src={PAINTING_SPOT.img} h={150} r={0} />
-            <Photo src="img/belvedere.jpg" h={150} r={0} style={{ filter: 'grayscale(0.2)' }}>
-              <div style={{ position: 'absolute', inset: 0, border: '2px dashed rgba(255,255,255,0.8)', margin: 12, borderRadius: 4 }} />
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><div style={{ width: 44, height: 44, borderRadius: 22, background: 'rgba(255,255,255,0.9)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#111' }}><Icon name="Aperture" size={22} /></div></div>
-            </Photo>
-          </div>
-          <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 15.5, fontWeight: 600 }}>{PAINTING_SPOT.title}</div>
-              <div style={{ fontSize: 13, color: 'var(--ink3)', marginTop: 2 }}>{PAINTING_SPOT.artist}, {PAINTING_SPOT.year} · {PAINTING_SPOT.dist}</div>
-            </div>
-            <Btn small kind="secondary">겹쳐 찍기</Btn>
-          </div>
-        </Card>
-      </div>
+      <PaintingSpotCard onClick={() => push(<PaintingSpotPage />)} />
 
-      {/* Phrases */}
       <SectionHead title="여행 표현" action="독일어" onAction={() => push(<PhrasesPage />)} />
       <div style={{ padding: '0 16px' }}>
         <Card onClick={() => push(<PhrasesPage />)}>

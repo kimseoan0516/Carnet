@@ -1,5 +1,3 @@
-> **참고** — 이 문서는 초기 웹 프로토타입(React · Vite · Dexie 기준)의 디자인 명세예요. 현재 앱은 Expo(React Native) 기반이며, 구조와 실행 방법은 루트의 [README.md](../README.md)를 기준으로 합니다. 색, 글꼴, 간격 같은 디자인 값은 여전히 참고할 수 있어요.
-
 # Handoff: Carnet — 여행 수첩 (Travel Notebook PWA)
 
 ## Overview
@@ -229,6 +227,79 @@ The screen is bordered by a double frame. Content, top to bottom:
 - **완료:** full-width ink button that closes the sheet.
 - **Persistence:** store `{style, mode, hand}` globally in settings, and `cover` on the trip.
 
+### 8. 스크랩북 꾸미기 (Sticker studio) — `src/scrapstudio.jsx`
+**Entry:** the Scrapbook page has a primary button **스티커로 꾸미기**. It opens the studio with the current scrapbook items preloaded as base elements, at their current positions and lock state.
+
+**Layout** (full-height page, column):
+- **Nav bar:** back button and title `꾸미기`. On the right: Undo and Redo (34px icon buttons, 30% opacity when disabled) and **완료**, a 32px-tall accent button.
+- **Canvas area** (`flex: 1`, background `--sunk`):
+  - The page is 340×540 logical px, scaled to fit with `scale = min((areaW-24)/340, (areaH-16)/540)`.
+  - Page style: radius 3, shadow `0 14px 34px -14px rgba(0,0,0,.45)`, background from the selected paper.
+  - Tapping empty canvas clears the selection.
+- **Tray** (background `--surface`, top hairline, 30px bottom safe area):
+  - Category tabs in a horizontal scroller: 스티커 · 우표 · 테이프 · 스탬프 · 글씨 · 배경. Each tab has an icon and a 13.5px label, height 34. The active tab is ink-filled.
+  - Content area: 172px tall, scrollable.
+  - Sticker categories use a 4-column grid of 76px tiles (`--sunk`, radius `--r-sm`), with a preview at 0.62 scale. Tapping a tile adds that item.
+
+**Element model:** `{ id, d (descriptor), x, y, r (deg), s (scale 0.35–3), z, lock }`. Rendered as `position:absolute; left:x; top:y; transform: rotate(r) scale(s)`, sorted by z.
+
+**Sticker types:**
+| Kind | Look |
+|---|---|
+| label | Die-cut text label with a white contour: stacked `drop-shadow` 1.5px #fff plus a soft shadow. Fonts: serif caps (letter-spacing .18em) / Cormorant italic / Nanum Pen 26px. Samples: WIEN, 최고의 하루, Danke!, 또 올게 |
+| icon | 46px coloured circle with a white lucide glyph and white contour (Coffee, Music, TramFront, Snowflake, Star, Heart, Croissant, Landmark) |
+| cutout | Photo or painting cut into a circle / oval / arch, with a 4px white border and shadow |
+| postage | 70×86 perforated stamp (radial-gradient edge 7px pitch), photo, value top-left (Cormorant 700 10px white), country strip at the bottom (6.5px, .18em) |
+| tape | 118×26 washi tape at 86% opacity. Torn ends are made with clip-path. Patterns: stripe / dots / grid / solid / kraft |
+| stamp | Ink in `--accent`, 82% opacity, `mix-blend-mode: multiply`. Variants: round postmark (double ring), box stamp (double rule), PAR AVION (striped border), stars |
+| text | User text in fonts 손글씨 (30) / 바탕 (20) / Italic (Cormorant 26) / 타자기 (mono 15). Colours: #2b2620, accent, #B8943F, #4a6b8a, #FFF (white gets a text shadow) |
+| base | The original scrapbook items (polaroid, ticket, note, stamp, date) |
+
+**Adding an item:** it is placed near the canvas centre with a little random jitter. Tape gets a rotation of about −12°. The new item becomes selected.
+
+**Selection:**
+- A dashed 1.5px accent outline at inset −7. Locked items show a gilt `#B8943F` outline and a pin badge.
+- A **rotate/scale handle** (24px accent circle with RotateCw and a white ring) sits at the bottom-right. Dragging it sets rotation from the angle delta around the centre and scale from the distance ratio.
+- Dragging the body moves the item; locked items don't move. Handle and outline sizes are counter-scaled by 1/s.
+- A **floating toolbar** (ink background, bottom-centre of the canvas area) offers: 앞으로 (z = max+1), 뒤로 (z = min−1), 복제 (+16/+16 offset), 고정 / 고정 풀기, and 삭제 (in a salmon colour).
+
+**History:** an undo/redo stack of up to 30 snapshots. Each add / move-end / transform-end / toolbar action pushes one snapshot.
+
+**글씨 tab:** text input (live font preview), a `붙이기` button, font chips and colour dots (28px).
+**배경 tab:** 5 papers, shown as 0.72-aspect swatches:
+- 크림 도트 `#F6F0E2` with dots
+- 모눈 `#F7F3EA` with a 16px blue grid
+- 줄지 `#FAF6EC` with 24px rules
+- 크라프트 `#C9A97A` with speckle
+- 먹지 `#26221D`
+
+**완료:** saves `{els, paper}` back to the Scrapbook page, which then renders the decorated page (`DecoView`) with the note "직접 꾸미는 페이지예요" and the link **자동 배치로 되돌리기**. While a decorated page is shown, layout shuffle and free-edit are hidden. Persist the decorated page per day in Dexie (`scrap_pages`). Sticker artwork should eventually be real PNG/SVG assets; the CSS renderers here define the visual target.
+
+### 9. 여행 한 장 (Trip scrapbook — one page for a whole period)
+- **Entry points:** the Scrapbook page has a segmented control at the top: `하루 한 장 / 여행 한 장`. The Trip tab's scrapbook card also has a `여행 한 장` button that opens the page directly in trip scope.
+- **Date range card (`담을 기간`):** a row of the trip's days. Each cell shows `N일째`, the date (in a 34px circle) and the city.
+  - Range fill: `--accent-soft`, with rounded ends.
+  - Endpoints: solid `--accent` circles.
+  - Interaction: the first tap sets the start (shown with a ring), and the second tap sets the end. The range is **capped at 7 days** (`TRIP_SCRAP_MAX`). Going over clamps the range and shows the toast "한 장에는 최대 7일까지 담을 수 있어요".
+  - Helper text: "날짜를 두 번 눌러 시작과 끝을 정해요. 일주일이 넘는 여행은 여러 장으로 나눠 만들 수 있어요."
+- **Auto layout** (`buildTripScrap(days, trip, seed)` in `src/scrapstudio.jsx`) on the 340×540 page:
+  - **Title slip** (top-left, rotated −1.5°): cream paper with a striped accent tape strip on the corner.
+    - Line 1: `CARNET · N DAYS` (Cormorant 9.5, .34em, `#8a6d2f`)
+    - Line 2: trip title (Gowun Batang 700, 21)
+    - Line 3: `18 – 21 novembre 2026` (Cormorant italic 13)
+  - **Postage + postmark** (top-right): one perforated postage stamp (last day's photo, `€1,00`, `ÖSTERREICH`), with one postmark overlapping its corner. The postmark is a 60px double-ruled circle reading `WIEN / 21.XI / 2026`, plus 4 wavy cancellation lines. Ink is `--accent` at 80% with multiply blend. Use **only one** postmark; loose floating circular stamps were rejected as looking odd.
+  - **Day polaroids** in the photo zone (y 128–418):
+    - Columns: 1–2 days use n columns, 3–4 days use 2, 5–7 days use 3.
+    - Polaroid width: 168 / 130 / 116 / 90 / 80 by count.
+    - The last row is centred. Each polaroid gets jitter of ±6px and rotation of ±4.5°, plus a translucent washi strip (`rgba(244,236,214,.78)`) across its top edge.
+    - Number badge at top-left (Cormorant 700).
+    - **Caption** (no handwriting): on the left the city in its local Latin form, uppercase (`WIEN`, `SALZBURG`, `PRAHA`, `PARIS`, `BUDAPEST`, `INNSBRUCK`; Cormorant 700, 11, letter-spacing .16em); on the right the date `18.XI` (Cormorant italic 12.5, `#8a6d2f`). The two are justified to the ends.
+  - **Bottom row:**
+    - Left: an opera ticket (`tripTicket`, 172×64, with punched notches and a perforation line).
+    - Right: **typed paper strips**, 2 lines in Courier Prime 12.5, letter-spacing .06em. Each line is a separate cut slip, slightly rotated and stepped right. Text: "금빛으로 / 기억될 여행." (or "짧지만 / 진한 날들." for 1–2 days).
+- **다시 섞기** re-seeds the jitter. **스티커로 꾸미기** opens the Sticker studio preloaded with these elements. Saving replaces the auto page; **자동 배치로 되돌리기** restores it.
+- Persist the decorated page in Dexie as a `scrap_pages` record keyed by `{tripId, scope: 'trip', from, to}`.
+
 ## Interactions & Behavior (summary)
 - Button press: `scale(.97)` on pointerdown.
 - Sheet open .34s, page push .3s, toast 1.8s, scrapbook item .5s.
@@ -267,6 +338,38 @@ Icons: **lucide** (the prototype uses UMD 0.460; use `lucide-react` in productio
 | `src/shelf.jsx` | Shelf, Welcome, New-notebook flow |
 | `src/details.jsx` | Prologue/Film, Footsteps, Crossings, Dictionary, Questions, Courage, Future box, Relics + Scan |
 | `src/heart.jsx` | Dialog, Soundtrack, First/Last, Sound postcard, Firsts, Drawer, Exhibition, Book print, Backup, Settings, Offline, Day page |
+| `src/scrapstudio.jsx` | Sticker studio: catalogue, sticker renderers, editor canvas (drag/rotate/scale/z-order/lock/undo), tray, papers |
 | `src/appearance.jsx` | 화면 꾸미기 sheet: style rows with StyleThumb, brightness, handwriting, cover colours, live preview |
 | `src/app.jsx` | App shell, tab bars, capture sheet, appearance state, context |
 | `ios_frame.jsx`, `tweaks_panel.jsx` | Prototype-only scaffolding (device frame, tweak panel); not for production |
+
+---
+
+## Added — 로그인 · 회원가입 · 회원탈퇴 (src/auth.jsx)
+
+- **진입점**: 첫 실행 Welcome 화면 하단 `이미 계정이 있어요 · 로그인`, 설정 > 계정 섹션 (미로그인 시 `로그인 · 회원가입` 행).
+- **AuthScreen**: Welcome과 같은 풀스크린 무대 (Classic 이중 프레임, `BONJOUR` / `NOUVELLE PAGE` 러닝헤드, OrnRule, Btn/Field 입력). 로그인 ⇄ 회원가입 전환, 비밀번호 눈 아이콘, 약관 동의(필수/선택), Apple/Google 소셜 버튼(프로토타입 목 구현), 인라인 검증 오류.
+- **DeleteAccountPage**: 설정 > 계정 > 회원탈퇴. 삭제/유지 항목 안내 카드, 기기 기록 동시 삭제 토글, 비밀번호 재확인, 확인 문구 `탈퇴합니다` 입력, 동의 체크 후 salmon 버튼 활성화.
+- **상태**: `carnet.user` (localStorage) — 프로덕션에서는 Dexie settings + 실제 인증 서버로 대체. 로그아웃은 설정 > 계정의 칩.
+
+---
+
+## Added v2 — 리디자인 (src/redesign.jsx)
+
+- **TripHero** (여행 탭 히어로+지도 카드): 표지 옆 `PERIOD · 여행 기간` 대장 — 이탈릭 세리프 기간, 3박 4일 요약, 3×2 통계 레저. 지도 카드는 헤더(머문 도시 · 레일젯 칩) + 티켓태그 핀(번호·일수 배지 + 도시명), 클래식은 금선 내부 프레임.
+- **SoundtrackPage**: 사진 기반 앨범 슬리브 (CARNET RECORDS 러닝헤드, 표지색 레이블 바이닐, 트랙 번호 이탈릭 + 앨범 미니아트 + 재생 중 이퀄라이저).
+- **BookPrintPage**: 인쇄물은 고정 종이(스타일 무관) — 표지(컬러+금선 이중 프레임+사진), 표제지(CARNENT 오너먼트), 하루 페이지(머리줄+사진 프레임+손글씨), 사진 모자이크(fig. 캡션). 스파인 그라데이션, 쪽 표기.
+- **AppreciationPage**: 작품 = 카탈로그 플레이트(No. 배지, 사진, 타이틀+관람 시간, 장소·본 날 메타, 손글씨 감상). 공연 = 티켓 카드(사진 스트립+날짜, 절취선+펀치 노치, 자표 메타 로우).
+- **팝업 시트**: AddWorkSheet(작품 담기: 검색→미술관 추천→본 날/시간/감상), AddShowSheet(장르 칩→공연 검색→일시/장소/좌석/명장면), AddSongSheet(오늘의 노래: Apple Music 연동 검색 + 오늘 기록 기반 추천 + 곡 선택 확인).
+- 4스타일 대응: OrnLabel 헬퍼가 스타일별 오너먼트(클래식 ◆, 갤러리 대문자 자간, 노트북 세리프, 모던 산세리프)로 분기. radius/폰트는 토큰 그대로.
+
+---
+
+## Added v3 — 핀·탭바·뷰파인더·지도 폴백
+
+- **메달 핀**: 지도의 말풍선 핀을 '초상 메달 + 줄기 + 이름 리본 + 마름모 발끝'으로 교체 (`.pin-medal*`). 활성 시 링이 accent로. 4스타일 공통(radius는 토큰).
+- **그림 속 그 자리**: 좌 그림(금선 프레임 + 연도 라벨) / 우 뷰파인더(모서리 브래킷 + LIVE 점 + 십자 포커스 + 셔터 칩 `카메라로 겹쳐 보기`). `PaintingSpotCard`.
+- **클래식 탭바**: 활성 탭 상단 금선 —◆— 인디케이터로 이동, 캡처 버튼 52px + 크림 이중 링 + 상단 다이아몬드 시잘 마크.
+- **지도 폴백**: OSM 타일 3회 실패 시 `tiles-fallback` — 종이 그리드 배경 + `오프라인 · 지도 대신 종이 배경으로 보여요` 노트. 캡처/오프라인 환경에서도 화면이 깨지지 않음.
+- **타일 소스**: OSM → Carto Voyager (OSM 정책상 서버/데이터센터 IP 차단 회피 · 표시는 동일한 세피아 필터). 실패 시 여전히 종이 그리드 폴백.
+- **머문 도시 = 종이 아틀라스(CityAtlas)**: 여행 히어로 지도를 네트워크 타일 의존 없는 자체 종이 지도(그리드 + 점선 경로 + 번호 메달 시정 노드 + CARNET ATLAS 러닝헤드)로 교체 — 어떤 환경에서도 동일하게 렌더링. 인터랙티브 지도(지금 탭)는 실제 타일 + 차단 감지 폴백 유지.

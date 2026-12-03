@@ -20,6 +20,7 @@ import { oneYearAgo, tripStatus, addMoment, MODE_LABEL, currentCity, lastStayLL 
 import { haversine, diffDays, todayYmd, fmtClock, fmtDist, fmtDot, uid, ymd } from '../lib/util';
 import { takePhoto } from '../lib/media';
 
+const shortName = n => (n || '').split(/[\s·]+/).filter(Boolean).pop() || '';
 export function nearbyArt(trip, here) {
   const cities = trip.cities && trip.cities.length ? trip.cities : [];
   const pool = ART.filter(a => !cities.length || cities.includes(a.city));
@@ -56,7 +57,7 @@ export function NowTab() {
 
   const markers = [
     ...(me && geo.real ? [{ ll: here, kind: 'me', z: 1000 }] : []),
-    ...list.map(a => ({ ll: a.ll, kind: 'face', src: a.face || a.img, place: !a.face, mono: a.mono || a.artist.slice(0, 1), active: act && a.id === act.id, onPress: () => setActive(a.id), z: act && a.id === act.id ? 500 : 0 })),
+    ...list.map(a => ({ ll: a.ll, kind: 'face', label: shortName(a.artist), src: a.face || a.img, place: !a.face, mono: a.mono || a.artist.slice(0, 1), active: act && a.id === act.id, onPress: () => setActive(a.id), z: act && a.id === act.id ? 500 : 0 })),
   ];
   const today = todayYmd();
   const inTrip = today >= trip.start && today <= trip.end;
@@ -66,7 +67,7 @@ export function NowTab() {
   </>;
   const spots = useMemo(() => paintingsIn(city).map(p => ({ ...p, dist: Math.round(haversine(here, p.ll)) })).sort((a, b) => a.dist - b.dist), [city, here[0].toFixed(3), here[1].toFixed(3)]);
   // 그림 속 그 자리도 지도에 핀으로 — 작은 카메라 표시가 붙어요
-  const paintMarkers = spots.map(p => ({ ll: p.ll, kind: 'face', src: p.img, place: true, badge: 'camera', mono: p.artist.slice(0, 1), onPress: () => nav.push('PaintingSpot', { painting: p }) }));
+  const paintMarkers = spots.map(p => ({ ll: p.ll, kind: 'face', label: shortName(p.artist), src: p.img, place: true, badge: 'camera', mono: p.artist.slice(0, 1), onPress: () => nav.push('PaintingSpot', { painting: p }) }));
   const lang = (CITY_INFO[city] || {}).lang || 'de';
   const langName = PHRASE_LANGS.find(l => l.id === lang).name;
   const phrase = (PHRASES[lang]['카페'] || [])[0];

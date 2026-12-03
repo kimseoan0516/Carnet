@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, Animated, Easing, Linking, Platform, Image } from 'react-native';
 import { useT, COVERS, STYLE_PRESETS } from '../theme';
 import Svg, { Line, Ellipse, Polygon, Rect } from 'react-native-svg';
-import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, PageHead, Toggle, Scrim, Grid, useApp } from '../ui';
+import { T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, Sheet, ListRow, Pill, Field, Input, Empty, PageHead, Toggle, Scrim, Grid, OrnLabel, Avatar, useApp } from '../ui';
 import { register, nav } from '../nav';
 import { TextSheet, confirmAsk } from './shared';
 import { useKV, getKV, setKV } from '../lib/store';
@@ -107,24 +107,42 @@ function SoundtrackPage() {
   return (
     <Page title="여행 사운드트랙">
       <View style={{ alignItems: 'center', paddingTop: 10 }}>
-        <View style={{ width: 250, height: 210 }}>
-          <Animated.View style={{ position: 'absolute', right: 0, top: 10, width: 190, height: 190, borderRadius: 95, backgroundColor: '#1c1c1c', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
-            {[170, 140, 110].map(s => <View key={s} style={{ position: 'absolute', width: s, height: s, borderRadius: s / 2, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }} />)}
-            <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: t.cover }}><View style={{ position: 'absolute', top: 28, left: 28, width: 6, height: 6, borderRadius: 3, backgroundColor: '#111' }} /></View>
+        <View style={{ width: 264, height: 226 }}>
+          <Animated.View style={{ position: 'absolute', right: 0, top: 18, width: 192, height: 192, borderRadius: 96, backgroundColor: '#1d1b18', alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 10 }, transform: [{ rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }) }] }}>
+            {[8, 14, 20, 26].map(p => <View key={p} style={{ position: 'absolute', width: 192 * (100 - 2 * p) / 100, height: 192 * (100 - 2 * p) / 100, borderRadius: 96, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }} />)}
+            <View style={{ width: 66, height: 66, borderRadius: 33, backgroundColor: t.cover, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)', alignItems: 'center', justifyContent: 'center' }}>
+              <T size={8} color="rgba(255,255,255,0.9)" style={{ letterSpacing: 1.5 }}>CARNET</T>
+            </View>
           </Animated.View>
-          <View style={{ position: 'absolute', left: 0, top: 0, width: 190, height: 210, backgroundColor: t.cover, borderRadius: 4, padding: 18, justifyContent: 'space-between', shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14 }}>
-            <T size={11} color="rgba(255,255,255,0.75)" style={{ letterSpacing: 2 }}>CARNET · SIDE A</T>
-            <View pointerEvents="none" style={{ position: 'absolute', left: 18, right: 18, top: 46, alignItems: 'center', opacity: 0.85 }}><StaffArt /></View>
-            <View><T head size={22} color="#fff" style={{ lineHeight: 28 }}>{trip.title}</T><T size={12} color="rgba(255,255,255,0.75)" style={{ marginTop: 6 }}>하루 한 곡 · {tracks.length}곡</T></View>
+          <View style={{ position: 'absolute', left: 0, top: 0, width: 196, height: 196, borderRadius: t.classic ? 4 : t.r > 14 ? 16 : 14, overflow: 'hidden', backgroundColor: t.cover, borderWidth: 1, borderColor: t.line, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 12 } }}>
+            {trip.photo ? <Photo src={trip.photo} h={196} r={0} /> : null}
+            <Scrim start={0.3} max={0.72} />
+            {t.classic ? <View pointerEvents="none" style={{ position: 'absolute', top: 8, left: 8, right: 8, bottom: 8, borderWidth: 1, borderColor: 'rgba(240,222,178,.6)' }} /> : null}
+            <View style={{ position: 'absolute', left: 16, right: 14, top: 14, flexDirection: 'row', justifyContent: 'space-between' }}>
+              <T latin size={10} color="rgba(255,248,232,0.85)" style={{ letterSpacing: 2.2 }}>CARNET RECORDS</T>
+              <T latin size={10} color="rgba(255,248,232,0.85)">{(trip.start || '').slice(0, 4)}</T>
+            </View>
+            <View style={{ position: 'absolute', left: 16, right: 14, bottom: 14 }}>
+              <T head weight={700} size={21} color="#FFF6E6" style={{ lineHeight: 27 }} numberOfLines={2}>{trip.title}</T>
+              <T latin italic size={12} color="rgba(255,246,230,0.85)" style={{ marginTop: 4 }}>Side A · 하루 한 곡, {tracks.length}일</T>
+            </View>
           </View>
         </View>
       </View>
       <View style={{ padding: 16, paddingTop: 24 }}>
+        <OrnLabel style={{ paddingHorizontal: 4, marginBottom: 10 }}>TRACKLIST · 하루 한 곡</OrnLabel>
         {tracks.length === 0 ? <Empty icon="Disc3" text={'아직 곡이 없어요.\n오늘 탭의 ‘오늘의 노래’에서 하루에 한 곡씩 적어 보세요.'} /> : <Card pad={0}><View style={{ paddingHorizontal: 16 }}>
           {tracks.map((x, i) => (
             <Pressable key={x.d} onPress={() => setPlay(i)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: i < tracks.length - 1 ? 1 : 0, borderBottomColor: t.line }}>
-              <View style={{ width: 34 }}>{play === i ? <Icon name="AudioLines" size={18} color="accent" /> : <T size={13} weight={600} color="ink3">{parseYmd(x.d).getDate()}일</T>}</View>
-              <View style={{ flex: 1 }}><T size={15} weight={500} color={play === i ? 'accent' : 'ink'} numberOfLines={1}>{x.t}</T><T size={12.5} color="ink3" style={{ marginTop: 2 }} numberOfLines={1}>{x.a}{x.at ? ` · ${x.at}` : ''}</T></View>
+              <View style={{ width: 24, alignItems: 'center' }}>{play === i ? <Icon name="AudioLines" size={17} color="accent" /> : <T latin italic size={15} color="ink3">{i + 1}</T>}</View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
+                  <T size={11} weight={600} color="gilt">{parseYmd(x.d).getDate()}일</T>
+                  <T size={15} weight={600} color={play === i ? 'accent' : 'ink'} numberOfLines={1} style={{ flex: 1 }}>{x.t}</T>
+                </View>
+                <T size={12} color="ink3" style={{ marginTop: 2 }} numberOfLines={1}>{x.a}{x.at ? ` · ${x.at}` : ''}</T>
+              </View>
+              <Icon name={play === i ? 'Pause' : 'Play'} size={16} color={play === i ? 'accent' : 'ink3'} fill={play === i ? t.accent : 'none'} />
             </Pressable>
           ))}
         </View></Card>}
@@ -350,13 +368,27 @@ function BookPrintPage() {
   };
   const PageView = () => {
     if (!p) return null;
-    if (p.type === 'cover') return <View style={{ flex: 1, backgroundColor: COVERS[trip.cover].c, padding: 26, justifyContent: 'flex-end' }}><T head size={26} color="#fff">{trip.title}</T><T size={12} color="rgba(255,255,255,0.75)" style={{ marginTop: 6 }}>{fmtRange(trip.start, trip.end)}</T></View>;
-    if (p.type === 'day') return <View style={{ flex: 1, backgroundColor: '#fff', padding: 20 }}><T size={10} color="#999">{fmtMD(p.d)} {weekOf(p.d)}요일</T><T head size={18} color="#222" style={{ marginVertical: 6 }}>{(getKV('stays:' + trip.id, []).find(s => s.day === p.d && s.city) || {}).city || ''}</T>{p.photos[0] ? <Photo src={p.photos[0]} h={150} r={0} /> : null}{p.memo ? <T hand size={16} color="#222" style={{ marginTop: 10 }} numberOfLines={5}>{p.memo}</T> : null}</View>;
-    return <View style={{ flex: 1, backgroundColor: '#fff', padding: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{p.photos.map(s => <View key={s} style={{ width: '48%', height: '48%' }}><Photo src={s} h="100%" r={0} /></View>)}</View>;
+    if (p.type === 'cover') return (
+      <View style={{ flex: 1, backgroundColor: COVERS[trip.cover].c, paddingVertical: 28, paddingHorizontal: 22, alignItems: 'center' }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 12, left: 12, right: 12, bottom: 12, borderWidth: 1, borderColor: 'rgba(240,222,178,.65)' }} />
+        <T latin size={9.5} color="rgba(255,243,220,0.8)" style={{ letterSpacing: 4 }}>EST. MMXXVI</T>
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          {trip.photo ? <View style={{ width: 112, height: 112, overflow: 'hidden' }}><Photo src={trip.photo} w={112} h={112} r={0} /></View> : null}
+          <T head weight={700} size={24} color="#FFF3DC" style={{ marginTop: 16, lineHeight: 31, textAlign: 'center' }} numberOfLines={3}>{trip.title}</T>
+          <T latin italic size={13} color="rgba(255,243,220,0.8)" style={{ marginTop: 6 }}>a travelling notebook</T>
+        </View>
+        <T size={10} color="rgba(255,243,220,0.85)">◆</T>
+        <T latin size={12} color="#FFF3DC" style={{ marginTop: 8 }}>{fmtRange(trip.start, trip.end)}</T>
+      </View>
+    );
+    if (p.type === 'day') return <View style={{ flex: 1, backgroundColor: '#FBF6EA', padding: 20 }}><View style={{ borderBottomWidth: 1, borderBottomColor: '#D8CBAA', paddingBottom: 6 }}><T latin size={12} color="#8A6D2F" style={{ letterSpacing: 1.8 }}>{fmtMD(p.d)} {weekOf(p.d)}요일</T></View><T head size={18} color="#222" style={{ marginVertical: 6 }}>{(getKV('stays:' + trip.id, []).find(s => s.day === p.d && s.city) || {}).city || ''}</T>{p.photos[0] ? <Photo src={p.photos[0]} h={150} r={0} /> : null}{p.memo ? <T hand size={16} color="#222" style={{ marginTop: 10 }} numberOfLines={5}>{p.memo}</T> : null}</View>;
+    return <View style={{ flex: 1, backgroundColor: '#FBF6EA', padding: 20, flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{p.photos.map(s => <View key={s} style={{ width: '48%', height: '48%' }}><Photo src={s} h="100%" r={0} /></View>)}</View>;
   };
   return (
     <Page title="여행 한 권">
-      <View style={{ alignItems: 'center', paddingTop: 14 }}><View style={{ width: 240, height: 340, borderRadius: 3, overflow: 'hidden', borderWidth: 1, borderColor: t.line, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 16 }}><PageView /></View></View>
+      <OrnLabel center style={{ marginTop: 18 }}>{p ? ({ cover: '표지', day: `${pg}일째`, photos: '사진들' }[p.type] || '') : ''}</OrnLabel>
+      <View style={{ alignItems: 'center', paddingTop: 12 }}><View><View style={{ width: 238, height: 336, borderTopLeftRadius: 2, borderBottomLeftRadius: 2, borderTopRightRadius: 6, borderBottomRightRadius: 6, overflow: 'hidden', borderWidth: 1, borderColor: t.line, shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 12 } }}><PageView /></View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 8, backgroundColor: 'rgba(0,0,0,0.14)', borderTopLeftRadius: 2, borderBottomLeftRadius: 2 }} /></View></View>
       <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 16, marginTop: 16 }}>
         <Pressable onPress={() => setPg(Math.max(0, pg - 1))} style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: t.sunk, alignItems: 'center', justifyContent: 'center' }}><Icon name="ChevronLeft" size={18} /></Pressable>
         <T size={13} color="ink2">{pg + 1} / {pages.length}쪽</T>
@@ -389,7 +421,7 @@ function BackupPage() {
   const run = async fn => { setBusy(true); try { await fn(); } catch (e) { console.warn(e); toast(e.message || '실패했어요'); } setBusy(false); };
   const parts = u ? [['사진', u.photo, t.accent], ['유물', u.relic, '#b8802a'], ['소리', u.sound, '#5f8a6a']] : [];
   return (
-    <Page title="백업 · 내보내기">
+    <Page title="백업 · 데이터">
       <View style={{ paddingHorizontal: 16, paddingTop: 4 }}>
         <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: t.accentSoft, alignItems: 'center', justifyContent: 'center' }}><Icon name="HardDrive" size={22} color="accent" /></View>
@@ -398,17 +430,17 @@ function BackupPage() {
         <View style={{ height: 8, borderRadius: 4, backgroundColor: t.sunk, overflow: 'hidden', flexDirection: 'row', marginTop: 14, marginHorizontal: 4 }}>
           {parts.map(([l, v, c]) => <View key={l} style={{ width: `${total ? v / total * 100 : 0}%`, backgroundColor: c }} />)}
         </View>
-        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 4, paddingTop: 6 }}>{parts.map(([l, v, c]) => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} /><T size={11.5} color="ink3">{l} {MB(v)}</T></View>)}</View>
+        <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 4, paddingTop: 6 }}>{parts.map(([l, v, c]) => <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} /><T size={11.5} color="ink3">{l} {total ? Math.round(v / total * 100) : 0}%</T></View>)}</View>
       </View>
-      <SectionHead title="백업 파일" />
+      <SectionHead title="가져가기 · 들여오기" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
-        <ListRow icon="Archive" title="백업 파일 내보내기" sub="모든 수첩과 사진 포함 · .carnet" onPress={() => run(async () => { const r = await exportBackup(); toast(`수첩 ${r.trips}권, 사진·소리 ${r.blobs}개를 담았어요`); })} />
-        <ListRow icon="ArchiveRestore" title="백업 불러오기" sub="다른 기기에서 옮겨 올 때" last onPress={() => setMode(true)} />
+        <ListRow icon="Archive" title="백업 파일 내보내기" sub="모든 수첩과 설정 · .carnet 파일 1장" onPress={() => run(async () => { const r = await exportBackup(); toast(`수첩 ${r.trips}권, 사진·소리 ${r.blobs}개를 담았어요`); })} />
+        <ListRow icon="ArchiveRestore" title="백업 불러오기" sub="다른 기기에서 옮겨 올 때 · .carnet" last onPress={() => setMode(true)} />
       </View></Card></View>
-      <SectionHead title="데이터" />
-      <View style={{ paddingHorizontal: 16, paddingBottom: 60 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
-        <ListRow icon="Braces" title="JSON으로 내보내기" sub="개발자용 전체 데이터 (사진 제외)" onPress={() => run(async () => { await exportJson(); toast('JSON을 저장했어요'); })} />
-        <ListRow icon="Sheet" title="CSV로 내보내기" sub="장소 · 시각 · 좌표 표" last onPress={() => run(async () => { const n = await exportCsv(); toast(`장소 ${n}곳을 저장했어요`); })} />
+      <SectionHead title="데이터로 내보내기" />
+      <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
+        <ListRow icon="Braces" title="JSON · 전체 데이터" sub="모든 기록을 구조 그대로 · 개발자용 (사진 제외)" onPress={() => run(async () => { await exportJson(); toast('JSON을 저장했어요'); })} />
+        <ListRow icon="Sheet" title="CSV · 표로 내보내기" sub="장소 · 시각 · 좌표 — 스프레드시트에서 열려요" last onPress={() => run(async () => { const n = await exportCsv(); toast(`장소 ${n}곳을 저장했어요`); })} />
       </View></Card></View>
       <Sheet open={mode} onClose={() => setMode(false)} title="백업 불러오기">
         <View style={{ paddingHorizontal: 20, gap: 8 }}>
@@ -422,7 +454,7 @@ function BackupPage() {
 
 // ── 설정 ──────────────────────────────────────────────
 function SettingsPage() {
-  const { toast, trips } = useApp();
+  const { toast, trips, user, setUser, openAuth } = useApp();
   const t = useT();
   const [s, set] = useSettings();
   const [tm, setTm] = useState(s.tmdb);
@@ -444,6 +476,17 @@ function SettingsPage() {
         <View style={{ height: 4 }} />
         <Row k="hand" ti="손글씨 포인트" sub="메모와 한 줄 기록을 손글씨로 보여 줘요." last />
       </Card></View>
+      <SectionHead title="계정" />
+      <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
+        {user ? <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: t.line }}>
+            <Avatar mono={(user.name || '?').slice(0, 1)} />
+            <View style={{ flex: 1, minWidth: 0 }}><T size={15.5} weight={600} numberOfLines={1}>{user.name}</T><T size={12.5} color="ink3" style={{ marginTop: 2 }} numberOfLines={1}>{user.email}</T></View>
+            <Chip onPress={() => { setUser(null); toast('로그아웃했어요'); }}>로그아웃</Chip>
+          </View>
+          <ListRow icon="UserX" title="회원탈퇴" sub="계정과 동기화 정보를 삭제해요" onPress={() => nav.push('DeleteAccount')} last />
+        </> : <ListRow icon="LogIn" title="로그인 · 회원가입" sub="여러 기기에서 수첩을 이어 쓰려면" onPress={() => openAuth('login')} last />}
+      </View></Card></View>
       <SectionHead title="개인정보" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
         <Row k="geo" ti="장소 이름 자동 찾기" sub="좌표를 OpenStreetMap(Nominatim)에 보내 장소 이름을 받아 와요. 끄면 좌표로만 남아요." />
@@ -459,7 +502,7 @@ function SettingsPage() {
       </Card></View>
       <SectionHead title="저장" />
       <View style={{ paddingHorizontal: 16 }}><Card pad={0}><View style={{ paddingHorizontal: 16 }}>
-        <ListRow icon="Archive" title="백업 · 내보내기" onPress={() => nav.push('Backup')} last />
+        <ListRow icon="Archive" title="백업 · 데이터" sub="파일 백업 · JSON · CSV" onPress={() => nav.push('Backup')} last />
       </View></Card></View>
       <SectionHead title="데이터 정리" />
       <View style={{ paddingHorizontal: 16, paddingBottom: 30, gap: 8 }}>

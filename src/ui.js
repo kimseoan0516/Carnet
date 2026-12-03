@@ -81,6 +81,23 @@ export function OrnRule({ style }) {
   const L = <View style={{ flex: 1, height: 3, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: t.line }} />;
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, style]}>{L}<Diamond size={5} /><Diamond size={7} /><Diamond size={5} />{L}</View>;
 }
+// 스타일별 소제목 라벨 — 클래식은 금선 · 갤러리는 자간 대문자 · 나머지는 굵은 글씨
+export function OrnLabel({ children, center, style }) {
+  const t = useT();
+  const tick = <View style={{ width: 14, height: 3, borderTopWidth: 1, borderBottomWidth: 1, borderColor: alpha(t.gilt, 0.75) }} />;
+  if (t.style === 'classic') return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, justifyContent: center ? 'center' : 'flex-start' }, style]}>
+      {tick}<T size={11.5} weight={600} color="gilt" style={{ letterSpacing: 2.3 }}>{children}</T>{tick}
+    </View>
+  );
+  if (t.style === 'gallery') return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, style]}>
+      <T size={11} weight={600} color="ink2" style={{ letterSpacing: 2.6, textTransform: 'uppercase' }}>{children}</T>
+      <View style={{ flex: 1, height: 1, backgroundColor: t.line }} />
+    </View>
+  );
+  return <View style={[{ alignItems: center ? 'center' : 'flex-start' }, style]}><T size={12.5} weight={700} color="ink2">{children}</T></View>;
+}
 export function SectionHead({ title, action, onAction, style }) {
   const t = useT();
   if (t.classic) return (

@@ -16,6 +16,7 @@ import { NowTab } from './screens/Now';
 import { TodayTab } from './screens/Today';
 import { TripTab } from './screens/Trip';
 import { WelcomeScreen } from './screens/Shelf';
+import { AuthScreen } from './screens/Auth';
 import { TweaksSheet } from './screens/Tweaks';
 import './screens';
 
@@ -32,24 +33,29 @@ function TabBar({ tab, setTab, onCapture }) {
   if (t.classic) return (
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 40, paddingBottom: bottom - 4, backgroundColor: t.surface, borderTopWidth: 1, borderTopColor: t.line }}>
       <View pointerEvents="none" style={{ position: 'absolute', top: 3, left: 0, right: 0, height: 1, backgroundColor: t.gilt + '73' }} />
-      <View style={{ flexDirection: 'row', alignItems: 'center', height: 66, paddingLeft: 6, paddingRight: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'stretch', height: 64, paddingLeft: 4, paddingRight: 12 }}>
         {TABS.map((x, i) => {
           const on = x.id === tab;
           return (
-            <Pressable key={x.id} onPress={() => setTab(x.id)} style={{ flex: 1, height: '100%', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+            <Pressable key={x.id} onPress={() => setTab(x.id)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+              {on ? <View style={{ position: 'absolute', top: 0, flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <View style={{ width: 12, height: 1, backgroundColor: t.gilt }} /><Diamond size={4} /><View style={{ width: 12, height: 1, backgroundColor: t.gilt }} />
+              </View> : null}
               <T latin italic weight={600} size={13} color={on ? 'gilt' : 'ink3'}>{ROMAN[i]}</T>
-              <T size={14} weight={on ? 700 : 400} color={on ? 'ink' : 'ink3'} style={{ letterSpacing: 1.6 }}>{x.label}</T>
-              <View style={{ position: 'absolute', bottom: 8, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: on ? 1 : 0 }}>
-                <View style={{ width: 10, height: 1, backgroundColor: t.gilt }} /><Diamond size={4} /><View style={{ width: 10, height: 1, backgroundColor: t.gilt }} />
-              </View>
+              <T size={13.5} weight={on ? 700 : 400} color={on ? 'ink' : 'ink3'} style={{ letterSpacing: 1.9 }}>{x.label}</T>
             </Pressable>
           );
         })}
-        <View style={{ width: 1, height: 30, backgroundColor: t.line, marginLeft: 4, marginRight: 12 }} />
-        <Pressable onPress={onCapture} accessibilityLabel="이 자리 남기기" style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: t.accent }}>
-          <View style={{ ...StyleSheet.absoluteFillObject, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(243,223,174,0.55)', margin: 1 }} />
-          <Icon name="Feather" size={21} stroke={1.6} color="#F3DFAE" />
-        </Pressable>
+        <View style={{ width: 1, backgroundColor: t.line, marginVertical: 12, marginHorizontal: 10 }} />
+        <View style={{ justifyContent: 'center' }}>
+          <Pressable onPress={onCapture} accessibilityLabel="이 자리 남기기" style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: t.accent, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: t.accent,
+            shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 7, shadowOffset: { width: 0, height: 4 }, elevation: 4 }}>
+            <View pointerEvents="none" style={{ position: 'absolute', top: -7.5, left: -7.5, right: -7.5, bottom: -7.5, borderRadius: 34, borderWidth: 2.5, borderColor: t.gilt + '4D' }} />
+            <View pointerEvents="none" style={{ ...StyleSheet.absoluteFillObject, borderRadius: 26, borderWidth: 1, borderColor: 'rgba(246,232,200,0.55)', margin: 0.5 }} />
+            <Icon name="Feather" size={21} stroke={1.6} color="#F6E8C8" />
+            <Diamond size={5} color="rgba(246,232,200,0.9)" style={{ position: 'absolute', top: 5 }} />
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -171,6 +177,8 @@ export default function Root() {
   const [toastMsg, setToastMsg] = useState('');
   const [capture, setCapture] = useState(null);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const [user, setUser] = useKV('user', null);
+  const [auth, setAuth] = useState(null);
   const os = useColorScheme();
   const dark = st.dark === 'dark' || (st.dark === 'auto' && os === 'dark');
 
@@ -213,6 +221,7 @@ export default function Root() {
     openShelf: () => nav.push('Shelf'),
     openCapture: l => setCapture(l || '찍기'),
     openAppearance: () => setAppearanceOpen(true),
+    user, setUser, openAuth: m => setAuth(m || 'login'),
   };
 
   // 열릴 날이 된 미래 엽서 알려 주기
@@ -247,7 +256,8 @@ export default function Root() {
           {!noTrips && <TweaksSheet open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />}
           {noTrips && stack.length === 0 && <WelcomeScreen
             onSample={() => { const x = loadSample(); setApp({ tripId: x.id, tab: 'now' }); }}
-            onNew={() => nav.push('NewTrip')} />}
+            onNew={() => nav.push('NewTrip')} onLogin={() => setAuth('login')} />}
+          {auth ? <AuthScreen mode={auth} onClose={() => setAuth(null)} onAuthed={(u, m) => { setUser(u); setAuth(null); nav.toast(m === 'signup' ? `Carnet에 오신 것을 환영해요, ${u.name}님` : `${u.name}님, 다시 만나서 반가워요`); }} /> : null}
           <SheetHost />
           <PhotoViewerHost />
           <Toast msg={toastMsg} />
