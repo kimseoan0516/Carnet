@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Pressable, PanResponder, Animated, Easing, Platform, useWindowDimensions } from 'react-native';
 import { useT, COVERS } from '../theme';
-import { setScrollLock, canvasTouch, T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, ListRow, Pill, Field, Empty, IconBtn, BookCover, Scrim, Grid, OrnLabel, useApp } from '../ui';
+import { setScrollLock, canvasTouch, T, H, Hand, Label, Icon, Card, Btn, Chip, Photo, HScroll, SectionHead, Seg, Page, ListRow, Pill, Field, Empty, IconBtn, BookCover, Scrim, Grid, useApp } from '../ui';
 import { register, nav } from '../nav';
 import { TopBar, SubText } from './common';
 import { TripEditSheet } from './Shelf';
@@ -178,23 +178,18 @@ export function TripTab() {
     <View>
       <TopBar art="trip" title={trip.title} sub={<SubText>{fmtRange(trip.start, trip.end)}</SubText>} right={<View style={{ flexDirection: 'row', gap: 8 }}><IconBtn icon="Share" size={36} onPress={() => setExp(true)} /><IconBtn icon="SlidersHorizontal" size={36} onPress={openAppearance} /></View>} />
 
-      <View style={{ flexDirection: 'row', gap: 18, paddingHorizontal: 20, paddingTop: 22 }}>
-        <Pressable onPress={() => setEdit(true)} style={{ transform: [{ rotate: t.style === 'modern' ? '0deg' : '-2deg' }] }}><BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo || (photos[0] && photos[0].src)} w={116} h={156} /></Pressable>
-        <View style={{ flex: 1, minWidth: 0, justifyContent: 'space-between', paddingBottom: 4 }}>
-          <View>
-            <OrnLabel>PERIOD · 여행 기간</OrnLabel>
-          </View>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 }}>
-            {[[s.days, '일'], [s.cities, '도시'], [s.places, '머문 곳'], [s.photos, '사진'], [s.km.toFixed(1), 'km 걸음'], [s.stories, '이야기']].map(([v, l]) => (
-              <View key={l} style={{ width: '33.33%' }}><T head size={20} weight={700} style={{ lineHeight: 22 }}>{v}</T><T size={10.5} color="ink3" style={{ marginTop: 4, letterSpacing: t.style === 'gallery' ? 1 : 0, textTransform: t.style === 'gallery' ? 'uppercase' : 'none' }}>{l}</T></View>
-            ))}
-          </View>
+      <View style={{ flexDirection: 'row', gap: 18, alignItems: 'flex-end', paddingHorizontal: 20, paddingTop: 20 }}>
+        <Pressable onPress={() => setEdit(true)} style={{ transform: [{ rotate: t.style === 'modern' ? '0deg' : '-2deg' }] }}><BookCover title={trip.title} sub={trip.sub} cover={trip.cover} photo={trip.photo || (photos[0] && photos[0].src)} w={118} h={158} /></Pressable>
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', rowGap: 14, paddingBottom: 4 }}>
+          {[[s.days, '일'], [s.cities, '도시'], [s.places, '머문 곳'], [s.photos, '사진'], [s.km.toFixed(1), 'km 걸음'], [s.stories, '이야기']].map(([v, l]) => (
+            <View key={l} style={{ width: '50%' }}><T head size={22} weight={700} style={{ lineHeight: 24 }}>{v}</T><T size={12} color="ink3" style={{ marginTop: 4 }}>{l}</T></View>
+          ))}
         </View>
       </View>
 
       {cityList.length > 0 ? (
         <View style={{ marginTop: 22, marginHorizontal: 16, borderRadius: t.r, overflow: 'hidden', borderWidth: 1, borderColor: t.cardBorder }}>
-          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={210} interactive={false} />
+          <CMap key={cityList.join()} center={fit[0]} zoom={cityList.length > 1 ? 7 : 11} markers={markers} line={line} fitTo={fit.length > 1 ? fit : [fit[0]]} height={170} interactive={false} />
         </View>
       ) : null}
 
