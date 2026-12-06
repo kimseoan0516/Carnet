@@ -5,7 +5,6 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useFonts } from 'expo-font';
 import { GowunBatang_400Regular, GowunBatang_700Bold } from '@expo-google-fonts/gowun-batang';
 import { CormorantGaramond_500Medium, CormorantGaramond_500Medium_Italic, CormorantGaramond_600SemiBold, CormorantGaramond_600SemiBold_Italic } from '@expo-google-fonts/cormorant-garamond';
-import { NanumPenScript_400Regular } from '@expo-google-fonts/nanum-pen-script';
 import { initStore } from './src/lib/store';
 import { seedSampleOnce } from './src/lib/sample';
 import Root from './src/Root';
@@ -32,7 +31,7 @@ export default function App() {
   const [fontsOk, fontErr] = useFonts({
     GowunBatang_400Regular, GowunBatang_700Bold,
     CormorantGaramond_500Medium, CormorantGaramond_500Medium_Italic, CormorantGaramond_600SemiBold, CormorantGaramond_600SemiBold_Italic,
-    NanumPenScript_400Regular,
+    NanumSeHwa: require('./assets/fonts/NanumSeHwa.ttf'),
   });
   const [ready, setReady] = useState(false);
   useEffect(() => { setupWeb(); initStore().then(() => { try { seedSampleOnce(); } catch (e) { console.warn('샘플 준비 실패', e); } setReady(true); }); }, []);

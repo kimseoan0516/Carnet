@@ -51,13 +51,13 @@ export const STYLE_PRESETS = {
 
 // 글꼴: RN 은 굵기마다 다른 글꼴 이름이 필요해요 (App.js 에서 불러옴)
 const WEB = typeof document !== 'undefined';
-const stack = (name, kind) => (WEB ? `${name}, ${kind === 'hand' ? '"Hi Melody", "Malgun Gothic", cursive' : kind === 'latin' ? 'Georgia, "Times New Roman", serif' : '"Noto Serif KR", "Batang", "AppleMyungjo", "Malgun Gothic", serif'}` : name);
+const stack = (name, kind) => (WEB ? `${name}, ${kind === 'hand' ? '"Malgun Gothic", cursive' : kind === 'latin' ? 'Georgia, "Times New Roman", serif' : '"Noto Serif KR", "Batang", "AppleMyungjo", "Malgun Gothic", serif'}` : name);
 export const FONTS = {
   serif: { 400: stack('GowunBatang_400Regular'), 600: stack('GowunBatang_700Bold'), 700: stack('GowunBatang_700Bold') },
   notoSerif: { 400: 'NotoSerifKR_400Regular', 600: 'NotoSerifKR_600SemiBold', 700: 'NotoSerifKR_700Bold' },
   latin: { 400: stack('CormorantGaramond_500Medium_Italic', 'latin'), 600: stack('CormorantGaramond_600SemiBold_Italic', 'latin'), 700: stack('CormorantGaramond_600SemiBold_Italic', 'latin') },
   latinUp: { 400: stack('CormorantGaramond_500Medium', 'latin'), 600: stack('CormorantGaramond_600SemiBold', 'latin'), 700: stack('CormorantGaramond_600SemiBold', 'latin') },
-  hand: stack('NanumPenScript_400Regular', 'hand'),
+  hand: stack('NanumSeHwa', 'hand'),            // 나눔손글씨 세화체 (assets/fonts)
 };
 
 export function makeTheme(styleKey, dark, coverKey, hand) {

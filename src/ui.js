@@ -49,11 +49,11 @@ export function T({ size = 15, weight = 400, color = 'ink', head, hand, latin, i
   const t = useT();
   const col = COLORS[color] ? t[COLORS[color]] : color;
   const family = fam(t, { weight, head, hand, latin, italic });
-  const sz = hand ? size * (t.hand ? 1.28 : 1) : size;
+  const sz = hand ? size * (t.hand ? 1.08 : 1) : size;
   const useHand = hand && t.hand;
   return (
     <Text {...p} style={[{ fontSize: sz, color: col, fontFamily: useHand ? FONTS.hand : (hand ? fam(t, { weight: 400 }) : family), fontStyle: italic && !latin ? 'italic' : 'normal',
-      fontWeight: family ? 'normal' : (weight >= 600 ? '700' : weight >= 500 ? '500' : '400'), lineHeight: p.lh ? p.lh : (useHand ? sz * 1.2 : undefined) }, style]}>{children}</Text>
+      fontWeight: family ? 'normal' : (weight >= 600 ? '700' : weight >= 500 ? '500' : '400'), lineHeight: p.lh ? p.lh : (useHand ? sz * 1.3 : undefined) }, style]}>{children}</Text>
   );
 }
 export const H = ({ size = 28, children, style, ...p }) => <T head weight={700} size={size} style={[{ lineHeight: size * 1.3 }, style]} {...p}>{children}</T>;
